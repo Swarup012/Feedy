@@ -29,6 +29,8 @@ export interface UpgradeDialogProps {
 const PADDLE_CLIENT_TOKEN = process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN || 'test_67753ae11c6f27e94e5909861a5';
 const IS_SANDBOX = !PADDLE_CLIENT_TOKEN.startsWith('live_');
 
+type UpgradePlan = Exclude<PlanTier, 'free'>;
+
 const STARTER_HIGHLIGHTS = [
   '1 Integration',
   'AI chat',
@@ -57,15 +59,26 @@ export function UpgradeDialog({
   // Backend gates create-checkout / update-plan to the org owner (authorize(['owner'])).
   const { organizationRole } = useOrganization();
   const canManageBilling = organizationRole === 'owner';
+  const [internalOpen, setInternalOpen] = useState(false);
+  const dialogOpen = open ?? internalOpen;
+  const isStandalone = open === undefined && onOpenChange === undefined;
   const [loading, setLoading] = useState(false);
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
-  const [confirmPlan, setConfirmPlan] = useState<PlanTier | null>(null);
-  const [fetchedSubscription, setFetchedSubscription] = useState<SubscriptionInfo | null>(null);
+  const [confirmPlan, setConfirmPlan] = useState<UpgradePlan | null>(null);
+  const [fetchedSubscription, setFetchedSubscription] = useState<SubscriptionInfo>();
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (open === undefined) setInternalOpen(nextOpen);
+    onOpenChange?.(nextOpen);
+  };
 
   // Fetch subscription internally when not provided as prop
   useEffect(() => {
     if (subscription !== undefined) return; // prop explicitly provided (including null)
-    if (!open) return;
+    if (!dialogOpen) {
+      setFetchedSubscription(undefined);
+      return;
+    }
     let cancelled = false;
     paddleService.getSubscription().then((res) => {
       if (!cancelled && res.success) {
@@ -73,10 +86,13 @@ export function UpgradeDialog({
       }
     }).catch(() => {});
     return () => { cancelled = true; };
-  }, [subscription, open]);
+  }, [subscription, dialogOpen]);
 
   // Use prop if provided, otherwise use internally fetched value
   const resolvedSubscription = subscription !== undefined ? subscription : fetchedSubscription;
+  const hasActiveSub = resolvedSubscription?.hasActiveSubscription &&
+    ['active', 'trialing'].includes(resolvedSubscription.status);
+  const canSkipTrial = resolvedSubscription !== undefined && !hasActiveSub;
 
   // Sync billing cycle toggle with subscriber's actual cycle
   useEffect(() => {
@@ -91,11 +107,8 @@ export function UpgradeDialog({
   const proPrice = billingCycle === 'monthly' ? PLANS.pro.monthlyPrice : PLANS.pro.yearlyPrice;
   const starterSavings = Math.round((1 - PLANS.starter.yearlyPrice / PLANS.starter.monthlyPrice) * 100);
 
-  const handleUpgrade = async (plan: PlanTier) => {
+  const handleUpgrade = async (plan: UpgradePlan) => {
     // Existing subscriber with active/trialing subscription → show confirmation first
-    const hasActiveSub = resolvedSubscription?.hasActiveSubscription &&
-      ['active', 'trialing'].includes(resolvedSubscription.status);
-
     if (hasActiveSub) {
       setConfirmPlan(plan);
       return;
@@ -105,13 +118,13 @@ export function UpgradeDialog({
     await executeCheckout(plan);
   };
 
-  const executeCheckout = async (plan: PlanTier) => {
+  const executeCheckout = async (plan: UpgradePlan, skipTrial = false) => {
     try {
       setLoading(true);
       const response = await paddleService.createCheckoutSession({
         plan,
         billingCycle,
-        skipTrial: false,
+        skipTrial,
       });
 
       if (response.success && response.data.url) {
@@ -139,7 +152,7 @@ export function UpgradeDialog({
                 successUrl: window.location.origin + '/admin?checkout=success',
               },
             });
-            onOpenChange?.(false);
+            handleOpenChange(false);
             setLoading(false);
             onSuccess?.();
             return;
@@ -167,7 +180,7 @@ export function UpgradeDialog({
           title: 'Plan updated',
           description: response.data.message || `Successfully switched to ${confirmPlan} plan.`,
         });
-        onOpenChange?.(false);
+        handleOpenChange(false);
         onSuccess?.();
       }
     } catch (err: any) {
@@ -188,9 +201,22 @@ export function UpgradeDialog({
     </p>
   );
 
+  const renderSkipTrialButton = (plan: UpgradePlan) => canSkipTrial ? (
+    <Button
+      type="button"
+      onClick={() => executeCheckout(plan, true)}
+      disabled={loading}
+      variant="link"
+      size="sm"
+      className="mt-1 h-auto min-h-8 w-full whitespace-normal px-0"
+    >
+      Skip trial, pay now
+    </Button>
+  ) : null;
+
   const dialogContent = (
     <DialogContent
-      className="sm:max-w-[520px] p-0 gap-0 overflow-hidden border-border/50 bg-card"
+      className="sm:max-w-[520px] max-h-[calc(100dvh-2rem)] p-0 gap-0 overflow-y-auto border-border/50 bg-card"
       from="bottom"
     >
       <DialogHeader className="px-5 pt-5 pb-2">
@@ -253,14 +279,17 @@ export function UpgradeDialog({
             ))}
           </ul>
           {canManageBilling ? (
-            <Button
-              onClick={() => handleUpgrade('starter')}
-              disabled={loading}
-              variant="outline"
-              className="w-full h-8 text-xs font-semibold border-border/60"
-            >
-              {loading ? '...' : 'Start Free Trial'}
-            </Button>
+            <>
+              <Button
+                onClick={() => handleUpgrade('starter')}
+                disabled={loading}
+                variant="outline"
+                className="w-full h-8 text-xs font-semibold border-border/60"
+              >
+                {loading ? '...' : 'Start Free Trial'}
+              </Button>
+              {renderSkipTrialButton('starter')}
+            </>
           ) : (
             ownerOnlyNote
           )}
@@ -295,13 +324,16 @@ export function UpgradeDialog({
             ))}
           </ul>
           {canManageBilling ? (
-            <Button
-              onClick={() => handleUpgrade('pro')}
-              disabled={loading}
-              className="w-full h-8 text-xs font-semibold"
-            >
-              {loading ? '...' : 'Start Free Trial'}
-            </Button>
+            <>
+              <Button
+                onClick={() => handleUpgrade('pro')}
+                disabled={loading}
+                className="w-full h-8 text-xs font-semibold"
+              >
+                {loading ? '...' : 'Start Free Trial'}
+              </Button>
+              {renderSkipTrialButton('pro')}
+            </>
           ) : (
             ownerOnlyNote
           )}
@@ -325,31 +357,18 @@ export function UpgradeDialog({
     />
   );
 
-  // Controlled mode: when open/onOpenChange are provided
-  if (open !== undefined || onOpenChange !== undefined) {
-    return (
-      <>
-        <Dialog open={open} onOpenChange={onOpenChange}>
-          {dialogContent}
-        </Dialog>
-        {confirmDialog}
-      </>
-    );
-  }
-
-  // Standalone mode: wraps children with a trigger
   return (
     <>
-      <Dialog>
-        {canManageBilling ? (
-          <DialogTrigger asChild>
-            <Button size="sm" className="gap-1.5">
-              <Sparkles className="w-3.5 h-3.5" />
-              Upgrade
-            </Button>
-          </DialogTrigger>
-        ) : (
-          ownerOnlyNote
+      <Dialog open={dialogOpen} onOpenChange={handleOpenChange}>
+        {isStandalone && (
+          canManageBilling ? (
+            <DialogTrigger asChild>
+              <Button size="sm" className="gap-1.5">
+                <Sparkles className="w-3.5 h-3.5" />
+                Upgrade
+              </Button>
+            </DialogTrigger>
+          ) : ownerOnlyNote
         )}
         {dialogContent}
       </Dialog>
