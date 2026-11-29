@@ -86,12 +86,24 @@ export default function WidgetDocsPage() {
       <p>
         To attribute feedback to specific users, call{" "}
         <code>FeedyWidget.identify()</code> from your page. This requires an
-        HMAC signature generated on your server using the API Secret.
+        HMAC-SHA256 signature generated on your server using the API Secret.
+        Sign the canonical JSON array <code>["faddy-widget-v2", id, email, timestamp, name, custom_fields]</code>.
+        Use string IDs and Unix-second timestamps, trim and lowercase the email,
+        and trim the name or use null. Sort object keys recursively and omit JSON
+        whitespace. Send the same claims with the hex signature in <code>hash</code>.
+        Sign updated claims on your server before identifying the user again.
       </p>
       <p>
         Without identification, the user can still submit feedback but
         won&rsquo;t be tracked as a{" "}
         <Link href="/docs/plans/limits">tracked user</Link>.
+      </p>
+
+      <p>
+        Legacy signatures require the temporary server flag <code>WIDGET_ALLOW_LEGACY_IDENTITY_HMAC</code>.
+        It is off by default. While enabled, legacy signatures authenticate the ID and email and
+        ignore unsigned names and custom fields. For a manual iframe embed, set the URL-encoded
+        <code>parentOrigin</code> query parameter to the embedding site’s exact origin.
       </p>
 
       <DocsH2>Managing your widget</DocsH2>

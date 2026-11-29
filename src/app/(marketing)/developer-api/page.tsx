@@ -19,7 +19,7 @@ const features = [
   },
   {
     title: "API Keys",
-    description: "Scoped keys you can rotate and revoke.",
+    description: "Scoped live keys you can rotate and revoke. API requests use live organization data.",
   },
   {
     title: "Data Sync",

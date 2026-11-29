@@ -25,13 +25,16 @@ vi.mock('@/services/discordService', () => ({ discordService: { getStatus: async
 vi.mock('@/services/githubService', () => ({ githubService: { getStatus: async () => fixture.disconnected } }));
 vi.mock('@/services/boardService', () => ({ boardService: { getAllBoards: async () => ({ data: { boards: [] } }) } }));
 vi.mock('@/services/autopilotService', () => ({ autopilotService: { getSettings: async () => ({ data: {} }) } }));
-vi.mock('@/services/zapierConnection', () => ({ zapierConnection: { getActiveCount: vi.fn(), disconnect: vi.fn() } }));
+vi.mock('@/services/zapierConnection', () => ({ zapierConnection: { getStatus: vi.fn(), disconnect: vi.fn() } }));
 
 afterEach(cleanup);
 
 it('shows the active count and restores Connect after a Free admin disconnects', async () => {
   let active = 3;
-  vi.mocked(zapierConnection.getActiveCount).mockImplementation(async () => active);
+  vi.mocked(zapierConnection.getStatus).mockImplementation(async () => ({
+    activeConnections: active,
+    legacyHooks: [{ id: 'legacy', name: 'zapier-legacy-hook' }],
+  }));
   vi.mocked(zapierConnection.disconnect).mockImplementation(async () => { active = 0; });
 
   render(<IntegrationsSettingsPage />);
@@ -39,6 +42,8 @@ it('shows the active count and restores Connect after a Free admin disconnects',
   fireEvent.click(screen.getByRole('button', { name: 'Manage Zapier settings' }));
   fireEvent.click(await screen.findByRole('button', { name: 'Disconnect Zapier' }));
   const confirm = await screen.findByRole('alertdialog', { name: 'Disconnect Zapier?' });
+  expect(within(confirm).getByText(/created before connection tracking/i)).toBeTruthy();
+  expect(within(confirm).getByText('zapier-legacy-hook')).toBeTruthy();
   fireEvent.click(within(confirm).getByRole('button', { name: 'Disconnect Zapier' }));
 
   expect(await screen.findByRole('heading', { name: 'Zapier' })).toBeTruthy();

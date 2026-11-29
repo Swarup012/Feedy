@@ -12,13 +12,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useToast } from '@/hooks/use-toast';
 import { apiKeyService, ApiKeyCreated, ApiKeyScope } from '@/services/apiKeyService';
@@ -89,7 +82,6 @@ export function ApiKeyFormDialog({ open, onClose, onCreated, defaultScopes, defa
 
   const [name, setName] = useState('');
   const [selectedScopes, setSelectedScopes] = useState<Set<ApiKeyScope>>(new Set());
-  const [environment, setEnvironment] = useState<'live' | 'test'>('live');
   const [saving, setSaving] = useState(false);
 
   const [createdKey, setCreatedKey] = useState<ApiKeyCreated | null>(null);
@@ -116,7 +108,6 @@ export function ApiKeyFormDialog({ open, onClose, onCreated, defaultScopes, defa
   const reset = () => {
     setName('');
     setSelectedScopes(new Set());
-    setEnvironment('live');
     setCreatedKey(null);
     setCopied(false);
   };
@@ -161,7 +152,7 @@ export function ApiKeyFormDialog({ open, onClose, onCreated, defaultScopes, defa
       const result = await apiKeyService.createKey({
         name: name.trim(),
         scopes: scopesArray,
-        environment,
+        environment: 'live',
       });
       setCreatedKey(result);
       onCreated(result);
@@ -315,17 +306,6 @@ export function ApiKeyFormDialog({ open, onClose, onCreated, defaultScopes, defa
                 </div>
               </PopoverContent>
             </Popover>
-
-            {/* Environment */}
-            <Select value={environment} onValueChange={(v) => setEnvironment(v as any)}>
-              <SelectTrigger aria-label="Environment" className="h-9 w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="live">Live (Production)</SelectItem>
-                <SelectItem value="test">Test (Sandbox)</SelectItem>
-              </SelectContent>
-            </Select>
           </div>
         </div>
 

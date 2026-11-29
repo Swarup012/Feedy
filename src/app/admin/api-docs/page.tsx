@@ -726,7 +726,7 @@ console.log(data);`,
     method: 'POST',
     path: '/api/v1/webhooks',
     description:
-      'Subscribe: create a webhook that delivers events (e.g. post.created) to your URL. HTTPS required. Subscribing the same URL twice is idempotent (returns the existing webhook, 200). The secret_key is not returned by the v1 API, and posts created with severity "high" do not fire post.created (use post.needs_attention).',
+      'Subscribe: create a webhook that delivers events (e.g. post.created) to your URL. HTTPS required. Subscribing again with the same key and active URL returns the existing webhook (200). The secret_key is not returned by the v1 API, and posts created with severity "high" do not fire post.created (use post.needs_attention).',
     scopes: ['webhooks:write'],
     examples: examples('/api/v1/webhooks', {
       body: `{
@@ -879,7 +879,7 @@ export default function ApiDocsPage() {
             <CodeBlock title="Header format">{`Authorization: Bearer fdy_live_YOUR_API_KEY`}</CodeBlock>
             <div className="grid grid-cols-2 gap-6 pt-2">
               <div className="space-y-2">
-                <p className="font-medium text-xs uppercase tracking-wider text-muted-foreground">Key formats</p>
+                <p className="font-medium text-xs uppercase tracking-wider text-muted-foreground">Key format</p>
                 <ul className="text-xs text-muted-foreground space-y-1.5">
                   <li className="flex items-center gap-2">
                     <code className="font-mono bg-muted px-1.5 py-0.5 rounded">fdy_live_*</code>
@@ -887,7 +887,7 @@ export default function ApiDocsPage() {
                   </li>
                   <li className="flex items-center gap-2">
                     <code className="font-mono bg-muted px-1.5 py-0.5 rounded">fdy_test_*</code>
-                    <span>Sandbox key</span>
+                    <span>Legacy test keys are disabled</span>
                   </li>
                 </ul>
               </div>

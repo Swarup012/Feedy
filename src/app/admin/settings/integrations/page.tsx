@@ -1,6 +1,6 @@
 'use client';
 
-import { zapierConnection } from '@/services/zapierConnection';
+import { zapierConnection, type ZapierHookSummary } from '@/services/zapierConnection';
 
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -90,7 +90,8 @@ function IntegrationsPageInner() {
   const [discordStatus, setDiscordStatus] = useState<DiscordStatus | null>(null);
   const [slackStatus, setSlackStatus] = useState<SlackStatus | null>(null);
   const [githubStatus, setGithubStatus] = useState<GitHubStatus | null>(null);
-  const [zapierStatus, setZapierStatus] = useState<{ orgId: string; count: number | null } | null>(null);
+  const [zapierStatus, setZapierStatus] = useState<{ orgId: string; count: number | null; legacyHooks?: ZapierHookSummary[] } | null>(null);
+  const legacyZapierHooks = zapierStatus?.orgId === orgId ? zapierStatus?.legacyHooks ?? [] : [];
   const zapierCount = zapierStatus?.orgId === orgId ? zapierStatus?.count ?? 0 : 0;
   const zapierActive = zapierCount > 0;
   const [zapierDisconnectTarget, setZapierDisconnectTarget] = useState<string | null>(null);
@@ -211,8 +212,8 @@ function IntegrationsPageInner() {
     const check = async () => {
       const current = ++request;
       try {
-        const count = await zapierConnection.getActiveCount(orgId);
-        if (request === current) setZapierStatus({ orgId, count });
+        const { activeConnections, legacyHooks } = await zapierConnection.getStatus(orgId);
+        if (request === current) setZapierStatus({ orgId, count: activeConnections, legacyHooks });
       } catch {
         if (request === current) {
           setZapierStatus(previous => previous?.orgId === orgId ? previous : { orgId, count: null });
@@ -1360,7 +1361,20 @@ function IntegrationsPageInner() {
         open={zapierDisconnectTarget === orgId}
         onOpenChange={open => { if (!open) setZapierDisconnectTarget(null); }}
         title="Disconnect Zapier?"
-        description="This revokes every Zapier key for this organization. Zaps that use these keys will need to reconnect."
+        description={
+          <>
+            This revokes every Zapier key for this organization and deactivates its tracked subscriptions. Zaps using these keys will need to reconnect.
+            {legacyZapierHooks.length > 0 && (
+              <span className="mt-3 block">
+                <span className="block font-medium">Created before connection tracking</span>
+                <span className="block">These API subscriptions keep their current status.</span>
+                <span role="list" className="mt-1 block max-h-40 overflow-y-auto">
+                  {legacyZapierHooks.map(({ id, name }) => <span key={id} role="listitem" className="block">{name}</span>)}
+                </span>
+              </span>
+            )}
+          </>
+        }
         confirmLabel="Disconnect Zapier"
         variant="destructive"
         onConfirm={handleDisconnectZapier}

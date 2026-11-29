@@ -12,7 +12,9 @@ import { MessageSquare, ThumbsUp, Plus, X, ChevronDown, ChevronUp } from "lucide
 const BACKEND_API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
 
 interface CurrentUser {
-  id: string;
+  id?: string;
+  userID?: string;
+  userId?: string;
   name?: string;
   email?: string;
   [key: string]: unknown;
@@ -199,25 +201,21 @@ export default function WidgetPage() {
     []
   );
 
-  // --- Origin-validated postMessage ---
-  const verifiedOriginRef = useRef<string | null>(null);
-  const pendingMessagesRef = useRef<Array<{ message: Record<string, unknown>; targetOrigin: string }>>([]);
-
-  const flushQueue = useCallback((origin: string) => {
-    for (const { message } of pendingMessagesRef.current) {
-      window.parent.postMessage(message, origin);
+  const parentOrigin = useMemo(() => {
+    if (typeof window === "undefined") return null;
+    try {
+      const value = new URLSearchParams(window.location.search).get("parentOrigin");
+      if (!value) return null;
+      const url = new URL(value);
+      return ["http:", "https:"].includes(url.protocol) ? url.origin : null;
+    } catch {
+      return null;
     }
-    pendingMessagesRef.current = [];
   }, []);
 
   const postToParent = useCallback((message: Record<string, unknown>) => {
-    const origin = verifiedOriginRef.current;
-    if (origin) {
-      window.parent.postMessage(message, origin);
-    } else {
-      pendingMessagesRef.current.push({ message, targetOrigin: "" });
-    }
-  }, []);
+    if (parentOrigin) window.parent.postMessage(message, parentOrigin);
+  }, [parentOrigin]);
 
   const identifyUser = useCallback(
     async (user: CurrentUser) => {
@@ -236,22 +234,12 @@ export default function WidgetPage() {
 
   const handleMessage = useCallback(
     (event: MessageEvent) => {
+      if (!parentOrigin || event.source !== window.parent || event.origin !== parentOrigin) return;
       const { type, data } = event.data ?? {};
-      if (typeof type !== "string") return;
-
-      if (!verifiedOriginRef.current) {
-        if (type !== "IDENTIFY") return;
-        verifiedOriginRef.current = event.origin;
-        flushQueue(event.origin);
-        setCurrentUser(data);
-        identifyUser(data);
-        return;
-      }
-
-      if (event.origin !== verifiedOriginRef.current) return;
 
       switch (type) {
         case "IDENTIFY":
+          if (!data || typeof data !== "object") return;
           setCurrentUser(data);
           identifyUser(data);
           break;
@@ -263,7 +251,7 @@ export default function WidgetPage() {
         }
       }
     },
-    [flushQueue, identifyUser]
+    [parentOrigin, identifyUser]
   );
 
   // --- Single init: load config + feedback in parallel, then mark loaded ---
@@ -306,11 +294,10 @@ export default function WidgetPage() {
 
     init();
 
-    window.parent.postMessage({ type: "READY" }, "*");
-
     window.addEventListener("message", handleMessage);
+    postToParent({ type: "READY" });
     return () => window.removeEventListener("message", handleMessage);
-  }, [apiKey, widgetId, handleMessage, init]);
+  }, [apiKey, handleMessage, init, postToParent]);
 
   // Auto-focus the title input when the create form opens
   useEffect(() => {
@@ -353,7 +340,7 @@ export default function WidgetPage() {
           body: JSON.stringify({
             title: newFeedback.title,
             description: newFeedback.description,
-            external_user_id: currentUser?.id,
+            identity: currentUser,
           }),
         });
 
@@ -376,7 +363,7 @@ export default function WidgetPage() {
 
   const handleVote = useCallback(
     async (feedbackId: string) => {
-      if (!currentUser?.id) return;
+      if (!currentUser) return;
 
       // Optimistic: update UI immediately, reconcile on success
       updateVoteOptimistic(feedbackId);
@@ -385,7 +372,7 @@ export default function WidgetPage() {
         const response = await fetch(`${BACKEND_API_URL}/api/widget/vote?apiKey=${apiKey}${widgetId ? `&widgetId=${widgetId}` : ""}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ feedback_id: feedbackId, external_user_id: currentUser.id }),
+          body: JSON.stringify({ feedback_id: feedbackId, identity: currentUser }),
         });
 
         const data = await response.json();
@@ -447,7 +434,7 @@ export default function WidgetPage() {
   );
 
   const showVoting = config?.widget.settings.show_voting ?? false;
-  const canVote = !!currentUser?.id;
+  const canVote = Boolean(currentUser?.userID || currentUser?.id || currentUser?.userId);
 
   // --- Loading state ---
   if (loading) {
