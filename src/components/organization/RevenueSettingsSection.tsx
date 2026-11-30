@@ -7,10 +7,8 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { useOrganization } from '@/context/OrganizationContext';
 import api from '@/lib/api';
-import { planAllowsFeature, resolvePlan } from '@/config/plans';
 import { UpgradeDialog } from '@/components/UpgradeDialog';
-import { LockedNotice } from '@/components/settings/LockedNotice';
-import { ShellIcon } from '@/components/shell/ShellIcon';
+import { useFeatureAccess, LockedFeatureBlock } from '@/components/ProFeatureGate';
 import { Loader2 } from 'lucide-react';
 
 /**
@@ -28,10 +26,9 @@ export function RevenueSettingsSection() {
   const [saving, setSaving] = useState(false);
   const [showUpgrade, setShowUpgrade] = useState(false);
   const isOwner = organizationRole === 'owner';
-  // Flat gate: fields stay visible but disabled on Free; while the org loads
-  // we render active (mirrors the previous PaidFeatureGate loading behaviour).
-  const locked =
-    !!organization && !planAllowsFeature(resolvePlan(organization), 'mrr_insights');
+  const { loading, hasAccess, requiredPlan } = useFeatureAccess('mrr_insights');
+  // While the org loads we keep the active fields rendered (no locked flash).
+  const locked = !loading && !hasAccess;
 
   useEffect(() => {
     const settings = organization?.settings || {};
@@ -117,13 +114,28 @@ export function RevenueSettingsSection() {
         </p>
       </div>
 
-      {locked && (
-        <LockedNotice onUpgrade={() => setShowUpgrade(true)}>
-          Revenue insights are available on Starter and Pro.
-        </LockedNotice>
-      )}
-
-      <div className={locked ? 'revenue-grid revenue-grid--locked' : 'revenue-grid'}>
+      {locked ? (
+        <>
+          <LockedFeatureBlock
+            featureName="Revenue insights"
+            requiredPlan={requiredPlan}
+            description="Tell Faddy which fields carry each customer's monthly revenue so feedback urgency reflects account value."
+            onUpgrade={() => setShowUpgrade(true)}
+          />
+          {isOwner && (
+            <div className="revenue-actions">
+              <Button
+                disabled
+                className="disabled:!pointer-events-auto disabled:!cursor-not-allowed disabled:!opacity-[0.45]"
+              >
+                Save revenue settings
+              </Button>
+            </div>
+          )}
+        </>
+      ) : (
+        <>
+      <div className="revenue-grid">
         <div className="settings-field revenue-grid__field">
           <Label htmlFor="mrr-field-key" className="settings-label">
             MRR field key
@@ -174,11 +186,13 @@ export function RevenueSettingsSection() {
 
       {isOwner && (
         <div className="revenue-actions">
-          <Button onClick={handleSave} disabled={saving || locked}>
+          <Button onClick={handleSave} disabled={saving}>
             {saving && <Loader2 className="h-4 w-4 animate-spin" />}
             {saving ? 'Saving...' : 'Save revenue settings'}
           </Button>
         </div>
+      )}
+        </>
       )}
     </section>
   );

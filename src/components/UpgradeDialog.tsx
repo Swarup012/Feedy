@@ -8,6 +8,7 @@ import paddleService, { type SubscriptionInfo } from '@/services/paddleService';
 import { PLANS, type PlanTier } from '@/config/plans';
 import { useOrganization } from '@/context/OrganizationContext';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { cn } from '@/lib/utils';
 import {
   Dialog,
   DialogContent,
@@ -15,7 +16,7 @@ import {
   DialogTitle,
   DialogDescription,
   DialogTrigger,
-} from '@/components/animate-ui/components/radix/dialog';
+} from '@/components/ui/dialog';
 
 export interface UpgradeDialogProps {
   open?: boolean;
@@ -32,7 +33,7 @@ const IS_SANDBOX = !PADDLE_CLIENT_TOKEN.startsWith('live_');
 type UpgradePlan = Exclude<PlanTier, 'free'>;
 
 const STARTER_HIGHLIGHTS = [
-  '1 Integration',
+  '1 integration',
   'AI chat',
   'Smartflow',
   'AI insight dashboard',
@@ -41,7 +42,7 @@ const STARTER_HIGHLIGHTS = [
 
 const PRO_HIGHLIGHTS = [
   'Everything in Starter, plus:',
-  'All Integrations',
+  'All integrations',
   'AI severity scoring',
   'Unlimited AI chat',
   'Custom domain',
@@ -51,7 +52,6 @@ const PRO_HIGHLIGHTS = [
 export function UpgradeDialog({
   open,
   onOpenChange,
-  featureName = 'this feature',
   subscription,
   onSuccess,
 }: UpgradeDialogProps) {
@@ -71,6 +71,17 @@ export function UpgradeDialog({
     if (open === undefined) setInternalOpen(nextOpen);
     onOpenChange?.(nextOpen);
   };
+
+  // Lock page scroll while the modal is open (the admin shell scrolls on .admin-main, not body)
+  useEffect(() => {
+    if (!dialogOpen) return;
+    const main = document.querySelector<HTMLElement>('.admin-main');
+    const previous = main?.style.overflow ?? '';
+    if (main) main.style.overflow = 'hidden';
+    return () => {
+      if (main) main.style.overflow = previous;
+    };
+  }, [dialogOpen]);
 
   // Fetch subscription internally when not provided as prop
   useEffect(() => {
@@ -106,6 +117,8 @@ export function UpgradeDialog({
   const starterPrice = billingCycle === 'monthly' ? PLANS.starter.monthlyPrice : PLANS.starter.yearlyPrice;
   const proPrice = billingCycle === 'monthly' ? PLANS.pro.monthlyPrice : PLANS.pro.yearlyPrice;
   const starterSavings = Math.round((1 - PLANS.starter.yearlyPrice / PLANS.starter.monthlyPrice) * 100);
+  const proSavings = Math.round((1 - PLANS.pro.yearlyPrice / PLANS.pro.monthlyPrice) * 100);
+  const maxSavings = Math.max(starterSavings, proSavings);
 
   const handleUpgrade = async (plan: UpgradePlan) => {
     // Existing subscriber with active/trialing subscription → show confirmation first
@@ -201,143 +214,145 @@ export function UpgradeDialog({
     </p>
   );
 
-  const renderSkipTrialButton = (plan: UpgradePlan) => canSkipTrial ? (
-    <Button
-      type="button"
-      onClick={() => executeCheckout(plan, true)}
-      disabled={loading}
-      variant="link"
-      size="sm"
-      className="mt-1 h-auto min-h-8 w-full whitespace-normal px-0"
-    >
-      Skip trial, pay now
-    </Button>
-  ) : null;
+  const renderPlanButtons = (plan: UpgradePlan) => {
+    if (!canManageBilling) return ownerOnlyNote;
+    const isPro = plan === 'pro';
+
+    return (
+      <div className="mt-5 flex flex-col gap-1.5">
+        <Button
+          type="button"
+          onClick={() => handleUpgrade(plan)}
+          disabled={loading}
+          variant={isPro ? 'default' : 'outline'}
+          className="w-full px-3 py-[9px] text-sm font-medium"
+        >
+          Start free trial
+        </Button>
+        {canSkipTrial && (
+          <Button
+            type="button"
+            onClick={() => executeCheckout(plan, true)}
+            disabled={loading}
+            variant="ghost"
+            className="w-full border border-transparent px-3 py-[9px] text-sm font-medium text-foreground/80 hover:bg-muted"
+          >
+            Skip trial &amp; pay
+          </Button>
+        )}
+      </div>
+    );
+  };
+
+  const renderPlanCard = (plan: UpgradePlan) => {
+    const isPro = plan === 'pro';
+    const price = isPro ? proPrice : starterPrice;
+    const yearlyTotal = isPro ? PLANS.pro.yearlyTotal : PLANS.starter.yearlyTotal;
+    const highlights = isPro ? PRO_HIGHLIGHTS : STARTER_HIGHLIGHTS;
+
+    return (
+      <div
+        className={cn(
+          'flex flex-col rounded-[10px] border bg-background p-5',
+          isPro ? 'border-primary' : 'border-border',
+        )}
+      >
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex items-center gap-1.5">
+            {isPro ? (
+              <Crown className="h-4 w-4 text-warning" />
+            ) : (
+              <Zap className="h-4 w-4 text-primary" />
+            )}
+            <span className="text-[15px] font-semibold text-foreground">
+              {isPro ? 'Pro' : 'Starter'}
+            </span>
+          </div>
+          {isPro && (
+            <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground">
+              Recommended
+            </span>
+          )}
+        </div>
+
+        <div className="mt-3 flex items-baseline gap-1">
+          <span className="text-[30px] font-semibold tracking-[-0.02em] text-foreground">
+            ${price}
+          </span>
+          <span className="text-sm text-muted-foreground">/mo</span>
+        </div>
+        <p className="mt-1 text-xs text-muted-foreground">
+          {billingCycle === 'yearly'
+            ? `Billed yearly ($${yearlyTotal}/yr)`
+            : 'Billed monthly'}
+        </p>
+
+        <ul className="mt-4 flex-1 space-y-2">
+          {highlights.map((feat) => (
+            <li key={feat} className="flex items-start gap-2 text-[13px] text-foreground">
+              <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" strokeWidth={2.5} />
+              <span className="leading-snug">{feat}</span>
+            </li>
+          ))}
+        </ul>
+
+        {renderPlanButtons(plan)}
+      </div>
+    );
+  };
 
   const dialogContent = (
     <DialogContent
-      className="sm:max-w-[520px] max-h-[calc(100dvh-2rem)] p-0 gap-0 overflow-y-auto border-border/50 bg-card"
-      from="bottom"
+      overlayClassName="z-[400] bg-[rgba(24,24,27,0.45)]"
+      className="z-[400] max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[760px] gap-0 overflow-y-auto rounded-xl border-border bg-background p-6 sm:max-w-[760px] sm:rounded-xl"
     >
-      <DialogHeader className="px-5 pt-5 pb-2">
-        <DialogTitle className="flex items-center gap-2 text-base">
-          <Sparkles className="w-4 h-4 text-primary" />
-          Upgrade to unlock {featureName}
+      <DialogHeader className="gap-1 pr-8 text-left">
+        <DialogTitle className="flex items-center gap-2 text-base font-semibold">
+          <Sparkles className="h-4 w-4 text-primary" />
+          Upgrade to unlock this feature
         </DialogTitle>
-        <DialogDescription>
+        <DialogDescription className="text-xs">
           7-day free trial on both plans. No credit card required.
         </DialogDescription>
       </DialogHeader>
 
       {/* Billing toggle */}
-      <div className="px-5 pb-4">
-        <div className="inline-flex rounded-lg bg-muted/60 p-0.5">
-          {(['monthly', 'yearly'] as const).map((cycle) => (
-            <button
-              key={cycle}
-              onClick={() => setBillingCycle(cycle)}
-              className={`relative px-3 py-1.5 text-xs font-medium rounded-md transition-all duration-200 ${
-                billingCycle === cycle
-                  ? 'bg-background text-foreground shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              {cycle === 'monthly' ? 'Monthly' : 'Yearly'}
-              {cycle === 'yearly' && (
-                <span className="ml-1.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
-                  −{starterSavings}%
-                </span>
-              )}
-            </button>
-          ))}
+      <div className="mt-4">
+        <div className="inline-flex rounded-lg bg-muted p-0.5" role="group" aria-label="Billing cycle">
+          {(['monthly', 'yearly'] as const).map((cycle) => {
+            const active = billingCycle === cycle;
+            return (
+              <button
+                key={cycle}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setBillingCycle(cycle)}
+                className={cn(
+                  'flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors',
+                  active
+                    ? 'border border-border bg-background text-foreground'
+                    : 'border border-transparent text-muted-foreground hover:text-foreground',
+                )}
+              >
+                {cycle === 'monthly' ? 'Monthly' : 'Yearly'}
+                {cycle === 'yearly' && (
+                  <span className="text-[11px] font-semibold text-success">
+                    Save up to {maxSavings}%
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Plan cards — side by side */}
-      <div className="px-5 pb-5 grid grid-cols-2 gap-3">
-        {/* Starter */}
-        <div className="relative rounded-xl border border-border/60 bg-muted/20 p-4 flex flex-col">
-          <div className="flex items-center gap-1.5 mb-3">
-            <Zap className="w-3.5 h-3.5 text-blue-500" />
-            <span className="text-xs font-semibold text-foreground uppercase tracking-wide">Starter</span>
-          </div>
-          <div className="flex items-baseline gap-1 mb-3">
-            <span className="text-2xl font-bold text-foreground">${starterPrice}</span>
-            <span className="text-xs text-muted-foreground">/mo</span>
-          </div>
-          {billingCycle === 'yearly' && (
-            <p className="text-[10px] text-muted-foreground -mt-2 mb-3">
-              ${PLANS.starter.yearlyTotal}/yr · save ${PLANS.starter.monthlyPrice * 12 - PLANS.starter.yearlyTotal}/yr
-            </p>
-          )}
-          <ul className="space-y-1.5 mb-4 flex-1">
-            {STARTER_HIGHLIGHTS.map((feat, i) => (
-              <li key={i} className="flex items-start gap-1.5">
-                <Check className="w-3 h-3 text-primary mt-0.5 flex-shrink-0" strokeWidth={2.5} />
-                <span className="text-xs text-foreground leading-snug">{feat}</span>
-              </li>
-            ))}
-          </ul>
-          {canManageBilling ? (
-            <>
-              <Button
-                onClick={() => handleUpgrade('starter')}
-                disabled={loading}
-                variant="outline"
-                className="w-full h-8 text-xs font-semibold border-border/60"
-              >
-                {loading ? '...' : 'Start Free Trial'}
-              </Button>
-              {renderSkipTrialButton('starter')}
-            </>
-          ) : (
-            ownerOnlyNote
-          )}
-        </div>
-
-        {/* Pro — highlighted */}
-        <div className="relative rounded-xl border border-primary/40 bg-primary/[0.03] p-4 flex flex-col ring-1 ring-primary/10">
-          <div className="absolute -top-2.5 left-1/2 -translate-x-1/2">
-            <span className="text-[10px] font-bold uppercase tracking-wider bg-primary text-primary-foreground px-2 py-0.5 rounded-full">
-              Recommended
-            </span>
-          </div>
-          <div className="flex items-center gap-1.5 mb-3 mt-1">
-            <Crown className="w-3.5 h-3.5 text-amber-500" />
-            <span className="text-xs font-semibold text-foreground uppercase tracking-wide">Pro</span>
-          </div>
-          <div className="flex items-baseline gap-1 mb-3">
-            <span className="text-2xl font-bold text-foreground">${proPrice}</span>
-            <span className="text-xs text-muted-foreground">/mo</span>
-          </div>
-          {billingCycle === 'yearly' && (
-            <p className="text-[10px] text-muted-foreground -mt-2 mb-3">
-              ${PLANS.pro.yearlyTotal}/yr · save ${PLANS.pro.monthlyPrice * 12 - PLANS.pro.yearlyTotal}/yr
-            </p>
-          )}
-          <ul className="space-y-1.5 mb-4 flex-1">
-            {PRO_HIGHLIGHTS.map((feat, i) => (
-              <li key={i} className="flex items-start gap-1.5">
-                <Check className="w-3 h-3 text-primary mt-0.5 flex-shrink-0" strokeWidth={2.5} />
-                <span className="text-xs text-foreground leading-snug">{feat}</span>
-              </li>
-            ))}
-          </ul>
-          {canManageBilling ? (
-            <>
-              <Button
-                onClick={() => handleUpgrade('pro')}
-                disabled={loading}
-                className="w-full h-8 text-xs font-semibold"
-              >
-                {loading ? '...' : 'Start Free Trial'}
-              </Button>
-              {renderSkipTrialButton('pro')}
-            </>
-          ) : (
-            ownerOnlyNote
-          )}
-        </div>
+      {/* Plan cards */}
+      <div
+        className="mt-4 grid gap-4"
+        style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))' }}
+      >
+        {renderPlanCard('starter')}
+        {renderPlanCard('pro')}
       </div>
     </DialogContent>
   );

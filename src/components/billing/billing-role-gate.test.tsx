@@ -85,13 +85,13 @@ describe('PlanCard billing role gate (used by /admin/billing and Organization > 
 
   it('owner on the free plan sees Choose a Plan', () => {
     renderPlanCard(freeSubscription, 'owner');
-    expect(screen.getByRole('button', { name: /Choose a Plan/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Choose a plan/ })).toBeTruthy();
     expect(screen.queryByText(NOTE)).toBeNull();
   });
 
   it('member on the free plan sees no Choose a Plan', () => {
     renderPlanCard(freeSubscription, 'member');
-    expect(screen.queryByRole('button', { name: /Choose a Plan/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Choose a plan/ })).toBeNull();
     expect(screen.getByText(NOTE)).toBeTruthy();
   });
 
@@ -110,7 +110,7 @@ describe('PlanCard billing role gate (used by /admin/billing and Organization > 
 });
 
 const UPGRADE_NOTE = 'Ask your organization owner to upgrade';
-const payNowLabel = /Skip trial, pay now/;
+const payNowLabel = /Skip trial & pay/;
 
 describe('UpgradeDialog (feature-gate upsell) billing role gate', () => {
   beforeEach(() => {
@@ -122,7 +122,7 @@ describe('UpgradeDialog (feature-gate upsell) billing role gate', () => {
   it('owner sees trial and immediate checkout buttons for both plans', () => {
     org.role = 'owner';
     render(<UpgradeDialog open={true} onOpenChange={noop} subscription={null} />);
-    expect(screen.getAllByRole('button', { name: /Start Free Trial/ })).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: /Start free trial/ })).toHaveLength(2);
     expect(screen.getAllByRole('button', { name: payNowLabel })).toHaveLength(2);
     expect(screen.queryByTestId('owner-only-note')).toBeNull();
   });
@@ -130,7 +130,7 @@ describe('UpgradeDialog (feature-gate upsell) billing role gate', () => {
   it('admin sees no trial buttons, sees owner-only note', () => {
     org.role = 'admin';
     render(<UpgradeDialog open={true} onOpenChange={noop} subscription={null} />);
-    expect(screen.queryAllByRole('button', { name: /Start Free Trial/ })).toHaveLength(0);
+    expect(screen.queryAllByRole('button', { name: /Start free trial/ })).toHaveLength(0);
     expect(screen.queryByRole('button', { name: payNowLabel })).toBeNull();
     expect(screen.getAllByTestId('owner-only-note').length).toBeGreaterThan(0);
   });
@@ -138,7 +138,7 @@ describe('UpgradeDialog (feature-gate upsell) billing role gate', () => {
   it('member sees no trial buttons, sees owner-only note', () => {
     org.role = 'member';
     render(<UpgradeDialog open={true} onOpenChange={noop} subscription={null} />);
-    expect(screen.queryAllByRole('button', { name: /Start Free Trial/ })).toHaveLength(0);
+    expect(screen.queryAllByRole('button', { name: /Start free trial/ })).toHaveLength(0);
     expect(screen.queryByRole('button', { name: payNowLabel })).toBeNull();
     expect(screen.getAllByTestId('owner-only-note').length).toBeGreaterThan(0);
   });

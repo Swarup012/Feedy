@@ -6,6 +6,7 @@ import { apiKeyService, ApiKey, ApiKeyCreated } from '@/services/apiKeyService';
 import { ApiKeyFormDialog } from '@/components/api-keys/ApiKeyFormDialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { ProFeatureGate, useFeatureAccess } from '@/components/ProFeatureGate';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Table,
@@ -39,6 +40,8 @@ function formatScopeLabel(scope: ApiKeyScope): string {
 
 export default function ApiKeysPage() {
   const { toast } = useToast();
+  const { loading: planLoading, hasAccess } = useFeatureAccess('api_access');
+  const locked = !planLoading && !hasAccess;
   const [keys, setKeys] = useState<ApiKey[]>([]);
   const [loading, setLoading] = useState(true);
   const [formOpen, setFormOpen] = useState(false);
@@ -103,12 +106,22 @@ export default function ApiKeysPage() {
                 API Docs
               </Button>
             </Link>
-            <Button size="sm" className="gap-1.5" onClick={() => setFormOpen(true)}>
+            <Button
+              size="sm"
+              className="gap-1.5 disabled:!pointer-events-auto disabled:!cursor-not-allowed disabled:!opacity-[0.45]"
+              onClick={() => setFormOpen(true)}
+              disabled={locked}
+            >
               Create New Key
             </Button>
           </div>
         </div>
 
+        <ProFeatureGate
+          feature="api_access"
+          featureName="API Access"
+          description="Create keys for programmatic access to the Faddy REST API."
+        >
         {loading ? (
           <Card>
             <CardContent className="p-0">
@@ -185,6 +198,7 @@ export default function ApiKeysPage() {
             <Button onClick={() => setFormOpen(true)}>Create your API key</Button>
           </div>
         )}
+        </ProFeatureGate>
 
         <ApiKeyFormDialog
           open={formOpen}

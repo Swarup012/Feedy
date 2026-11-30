@@ -8,11 +8,10 @@ import { useToast } from '@/hooks/use-toast';
 import { useOrganization } from '@/context/OrganizationContext';
 import api, { isPlanUpgradeRequired } from '@/lib/api';
 import { uploadService } from '@/services/uploadService';
-import { planAllowsFeature, resolvePlan } from '@/config/plans';
 import { UpgradeDialog } from '@/components/UpgradeDialog';
 import { contrastForeground } from '@/lib/branding-color';
 import { ShellIcon } from '@/components/shell/ShellIcon';
-import { LockedNotice } from '@/components/settings/LockedNotice';
+import { useFeatureAccess, LockedFeatureBlock } from '@/components/ProFeatureGate';
 import { Image as ImageIcon, Loader2, X, ArrowUp, MessageSquare } from 'lucide-react';
 
 const DEFAULT_COLOR = '#3b82f6';
@@ -30,10 +29,9 @@ export function BrandingSection() {
   const { toast } = useToast();
   const { organization, organizationRole, refreshOrganization } = useOrganization();
   const isOwner = organizationRole === 'owner';
-  const canBrand =
-    !!organization &&
-    planAllowsFeature(resolvePlan(organization), 'custom_branding');
-  const editable = isOwner && canBrand;
+  const { loading, hasAccess, requiredPlan } = useFeatureAccess('custom_branding');
+  const locked = !loading && !hasAccess;
+  const editable = isOwner && hasAccess;
 
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [hex, setHex] = useState(DEFAULT_COLOR);
@@ -139,12 +137,23 @@ export function BrandingSection() {
         <p className="settings-hint">Only the organization owner can change branding.</p>
       )}
 
-      {isOwner && !canBrand && (
-        <LockedNotice onUpgrade={() => setShowUpgrade(true)}>
-          Custom branding is available on Starter and Pro.
-        </LockedNotice>
-      )}
-
+      {locked ? (
+        <>
+          <LockedFeatureBlock
+            featureName="Custom branding"
+            requiredPlan={requiredPlan}
+            description="Match your portal and widget to your brand with your own logo and color."
+            onUpgrade={() => setShowUpgrade(true)}
+          />
+          <Button
+            disabled
+            className="disabled:!pointer-events-auto disabled:!cursor-not-allowed disabled:!opacity-[0.45]"
+          >
+            Save Branding
+          </Button>
+        </>
+      ) : (
+        <>
       {/* Logo */}
       <div className="settings-field">
         <Label className="settings-label">Logo</Label>
@@ -332,6 +341,8 @@ export function BrandingSection() {
             {saving ? 'Saving…' : 'Save Branding'}
           </Button>
         )}
+        </>
+      )}
 
         <UpgradeDialog
           open={showUpgrade}

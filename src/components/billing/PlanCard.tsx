@@ -1,9 +1,8 @@
 'use client';
 
-import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { CreditCard, Zap, ArrowDown, XCircle, Loader2 } from 'lucide-react';
+import { Zap, ArrowDown, XCircle, Loader2 } from 'lucide-react';
 import { SubscriptionInfo } from '@/services/paddleService';
 import { PLANS } from '@/config/plans';
 import { useOrganization } from '@/context/OrganizationContext';
@@ -68,143 +67,96 @@ export function PlanCard({
 
   const price = getPrice();
 
+  const subtitle = isFree
+    ? 'Upgrade to unlock integrations, AI features and more.'
+    : isTrialing && subscription.currentPeriodEnd
+      ? `Trial ends ${formatDate(subscription.currentPeriodEnd)}. You'll be charged unless you cancel before then.`
+      : isActive && subscription.currentPeriodEnd
+        ? `Renews ${formatDate(subscription.currentPeriodEnd)}`
+        : isCancelled && subscription.currentPeriodEnd
+          ? `Ends ${formatDate(subscription.currentPeriodEnd)}. No further charges.`
+          : 'Manage your subscription';
+
   return (
-    <Card className="overflow-hidden">
-      <div className="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-white/20 flex items-center justify-center">
-              <CreditCard className="h-5 w-5 text-white" />
-            </div>
-            <div>
-              <h3 className="text-lg font-switzer font-semibold text-white">Current Plan</h3>
-              <p className="text-blue-100 text-sm">Manage your subscription</p>
-            </div>
-          </div>
-          <Badge variant={status.variant} className="bg-white/20 text-white border-white/30">
-            {status.label}
-          </Badge>
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-center gap-2">
+          <h3 className="text-[22px] font-semibold leading-tight tracking-[-0.01em] text-foreground">
+            {planName}
+          </h3>
+          {!isFree && <Badge variant={status.variant}>{status.label}</Badge>}
         </div>
+        <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">{subtitle}</p>
+        {isCancelled && subscription.currentPeriodEnd && !isFree && (
+          <p className="mt-1 text-[13px] text-muted-foreground">
+            Access continues until {formatDate(subscription.currentPeriodEnd)}. No further charges.
+          </p>
+        )}
       </div>
 
-      <CardContent className="p-6">
-        <div className="space-y-5">
-          {/* Plan Name & Price */}
-          <div className="flex items-start justify-between">
-            <div>
-              <h4 className="text-2xl font-bold text-gray-900 dark:text-white">{planName}</h4>
-              <p className="text-sm text-gray-500 mt-1">
-                {isTrialing && subscription.currentPeriodEnd
-                  ? `Trial ends ${formatDate(subscription.currentPeriodEnd)}`
-                  : isActive && subscription.currentPeriodEnd
-                  ? `Renews ${formatDate(subscription.currentPeriodEnd)}`
-                  : isCancelled && subscription.currentPeriodEnd
-                  ? `Ends ${formatDate(subscription.currentPeriodEnd)}`
-                  : 'Upgrade to unlock more features'}
-              </p>
-            </div>
-            {price && (
-              <div className="text-right">
-                <p className="text-3xl font-bold text-gray-900 dark:text-white">
-                  ${price.amount}
-                </p>
-                <p className="text-sm text-gray-500">per {price.period}</p>
-                {price.total && (
-                  <p className="text-xs text-blue-600 font-medium mt-0.5">
-                    Billed ${price.total}/year
-                  </p>
+      <div className="flex shrink-0 flex-col items-start gap-3 sm:items-end">
+        {price && (
+          <div className="sm:text-right">
+            <p className="text-[22px] font-semibold text-foreground">${price.amount}</p>
+            <p className="text-xs text-muted-foreground">
+              per {price.period}
+              {price.total ? ` · Billed $${price.total}/year` : ''}
+            </p>
+          </div>
+        )}
+
+        {/* Action Buttons — owner only (billing mutations are 403 for everyone else) */}
+        {!canManageBilling ? (
+          <p className="text-sm text-muted-foreground" data-testid="owner-only-note">
+            Only the organization owner can change billing.
+          </p>
+        ) : (
+          <div className="flex flex-wrap gap-2 sm:justify-end">
+            {isFree ? (
+              <Button onClick={onUpgrade}>
+                <Zap className="h-4 w-4" />
+                Choose a plan
+              </Button>
+            ) : (
+              <>
+                {subscription.plan === 'starter' && !isCancelled && (
+                  <Button onClick={onUpgrade} disabled={actionLoading}>
+                    {actionLoading ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Zap className="h-4 w-4" />
+                    )}
+                    Upgrade to Pro
+                  </Button>
                 )}
-              </div>
+
+                {subscription.plan === 'pro' && !isCancelled && (
+                  <Button variant="outline" onClick={onDowngrade} disabled={actionLoading}>
+                    {actionLoading ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <ArrowDown className="h-4 w-4" />
+                    )}
+                    Downgrade to Starter
+                  </Button>
+                )}
+
+                {!isCancelled && (
+                  <Button
+                    variant="ghost"
+                    className="text-gray-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"
+                    onClick={onCancel}
+                    disabled={actionLoading}
+                  >
+                    <XCircle className="h-4 w-4" />
+                    Cancel Subscription
+                  </Button>
+                )}
+              </>
             )}
           </div>
-
-          {/* Trial Warning */}
-          {isTrialing && subscription.currentPeriodEnd && (
-            <div className="flex items-start gap-3 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-              <Zap className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
-              <div>
-                <p className="text-sm font-medium text-blue-900 dark:text-blue-100">Trial Active</p>
-                <p className="text-xs text-blue-700 dark:text-blue-300 mt-0.5">
-                  Ends {formatDate(subscription.currentPeriodEnd)}. You'll be charged unless you cancel before then.
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* Cancellation Warning */}
-          {isCancelled && subscription.currentPeriodEnd && (
-            <div className="flex items-start gap-3 p-3 bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-lg">
-              <XCircle className="h-4 w-4 text-gray-500 mt-0.5 flex-shrink-0" />
-              <div>
-                <p className="text-sm font-medium text-gray-900 dark:text-gray-100">Subscription ends soon</p>
-                <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5">
-                  Access continues until {formatDate(subscription.currentPeriodEnd)}. No further charges.
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* Action Buttons — owner only (billing mutations are 403 for everyone else) */}
-          {!canManageBilling ? (
-            <p className="pt-2 text-sm text-gray-500 dark:text-gray-400" data-testid="owner-only-note">
-              Only the organization owner can change billing.
-            </p>
-          ) : (
-            <div className="flex flex-wrap gap-3 pt-2">
-              {isFree ? (
-                <Button className="bg-blue-600 hover:bg-blue-700" onClick={onUpgrade}>
-                  <Zap className="h-4 w-4 mr-2" />
-                  Choose a Plan
-                </Button>
-              ) : (
-                <>
-                  {subscription.plan === 'starter' && !isCancelled && (
-                    <Button
-                      className="bg-blue-600 hover:bg-blue-700"
-                      onClick={onUpgrade}
-                      disabled={actionLoading}
-                    >
-                      {actionLoading ? (
-                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                      ) : (
-                        <Zap className="h-4 w-4 mr-2" />
-                      )}
-                      Upgrade to Pro
-                    </Button>
-                  )}
-
-                  {subscription.plan === 'pro' && !isCancelled && (
-                    <Button
-                      variant="outline"
-                      onClick={onDowngrade}
-                      disabled={actionLoading}
-                    >
-                      {actionLoading ? (
-                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                      ) : (
-                        <ArrowDown className="h-4 w-4 mr-2" />
-                      )}
-                      Downgrade to Starter
-                    </Button>
-                  )}
-
-                  {!isCancelled && (
-                    <Button
-                      variant="ghost"
-                      className="text-gray-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"
-                      onClick={onCancel}
-                      disabled={actionLoading}
-                    >
-                      <XCircle className="h-4 w-4 mr-2" />
-                      Cancel Subscription
-                    </Button>
-                  )}
-                </>
-              )}
-            </div>
-          )}
-        </div>
-      </CardContent>
-    </Card>
+        )}
+      </div>
+    </div>
   );
 }

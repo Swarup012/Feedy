@@ -8,6 +8,7 @@ import { WebhookDeliveryLogs } from "@/components/webhooks/WebhookDeliveryLogs";
 import { Button } from "@/components/ui/button";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
+import { ProFeatureGate, useFeatureAccess } from "@/components/ProFeatureGate";
 import { useToast } from "@/hooks/use-toast";
 import { isPlanUpgradeRequired } from "@/lib/api";
 import { timeAgo } from "@/lib/utils";
@@ -345,6 +346,8 @@ function RegenerateSecretDialog({
 
 export default function WebhooksPage() {
   const { toast } = useToast();
+  const { loading: planLoading, hasAccess } = useFeatureAccess("webhooks_api");
+  const locked = !planLoading && !hasAccess;
 
   const [webhooks, setWebhooks] = useState<Webhook[]>([]);
   const [loading, setLoading] = useState(true);
@@ -477,19 +480,28 @@ export default function WebhooksPage() {
               <WebhookIcon className="h-6 w-6 text-primary" />
               <h1 className="settings-page__title">Webhooks</h1>
             </div>
+            <p className="text-xs text-muted-foreground">
+              Send events to your own endpoints when things change.
+            </p>
           </div>
           <Button
             onClick={() => {
               setEditingWebhook(null);
               setFormOpen(true);
             }}
-            className="gap-2 shrink-0"
+            disabled={locked}
+            className="gap-2 shrink-0 disabled:!pointer-events-auto disabled:!cursor-not-allowed disabled:!opacity-[0.45]"
           >
             <Plus className="h-4 w-4" />
             Add Webhook
           </Button>
         </div>
 
+        <ProFeatureGate
+          feature="webhooks_api"
+          featureName="Webhooks"
+          description="Send events to your own endpoints."
+        >
         {/* Webhook list */}
         {loading ? (
           <div className="space-y-3">
@@ -532,6 +544,7 @@ export default function WebhooksPage() {
             ))}
           </div>
         )}
+        </ProFeatureGate>
 
         {/* Create / Edit Dialog */}
         <WebhookFormDialog

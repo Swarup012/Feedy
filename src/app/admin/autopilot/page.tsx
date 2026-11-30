@@ -411,14 +411,15 @@ function AutopilotPageInner() {
 
   if (!loadingIntegrations && !hasConnectedIntegrations) {
     return (
-      <PaidFeatureGate featureName="Smartflow" feature="autopilot_manual">
       <div className={`${WIDE_CONTAINER} h-full flex flex-col py-6 bg-background`}>
         <header className="shrink-0 mb-6">
           <h1 className="font-switzer text-xl font-semibold tracking-tight">Get Started with Smartflow</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Connect your support tools and let Smartflow find feedback for you 🧠.
           </p>
-          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-lg">
+        </header>
+        <PaidFeatureGate featureName="Smartflow" feature="autopilot_manual">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-lg">
             {INTEGRATION_PROVIDERS.map((provider) => {
               const Icon = provider.icon;
               return (
@@ -444,16 +445,14 @@ function AutopilotPageInner() {
             })}
           </div>
           <IntercomUnderReviewNotice className="mt-3 max-w-lg" />
-        </header>
+        </PaidFeatureGate>
       </div>
-      </PaidFeatureGate>
     );
   }
 
   const empty = EMPTY_MESSAGES[statusFilter] || EMPTY_MESSAGES.all;
 
   return (
-    <PaidFeatureGate featureName="Smartflow" feature="autopilot_manual">
     <div className={`${WIDE_CONTAINER} h-full flex flex-col py-6 bg-background`}>
       {/* Header */}
       <header className="shrink-0 mb-6">
@@ -473,6 +472,7 @@ function AutopilotPageInner() {
         </div>
       </header>
 
+      <PaidFeatureGate featureName="Smartflow" feature="autopilot_manual">
       <div className="flex-1 min-h-0 grid grid-cols-[1.5fr_1fr] gap-6 items-start overflow-hidden">
         {/* Left: Queue (scrollable) */}
         <section className="overflow-y-auto max-h-[calc(100vh-10rem)]">
@@ -703,8 +703,8 @@ function AutopilotPageInner() {
           </Button>
         </section>
       </div>
+      </PaidFeatureGate>
     </div>
-    </PaidFeatureGate>
   );
 }
 

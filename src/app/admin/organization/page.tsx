@@ -690,18 +690,14 @@ function OrganizationSettingsInner() {
               </div>
             </TabsContent>
 
-            {/* Webhooks Tab — Pro only */}
+            {/* Webhooks Tab — Pro only (gated inside the page so its header stays visible) */}
             <TabsContent value="webhooks">
-              <ProFeatureGate featureName="Webhooks">
-                <WebhooksPage />
-              </ProFeatureGate>
+              <WebhooksPage />
             </TabsContent>
 
-            {/* API Keys Tab */}
+            {/* API Keys Tab — Pro only (gated inside the page so its header stays visible) */}
             <TabsContent value="api-keys">
-              <ProFeatureGate featureName="API Access">
-                <ApiKeysPage />
-              </ProFeatureGate>
+              <ApiKeysPage />
             </TabsContent>
 
             {/* Widgets Tab */}
@@ -733,9 +729,15 @@ function OrganizationSettingsInner() {
                   <Loader2 className="h-8 w-8 animate-spin text-gray-400" />
                 </div>
               ) : (
-                <div className="space-y-6">
-                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    <div className="lg:col-span-2">
+                <div className="space-y-0">
+                  <div>
+                    <h1 className="settings-page__title">Billing</h1>
+                    <p className="settings-page__desc">Manage your plan and usage.</p>
+                  </div>
+
+                  <section className="mt-6">
+                    <h2 className="settings-section__title">Current plan</h2>
+                    <div className="mt-3">
                       <PlanCard
                         subscription={billingSubscription!}
                         onUpgrade={() => setShowUpgradeDialog(true)}
@@ -744,13 +746,33 @@ function OrganizationSettingsInner() {
                         actionLoading={billingActionLoading}
                       />
                     </div>
-                    {/* Invoice history is owner/admin only (backend 403s members) */}
-                    {['owner', 'admin'].includes(organizationRole ?? '') && (
-                      <div>
-                        <InvoiceHistory invoices={billingInvoices} />
+                  </section>
+
+                  {/* Tracked Users — admin/owner only */}
+                  {['owner', 'admin'].includes(organizationRole ?? '') && organization && (
+                    <section className="mt-6 border-t border-border pt-6">
+                      <h2 className="settings-section__title">Tracked users</h2>
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-4">
+                        <p className="text-[13px] text-muted-foreground">
+                          View and manage tracked users and historical data.
+                        </p>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setActiveTab('tracked-users')}
+                        >
+                          Open
+                        </Button>
                       </div>
-                    )}
-                  </div>
+                    </section>
+                  )}
+
+                  {/* Invoice history is owner/admin only (backend 403s members) */}
+                  {['owner', 'admin'].includes(organizationRole ?? '') && (
+                    <section className="mt-6 border-t border-border pt-6">
+                      <InvoiceHistory invoices={billingInvoices} />
+                    </section>
+                  )}
 
                   <UpgradeDialog
                     open={showUpgradeDialog}
@@ -765,29 +787,6 @@ function OrganizationSettingsInner() {
                       subscription={billingSubscription}
                       onSuccess={loadBillingData}
                     />
-                  )}
-
-                  {/* Tracked Users — admin/owner only */}
-                  {['owner', 'admin'].includes(organizationRole ?? '') && organization && (
-                    <Card>
-                      <CardContent className="p-6">
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <h3 className="text-sm font-semibold">Tracked Users</h3>
-                            <p className="text-sm text-muted-foreground mt-1">
-                              View and manage tracked users, usage stats, and historical data.
-                            </p>
-                          </div>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setActiveTab('tracked-users')}
-                          >
-                            Manage Tracked Users →
-                          </Button>
-                        </div>
-                      </CardContent>
-                    </Card>
                   )}
                 </div>
               )}

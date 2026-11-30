@@ -64,7 +64,8 @@ function setOrg({
   };
 }
 
-const FREE_HINT = 'Custom branding is available on Starter and Pro.';
+const LOCK_TITLE = 'Custom branding is a Starter feature';
+const LOCK_DESC = 'Match your portal and widget to your brand with your own logo and color.';
 const OWNER_NOTE = 'Only the organization owner can change branding.';
 
 beforeEach(() => {
@@ -131,16 +132,17 @@ describe('owner on Starter', () => {
 // ── Free plan gate ──────────────────────────────────────────────────
 
 describe('owner on Free plan', () => {
-  it('shows disabled controls + upgrade hint, no Save', () => {
+  it('shows the flat locked block + disabled Save, hides the fields', () => {
     setOrg({ plan: 'free', status: null, role: 'owner' });
     render(<BrandingSection />);
 
-    expect(screen.getByText(FREE_HINT)).toBeTruthy();
+    expect(screen.getByText(LOCK_TITLE)).toBeTruthy();
+    expect(screen.getByText(new RegExp(LOCK_DESC))).toBeTruthy();
     expect(screen.getByRole('button', { name: /^Upgrade$/ })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /Save Branding/ })).toBeNull();
+    expect(screen.getByRole('button', { name: /Save Branding/ })).toHaveProperty('disabled', true);
+    expect(screen.queryByLabelText('Brand color')).toBeNull();
+    expect(screen.queryByLabelText('Brand color picker')).toBeNull();
     expect(screen.queryByRole('button', { name: /Upload logo/ })).toBeNull();
-    expect(screen.getByLabelText('Brand color')).toHaveProperty('disabled', true);
-    expect(screen.getByLabelText('Brand color picker')).toHaveProperty('disabled', true);
   });
 });
 
@@ -155,7 +157,7 @@ describe('non-owner roles', () => {
     expect(screen.getByLabelText('Brand color')).toHaveProperty('disabled', true);
     expect(screen.queryByRole('button', { name: /Save Branding/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /Upload logo/ })).toBeNull();
-    expect(screen.queryByText(FREE_HINT)).toBeNull();
+    expect(screen.queryByText(LOCK_TITLE)).toBeNull();
     expect(screen.queryByRole('button', { name: /^Upgrade$/ })).toBeNull();
   });
 

@@ -841,13 +841,13 @@ function IntegrationsPageInner() {
   const starterLimitReached = currentPlan !== 'pro' && activeCount >= 1;
 
   return (
-    <PaidFeatureGate featureName="Integrations" feature="integrations">
     <div className="space-y-6">
       <div>
         <h1 className="settings-page__title">Integrations</h1>
         <p className="text-sm text-muted-foreground mt-1">Connect and manage your favorite tools.</p>
       </div>
 
+      <PaidFeatureGate featureName="Integrations" feature="integrations">
       {loading ? (
         <div className="flex items-center gap-2 text-sm text-muted-foreground py-5">
           <Loader2 className="h-5 w-5 animate-spin" /> Loading integrations…
@@ -1379,8 +1379,8 @@ function IntegrationsPageInner() {
         variant="destructive"
         onConfirm={handleDisconnectZapier}
       />
+      </PaidFeatureGate>
     </div>
-    </PaidFeatureGate>
   );
 }
 
