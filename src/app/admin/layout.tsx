@@ -83,6 +83,7 @@ function getPageTitle(pathname: string | null): string {
   }
   if (pathname.startsWith("/admin/autopilot")) return "Smart Flow";
   if (pathname.startsWith("/admin/ai-chat")) return "AI Chat";
+  if (pathname.startsWith("/admin/customer-sentiment")) return "Customer Sentiment";
   if (pathname.startsWith("/admin/feedback")) return "Feedback";
   if (pathname.startsWith("/admin/roadmap")) return "Roadmap";
   if (pathname.startsWith("/admin/changelog")) return "Changelog";
@@ -143,6 +144,7 @@ function MainSidebar({ collapsed, onToggleCollapsed, onNavigate }: SidebarProps)
   const router = useRouter();
   const { user, logout } = useAuth();
   const { resolvedTheme, setTheme } = useTheme();
+  const { organizationRole } = useOrganization();
   const [feedbackPath, setFeedbackPath] = useState("/admin/feedback");
 
   useEffect(() => {
@@ -184,6 +186,7 @@ function MainSidebar({ collapsed, onToggleCollapsed, onNavigate }: SidebarProps)
     { name: "Dashboard", path: "/admin", icon: LayoutDashboard, matchPrefix: false },
     { name: "Smart Flow", path: "/admin/autopilot", icon: Zap, matchPrefix: true },
     { name: "AI Chat", path: "/admin/ai-chat", icon: MessageSquare, matchPrefix: true },
+    ...(['owner', 'admin'].includes(organizationRole || '') ? [{ name: "Customer Sentiment", path: "/admin/customer-sentiment", icon: Activity, matchPrefix: true }] : []),
   ];
 
   const workspaceNav = [

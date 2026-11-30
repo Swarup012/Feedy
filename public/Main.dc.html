@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Faddy Admin Dashboard</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fff}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+.shell{position:relative;display:grid;grid-template-columns:232px 1fr;height:100vh;overflow:hidden;font-family:Inter,system-ui,sans-serif;color:#1f1f1e;font-size:14px;line-height:1.45}
+.side{height:100vh;overflow-y:auto;overflow-x:hidden;background:#fbfbfa;border-right:1px solid #ececea;padding:12px;display:flex;flex-direction:column;gap:2px;box-sizing:border-box}
+.nav{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:6px;color:#4b4b47;font-weight:500}
+.nav:hover{background:#f1f1ef}
+.nav.on{background:#ececea;color:#1f1f1e}
+.nav svg{flex:none}
+.lbl{font-size:12px;color:#6b6b66;font-weight:500;padding:16px 10px 6px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:48px}
+.th{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,2fr) 90px 80px;gap:12px;padding:8px 8px;font-size:12px;color:#6b6b66;border-bottom:1px solid #ececea}
+.tr{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,2fr) 90px 80px;gap:12px;padding:11px 8px;border-bottom:1px solid #f1f1ef;align-items:center;border-radius:6px}
+.tr:hover,.li:hover{background:#f7f7f5}
+.li{display:flex;align-items:center;gap:12px;padding:11px 8px;border-bottom:1px solid #f1f1ef;border-radius:6px}
+.sev{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#3a3a37}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.h{margin:0;font-size:14px;font-weight:600}
+.sub{font-size:12px;color:#6b6b66}
+.btn{border:1px solid #e1e1de;background:#fff;padding:6px 12px;border-radius:6px;font-size:13px;font-weight:500;color:#1f1f1e}
+.btn:hover{background:#f7f7f5}
+.kv{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #f1f1ef;font-size:13px}
+summary{list-style:none}summary::-webkit-details-marker{display:none}
+.org{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #e1e1de;border-radius:8px;background:#fff;cursor:pointer;font-weight:600}
+.org:hover{background:#f7f7f5}
+.menu{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:5;background:#fff;border:1px solid #e1e1de;border-radius:8px;padding:6px;display:flex;flex-direction:column;gap:2px}
+.opt{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;color:#1f1f1e;font-weight:500}
+.opt:hover{background:#f1f1ef}
+.ib{width:30px;height:30px;border:0;border-radius:6px;background:transparent;display:inline-flex;align-items:center;justify-content:center;color:#4b4b47}
+.ib:hover{background:#f1f1ef}
+.pane{min-width:0;height:100vh;overflow-y:auto}
+.chk{position:absolute;opacity:0;width:1px;height:1px}
+.trow{display:flex;justify-content:flex-end;padding:0 2px 8px}
+.shell:has(.chk:checked){grid-template-columns:64px 1fr}
+.shell:has(.chk:checked) .txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.shell:has(.chk:checked) .lbl,.shell:has(.chk:checked) .menu{display:none}
+.shell:has(.chk:checked) .nav,.shell:has(.chk:checked) .org{justify-content:center}
+.shell:has(.chk:checked) .trow{justify-content:center}
+.shell:has(.chk:checked) .urow{flex-direction:column;padding:10px 0 4px !important}
+.shell:has(.chk:focus-visible) .tog{outline:2px solid #5b5bd6}
+.chk2{position:absolute;opacity:0;width:1px;height:1px}
+.mainnav{flex:1;display:flex;flex-direction:column;gap:2px}
+.setmenu{display:none}
+.setonly{display:none}
+.shell:has(#st:checked) .mainonly,.shell:has(#st:checked) .dashonly{display:none !important}
+.shell:has(#st:checked) .setmenu{display:flex;flex-direction:column;gap:2px;flex:1}
+.shell:has(#st:checked) .setonly{display:flex}
+.setmenu svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;flex:none}
+label.nav{cursor:pointer}
+.sh{display:flex;align-items:center;gap:10px;padding:10px 10px 12px;font-weight:600}
+.pill{border:1px solid #e1e1de;border-radius:999px;font-size:11px;font-weight:500;padding:1px 8px;color:#4b4b47}
+.shell:has(.chk:checked) .sh{justify-content:center}
+.inp{width:100%;box-sizing:border-box;border:1px solid #e1e1de;border-radius:6px;padding:8px 10px;font:inherit;font-size:14px;background:#fff;color:#1f1f1e}
+.inp:focus{outline:2px solid #5b5bd6;outline-offset:0}
+.vr{position:absolute;opacity:0;width:1px;height:1px}
+.fbtop,.fbmain,.dlgov{display:none}
+.shell:has(#v-fb:checked) .dashonly{display:none !important}
+.shell:has(#v-fb:checked):not(:has(#st:checked)) .fbtop{display:inline-flex}
+.shell:has(#v-fb:checked):not(:has(#st:checked)) .fbmain{display:grid}
+.shell:has(#v-dash:checked) .n-dash,.shell:has(#v-fb:checked) .n-fb,.shell:has(#v-rd:checked) .n-rd,.shell:has(#v-us:checked) .n-us,.shell:has(#v-cs:checked) .n-cs{background:#ececea;color:#1f1f1e}
+.cstop,.csmain,.csev{display:none}
+.shell:has(#v-cs:checked) .dashonly{display:none !important}
+.shell:has(#v-cs:checked):not(:has(#st:checked)) .cstop{display:inline-flex}
+.shell:has(#v-cs:checked):not(:has(#st:checked)) .csmain{display:flex}
+.shell:has(#v-cs:checked):has(#cs-ev:checked):not(:has(#st:checked)) .csev{display:block}
+.ustop,.usmain{display:none}
+.shell:has(#v-us:checked) .dashonly{display:none !important}
+.shell:has(#v-us:checked):not(:has(#st:checked)) .ustop{display:inline-flex}
+.shell:has(#v-us:checked):not(:has(#st:checked)) .usmain{display:flex}
+.rdtop,.rdmain{display:none}
+.shell:has(#v-rd:checked) .dashonly{display:none !important}
+.shell:has(#v-rd:checked):not(:has(#st:checked)) .rdtop{display:inline-flex}
+.shell:has(#v-rd:checked):not(:has(#st:checked)) .rdmain{display:flex}
+.rdcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;align-items:start}
+.rdh{display:flex;align-items:center;gap:8px;padding:0 2px 12px;border-bottom:1px solid #ececea;margin-bottom:12px;font-size:13px;font-weight:600}
+.rdh .n{margin-left:auto;font-weight:500;color:#6b6b66}
+.rdi{display:block;background:#f7f7f5;border-radius:8px;padding:10px 12px;margin-bottom:8px}
+.rdi:hover{background:#f1f1ef}
+.rde{border:1px dashed #e1e1de;border-radius:8px;padding:20px 12px;text-align:center;color:#8a8a85;font-size:13px}
+.shell:has(#dlg:checked) .dlgov{display:flex}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;flex:none}
+.cb{width:14px;height:14px;border:1px solid #c9c9c5;border-radius:3px;display:inline-block;flex:none}
+.frow{display:flex;align-items:center;gap:10px;padding:10px 8px;border-radius:6px}
+.bd{position:absolute;inset:0;background:rgba(24,24,27,.45);cursor:default}
+.dlg{position:relative;width:560px;max-width:100%;background:#fff;border:1px solid #e1e1de;border-radius:12px;display:flex;flex-direction:column;overflow:hidden}
+.dh{display:flex;justify-content:space-between;align-items:flex-start;padding:16px 16px 0 20px}
+.dh h2{margin:0;font-size:15px;font-weight:600}
+.db{padding:12px 20px 4px}
+.ti{width:100%;box-sizing:border-box;border:0;padding:6px 0;font:inherit;font-size:16px;font-weight:500;color:#1f1f1e;background:transparent}
+.ta{width:100%;box-sizing:border-box;border:0;padding:6px 0;font:inherit;font-size:14px;line-height:1.6;min-height:140px;resize:vertical;color:#1f1f1e;background:transparent}
+.ti::placeholder,.ta::placeholder{color:#6b6b66;font-weight:400}
+.ti:focus-visible,.ta:focus-visible{outline:2px solid #5b5bd6;outline-offset:4px;border-radius:4px}
+.hint{display:flex;justify-content:space-between;font-size:12px;color:#6b6b66;padding-bottom:10px}
+.props{display:flex;gap:8px;flex-wrap:wrap;padding:6px 0 14px}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid #e1e1de;background:#fff;border-radius:6px;padding:5px 10px;font-size:13px;font-weight:500;color:#3a3a37;cursor:pointer}
+.chip:hover{background:#f7f7f5}
+.chip svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5;flex:none}
+.df{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px;border-top:1px solid #ececea}
+.sg,.sb,.sr{display:none}
+.shell:has(#s-gen:checked) .sg,.shell:has(#s-brand:checked) .sb,.shell:has(#s-rev:checked) .sr{display:flex;flex-direction:column;gap:24px}
+.shell:has(#s-gen:checked) .n-gen,.shell:has(#s-brand:checked) .n-brand,.shell:has(#s-rev:checked) .n-rev{background:#ececea;color:#1f1f1e}
+.ph{margin:0 0 4px;font-size:22px;font-weight:600;letter-spacing:-0.01em}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld label,.lab{font-size:13px;font-weight:500}
+.inp::placeholder{color:#6b6b66}
+.inp:disabled{background:#f7f7f5;color:#8a8a85;cursor:not-allowed}
+.lock{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#f7f7f5;border-radius:8px;font-size:13px;color:#3a3a37}
+.lock svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;flex:none}
+.sec{border-top:1px solid #ececea;padding-top:24px;display:flex;flex-direction:column;gap:16px}
+.dis{opacity:.6}
+.up{width:72px;height:72px;border:1px dashed #c9c9c5;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#8a8a85}
+.swh,.dlgov2{display:none}
+.shell:has(#s-wh:checked) .swh{display:flex;flex-direction:column;gap:24px}
+.shell:has(#s-wh:checked) .n-wh{background:#ececea;color:#1f1f1e}
+.shell:has(#dlg2:checked) .dlgov2{display:flex}
+.dlg.wide{width:640px}
+.dlg.wide .db{max-height:calc(100vh - 190px);overflow-y:auto}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:#efefec;border-radius:8px;padding:3px;gap:2px}
+.seg button{border:1px solid transparent;background:transparent;padding:5px 10px;border-radius:6px;font-size:13px;font-weight:500;color:#52525b}
+.seg button.on{background:#fff;border-color:#e1e1de;color:#1f1f1e;font-weight:600}
+.evg{border-top:1px solid #ececea;padding:10px 0 4px}
+.evh{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-size:13px;font-weight:600}
+.evh a{font-size:12px;font-weight:500}
+.evl{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px}
+.evl label{display:flex;align-items:center;gap:8px;font-size:13px;color:#3a3a37;padding:4px 0}
+.evl input{accent-color:#5b5bd6;width:15px;height:15px;margin:0}
+.stu{display:none}
+.shell:has(#s-tu:checked) .stu{display:flex;flex-direction:column;gap:32px}
+.shell:has(#s-tu:checked) .n-tu{background:#ececea;color:#1f1f1e}
+.shell:has(#s-tu:checked) main.setonly{max-width:1000px !important}
+.tut{display:grid;grid-template-columns:24px minmax(0,2fr) repeat(6,minmax(0,1fr));gap:12px;align-items:center;padding:11px 8px;border-bottom:1px solid #f1f1ef;font-size:13px;min-width:720px}
+.tut.hd{font-size:12px;color:#6b6b66;border-bottom-color:#ececea;padding-top:8px;padding-bottom:8px}
+.tut span:nth-child(n+5){text-align:right}
+.tut:not(.hd):hover{background:#f7f7f5;border-radius:6px}
+.bar6{height:6px;border-radius:999px;background:#ececea;overflow:hidden}
+@media (max-width:1000px){.cols{grid-template-columns:1fr}}
+@media (max-width:760px){.shell{grid-template-columns:1fr}.side{display:none}.th{display:none}.tr{grid-template-columns:1fr auto}.tr .c2,.tr .c4{display:none}}
+</style>
+</helmet>
+<div class="shell">
+<input type="checkbox" id="collapse" class="chk" aria-label="Collapse sidebar">
+<input type="checkbox" id="st" class="chk2" aria-label="Show organization settings">
+<input type="radio" name="view" id="v-dash" class="vr" checked="" aria-label="Dashboard view">
+<input type="radio" name="view" id="v-fb" class="vr" aria-label="Feedback view">
+<input type="radio" name="view" id="v-rd" class="vr" aria-label="Roadmap view">
+<input type="radio" name="view" id="v-us" class="vr" aria-label="Users view">
+<input type="radio" name="view" id="v-cs" class="vr" aria-label="Customer sentiment view">
+<input type="checkbox" id="cs-ev" class="vr" aria-label="Evidence panel">
+<input type="checkbox" id="dlg" class="vr" aria-label="New post dialog">
+<input type="radio" name="sub" id="s-gen" class="vr" checked="" aria-label="General settings">
+<input type="radio" name="sub" id="s-brand" class="vr" aria-label="Branding settings">
+<input type="radio" name="sub" id="s-rev" class="vr" aria-label="Revenue settings">
+<input type="radio" name="sub" id="s-wh" class="vr" aria-label="Webhooks settings">
+<input type="radio" name="sub" id="s-tu" class="vr" aria-label="Tracked users settings">
+<input type="checkbox" id="dlg2" class="vr" aria-label="New webhook dialog">
+<aside class="side">
+<div class="trow"><label for="collapse" class="ib tog" title="Collapse / expand sidebar"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5"></rect><path d="M6 3v10"></path></svg></label></div>
+<div class="mainnav mainonly">
+<div style="position:relative;margin-bottom:12px">
+<details open="">
+<summary class="org" aria-label="Switch organization">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="2" width="10" height="12" rx="1"></rect><path d="M6 5h1M9 5h1M6 8h1M9 8h1M7 14v-3h2v3"></path></svg>
+<span class="txt" style="flex:1">Faddy</span>
+<svg class="txt" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#6b6b66" stroke-width="1.5" aria-hidden="true"><path d="M4 6l4 4 4-4"></path></svg>
+</summary>
+<div class="menu">
+<div class="sub" style="padding:6px 10px 4px">Switch organization</div>
+<a href="#" class="opt" style="background:#f1f1ef"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="2" width="10" height="12" rx="1"></rect><path d="M6 5h1M9 5h1M6 8h1M9 8h1M7 14v-3h2v3"></path></svg><span style="flex:1">Faddy</span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="{{accent}}" stroke-width="1.8" aria-hidden="true"><path d="M3 8.500l3.500 3.500L13 5"></path></svg></a>
+<a href="#" class="opt"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="2" width="10" height="12" rx="1"></rect><path d="M6 5h1M9 5h1M6 8h1M9 8h1M7 14v-3h2v3"></path></svg><span style="flex:1">Another organization</span></a>
+</div>
+</details>
+</div>
+<label for="v-dash" class="nav n-dash"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="2" width="5" height="6" rx="1"></rect><rect x="9" y="2" width="5" height="3" rx="1"></rect><rect x="9" y="7" width="5" height="7" rx="1"></rect><rect x="2" y="10" width="5" height="4" rx="1"></rect></svg><span class="txt">Dashboard</span></label>
+<a href="#" class="nav"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 2L3 9h4l-1 5 6-7H8z"></path></svg><span class="txt">Smart Flow</span></a>
+<a href="#" class="nav"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 3h12v8H7l-3 3v-3H2z"></path></svg><span class="txt">AI Chat</span></a>
+<label for="v-cs" class="nav n-cs"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6"></circle><path d="M5.500 9.500c.6.9 1.600 1.400 2.500 1.400s1.900-.5 2.500-1.400M6 6.500v.5M10 6.500v.5"></path></svg><span class="txt">Customer Sentiment</span></label>
+<div class="lbl">Workspace</div>
+<label for="v-fb" class="nav n-fb"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h8"></path></svg><span class="txt">Feedback</span></label>
+<label for="v-rd" class="nav n-rd"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 3v10M2 4h9l-2 2.5L11 9H2"></path></svg><span class="txt">Roadmap</span></label>
+<a href="#" class="nav"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6"></circle><path d="M8 4.5V8l2.5 1.5"></path></svg><span class="txt">Changelog</span></a>
+<label for="v-us" class="nav n-us"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="5.5" r="2.5"></circle><path d="M3 13.5c.5-2.5 2.5-4 5-4s4.5 1.5 5 4"></path></svg><span class="txt">Users</span></label>
+</div>
+<label for="st" class="nav mainonly" title="Settings"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="2.5"></circle><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"></path></svg><span class="txt">Settings</span></label>
+<div class="setmenu">
+<label for="st" class="nav" title="Back to app"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"></path></svg><span class="txt">Back to app</span></label>
+<div class="sh"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="10" height="12" rx="1"></rect><path d="M6 5h1M9 5h1M6 8h1M9 8h1M7 14v-3h2v3"></path></svg><span class="txt">Faddy</span><span class="txt pill">PRO</span></div>
+<a href="#" class="nav"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5.5" r="2.5"></circle><path d="M3 13.5c.5-2.5 2.5-4 5-4s4.5 1.5 5 4"></path></svg><span class="txt">Profile</span></a>
+<label for="s-gen" class="nav n-gen"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.5"></circle><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2"></path></svg><span class="txt">General</span></label>
+<label for="s-brand" class="nav n-brand"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"></circle><circle cx="5.5" cy="7" r=".6"></circle><circle cx="8" cy="4.8" r=".6"></circle><circle cx="10.5" cy="7" r=".6"></circle></svg><span class="txt">Branding</span></label>
+<label for="s-rev" class="nav n-rev"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"></circle><path d="M8 4.5v7M10 6.2c-.4-.6-1.100-.9-2-.9-1.100 0-2 .6-2 1.500s.8 1.200 2 1.500 2 .6 2 1.500-.9 1.500-2 1.500c-.9 0-1.600-.3-2-.9"></path></svg><span class="txt">Revenue</span></label>
+<a href="#" class="nav"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6" cy="5.5" r="2.2"></circle><path d="M2 13c.4-2 2-3.200 4-3.200s3.600 1.200 4 3.200M11 4a2 2 0 010 3.500"></path></svg><span class="txt">Members (1)</span></a>
+<a href="#" class="nav"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="5" width="12" height="8" rx="1"></rect><path d="M6 5V3h4v2"></path></svg><span class="txt">Job Roles</span></a>
+<a href="#" class="nav"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 2h5v5M14 2L7 9M12 10v3H3V4h3"></path></svg><span class="txt">Subdomain</span></a>
+<label for="s-wh" class="nav n-wh"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="4" cy="11" r="2"></circle><circle cx="12" cy="11" r="2"></circle><circle cx="8" cy="4" r="2"></circle><path d="M8 6l-3 3M8 6l3 3"></path></svg><span class="txt">Webhooks</span></label>
+<a href="#" class="nav"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="5" cy="10" r="2.5"></circle><path d="M7 8.5L13 3M11 5l2 2"></path></svg><span class="txt">API Keys</span></a>
+<a href="#" class="nav"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 4L1.500 8 5 12M11 4l3.500 4L11 12"></path></svg><span class="txt">Widgets</span></a>
+<a href="#" class="nav"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2v4M11 2v4M4 6h8v2a4 4 0 01-8 0zM8 12v2"></path></svg><span class="txt">Integrations</span></a>
+<a href="#" class="nav"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 11V7a4 4 0 018 0v4l1 1.500H3zM6.500 14h3"></path></svg><span class="txt">Notifications</span></a>
+<a href="#" class="nav"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3.500" width="12" height="9" rx="1.500"></rect><path d="M2 7h12"></path></svg><span class="txt">Billing</span></a>
+<label for="s-tu" class="nav n-tu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8h3l2-5 3 10 2-5h4"></path></svg><span class="txt">Tracked Users</span></label>
+</div>
+<div class="urow" style="display:flex;align-items:center;gap:10px;padding:10px 4px 4px 10px;border-top:1px solid #ececea;margin-top:8px">
+<span style="width:24px;height:24px;border-radius:50%;background:#e4e4e1;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:#3a3a37">SB</span>
+<span class="txt" style="font-weight:500;font-size:13px;flex:1">Swarup Basu</span>
+<button class="ib" aria-label="Notifications"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 11V7a4 4 0 018 0v4l1 1.500H3zM6.500 14h3"></path></svg></button>
+<button class="ib" aria-label="Toggle dark mode"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M13 9.500A5.500 5.500 0 016.500 3 5.500 5.500 0 1013 9.500z"></path></svg></button>
+</div>
+</aside>
+
+<div class="pane">
+<div style="position:sticky;top:0;z-index:2;background:#fff;height:52px;border-bottom:1px solid #ececea;display:flex;align-items:center;justify-content:space-between;padding:0 40px;gap:12px">
+<span class="dashonly" style="font-weight:600">Dashboard</span><span class="fbtop" style="font-weight:600">Feedback</span><span class="rdtop" style="font-weight:600">Roadmap</span><span class="ustop" style="font-weight:600">Users</span><span class="cstop" style="font-weight:600">Customer sentiment</span><span class="setonly" style="font-weight:600">Organization settings</span>
+<div class="dashonly" style="display:flex;gap:10px;align-items:center">
+<div style="display:flex;gap:2px">
+<button style="border:0;background:transparent;padding:5px 10px;border-radius:6px;color:#6b6b66;font-size:13px;font-weight:500">7d</button>
+<button style="border:0;background:#ececea;padding:5px 10px;border-radius:6px;font-size:13px;font-weight:600">30d</button>
+<button style="border:0;background:transparent;padding:5px 10px;border-radius:6px;color:#6b6b66;font-size:13px;font-weight:500">90d</button>
+</div>
+<button class="btn">Member view</button>
+</div>
+<div class="rdtop" style="gap:8px;align-items:center"><button class="btn">New roadmap</button><button class="btn" style="background:{{accent}};border-color:{{accent}};color:#fff">Create item</button></div>
+<label for="dlg" class="btn fbtop" style="background:{{accent}};border-color:{{accent}};color:#fff;cursor:pointer;align-items:center">New post</label>
+</div>
+
+<main class="fbmain" style="grid-template-columns:260px minmax(0,1fr);min-height:calc(100vh - 52px)">
+<div style="border-right:1px solid #ececea;padding:20px 16px">
+<h2 class="h" style="margin-bottom:12px">Boards</h2>
+<button class="btn" style="width:100%">+ New board</button>
+<div class="frow" style="margin-top:16px"><span class="cb"></span><span style="flex:1">Select all boards</span><span class="sub">0/1</span></div>
+<div class="frow" style="background:#f7f7f5"><span class="cb"></span><span style="flex:1"><span style="font-weight:500">testing</span><br><span class="sub">5 posts</span></span></div>
+<div class="frow" style="margin-top:16px;color:#4b4b47"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12l-4.500 5.500V13l-3-1.500V8.500z"></path></svg><span style="flex:1;font-weight:500">Filters</span><span class="sub">Show</span></div>
+</div>
+<div style="padding:12px 32px">
+<a href="#" class="li"><span style="flex:1"><span style="font-weight:500">[MOCK] Export to CSV</span><br><span class="sub">Need a CSV export of all feedback.</span></span><span class="sub">4 votes</span></a>
+<a href="#" class="li"><span style="flex:1"><span style="font-weight:500">[MOCK] Slow dashboard load</span><br><span class="sub">The dashboard takes a long time to open.</span></span><span class="sub">2 votes</span></a>
+<a href="#" class="li"><span style="flex:1"><span style="font-weight:500">[MOCK] Dark mode theme</span><br><span class="sub">Please add a dark theme.</span></span><span class="sub">0 votes</span></a>
+</div>
+</main>
+
+<main class="rdmain" style="max-width:1120px;margin:0 auto;padding:32px 40px 64px;box-sizing:border-box;flex-direction:column;gap:24px">
+<div><h1 class="ph">Roadmap</h1><div class="sub">Manage your product roadmap.</div></div>
+<div style="display:flex;gap:8px">
+<select class="inp" aria-label="Board" style="width:auto;min-width:160px"><option>All boards</option></select>
+<select class="inp" aria-label="Roadmap" style="width:auto;min-width:160px"><option>All</option></select>
+</div>
+<div class="rdcols">
+<section><div class="rdh"><span class="dot" style="background:#9b9b96"></span>Planned<span class="n">2</span></div>
+<a href="#" class="rdi"><span style="font-weight:500">[MOCK] Export to CSV</span><br><span class="sub">testing · 4 votes</span></a>
+<a href="#" class="rdi"><span style="font-weight:500">[MOCK] Dark mode theme</span><br><span class="sub">testing · 0 votes</span></a></section>
+<section><div class="rdh"><span class="dot" style="background:{{accent}}"></span>In progress<span class="n">1</span></div>
+<a href="#" class="rdi"><span style="font-weight:500">[MOCK] Slow dashboard load</span><br><span class="sub">testing · 2 votes</span></a></section>
+<section><div class="rdh"><span class="dot" style="background:#f79009"></span>In review<span class="n">0</span></div>
+<div class="rde">No items</div></section>
+<section><div class="rdh"><span class="dot" style="background:#12b76a"></span>Completed<span class="n">0</span></div>
+<div class="rde">No items</div></section>
+</div>
+</main>
+
+<main class="usmain" style="max-width:1120px;margin:0 auto;padding:32px 40px 64px;box-sizing:border-box;flex-direction:column;gap:24px">
+<div><h1 class="ph">Users</h1><div class="sub">People who have signed in to your feedback board.</div></div>
+<div style="min-height:380px;border:1px dashed #e1e1de;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 24px;gap:6px">
+<div style="width:40px;height:40px;border-radius:50%;background:#f1f1ef;color:#6b6b66;display:flex;align-items:center;justify-content:center;margin-bottom:10px"><svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="6" cy="5.5" r="2.5"></circle><path d="M1.500 13c.4-2.200 2.200-3.500 4.500-3.500s4.100 1.300 4.500 3.500"></path><circle cx="11.500" cy="6" r="2"></circle><path d="M11 9.600c2 .1 3.300 1.200 3.700 3.200"></path></svg></div>
+<h2 class="h" style="font-size:15px">No end users yet</h2>
+<div style="font-size:13px;color:#6b6b66;max-width:340px;line-height:1.6">End users appear here once they sign in to your feedback board. You'll be able to search them and see their posts and activity.</div>
+<button class="btn" style="margin-top:14px">Open feedback board</button>
+</div>
+</main>
+
+<main class="csmain" style="max-width:1120px;margin:0 auto;padding:32px 40px 64px;box-sizing:border-box;flex-direction:column;gap:36px">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap"><div><h1 class="ph">Customer sentiment</h1><div class="sub">How customers feel, based on feedback reports Faddy received. Sample data.</div></div><div style="display:flex;gap:8px"><select class="inp" aria-label="Date range" style="width:auto;min-width:140px"><option>Last 8 weeks</option></select><select class="inp" aria-label="Source" style="width:auto;min-width:140px"><option>All sources</option></select></div></div>
+<section style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><span style="font-size:40px;font-weight:600;letter-spacing:-0.02em;line-height:1">55%</span><span style="font-size:15px;font-weight:500">of feedback is positive</span><span style="font-size:13px;color:#079455">▲ 7 pts vs previous 8 weeks</span><span class="sub" style="margin-left:auto">412 feedback reports analyzed</span></div>
+<div style="display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px"><div style="width:55%;background:#12b76a"></div><div style="width:21%;background:#c9c9c4"></div><div style="width:11%;background:#f79009"></div><div style="width:13%;background:#f04438"></div></div>
+<div style="display:flex;gap:20px;font-size:12px;color:#4b4b47;flex-wrap:wrap"><span style="display:inline-flex;align-items:center;gap:6px"><span class="dot" style="background:#12b76a"></span>Positive 55%</span><span style="display:inline-flex;align-items:center;gap:6px"><span class="dot" style="background:#c9c9c4"></span>Neutral 21%</span><span style="display:inline-flex;align-items:center;gap:6px"><span class="dot" style="background:#f79009"></span>Mixed 11%</span><span style="display:inline-flex;align-items:center;gap:6px"><span class="dot" style="background:#f04438"></span>Negative 13%</span></div>
+<div style="font-size:13px;color:#4b4b47">Frustration is concentrated in <span style="font-weight:600;color:#1f1f1e">Slack setup</span> and <span style="font-weight:600;color:#1f1f1e">Billing clarity</span>.</div></section>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:40px;align-items:start">
+<section><h2 class="h" style="font-size:15px">Trend</h2><div class="sub" style="margin:2px 0 12px">Positive and negative share of reports per week. Grey bars show weekly volume.</div><div style="display:flex;gap:16px;font-size:12px;color:#4b4b47;margin-bottom:8px"><span style="display:inline-flex;align-items:center;gap:6px"><span class="dot" style="background:#12b76a"></span>Positive</span><span style="display:inline-flex;align-items:center;gap:6px"><span class="dot" style="background:#f04438"></span>Negative</span></div><svg viewBox="0 0 680 236" width="100%" style="display:block" role="img" aria-label="Positive and negative share of reports per week, with weekly volume"><line x1="40" y1="170" x2="630" y2="170" stroke="#ececea"></line><text x="32" y="174" text-anchor="end" font-size="11" fill="#6b6b66">0%</text><line x1="40" y1="120" x2="630" y2="120" stroke="#ececea"></line><text x="32" y="124" text-anchor="end" font-size="11" fill="#6b6b66">25%</text><line x1="40" y1="70" x2="630" y2="70" stroke="#ececea"></line><text x="32" y="74" text-anchor="end" font-size="11" fill="#6b6b66">50%</text><line x1="40" y1="20" x2="630" y2="20" stroke="#ececea"></line><text x="32" y="24" text-anchor="end" font-size="11" fill="#6b6b66">75%</text><rect x="38" y="186.1" width="24" height="13.9" rx="2" fill="#ececea"></rect><text x="50" y="226" text-anchor="middle" font-size="11" fill="#6b6b66">Oct 6</text><rect x="120" y="183.9" width="24" height="16.1" rx="2" fill="#ececea"></rect><text x="132" y="226" text-anchor="middle" font-size="11" fill="#6b6b66">Oct 13</text><rect x="202" y="182.0" width="24" height="18.0" rx="2" fill="#ececea"></rect><text x="214" y="226" text-anchor="middle" font-size="11" fill="#6b6b66">Oct 20</text><rect x="284" y="181.3" width="24" height="18.7" rx="2" fill="#ececea"></rect><text x="296" y="226" text-anchor="middle" font-size="11" fill="#6b6b66">Oct 27</text><rect x="366" y="179.8" width="24" height="20.2" rx="2" fill="#ececea"></rect><text x="378" y="226" text-anchor="middle" font-size="11" fill="#6b6b66">Nov 3</text><rect x="448" y="179.1" width="24" height="20.9" rx="2" fill="#ececea"></rect><text x="460" y="226" text-anchor="middle" font-size="11" fill="#6b6b66">Nov 10</text><rect x="530" y="178.0" width="24" height="22.0" rx="2" fill="#ececea"></rect><text x="542" y="226" text-anchor="middle" font-size="11" fill="#6b6b66">Nov 17</text><rect x="612" y="178.7" width="24" height="21.3" rx="2" fill="#ececea"></rect><text x="624" y="226" text-anchor="middle" font-size="11" fill="#6b6b66">Nov 24</text><polyline fill="none" stroke="#12b76a" stroke-width="2" stroke-linejoin="round" points="50,74 132,70 214,66 296,62 378,64 460,56 542,54 624,50"></polyline><circle cx="624" cy="50" r="4" fill="#12b76a"></circle><text x="634" y="54" font-size="12" font-weight="600" fill="#12b76a">60%</text><polyline fill="none" stroke="#f04438" stroke-width="2" stroke-linejoin="round" points="50,142 132,140 214,142 296,144 378,142 460,144 542,144 624,146"></polyline><circle cx="624" cy="146" r="4" fill="#f04438"></circle><text x="634" y="150" font-size="12" font-weight="600" fill="#f04438">12%</text></svg></section>
+<section><h2 class="h" style="font-size:15px">Fix next</h2><div class="sub" style="margin:2px 0 0">Generated weekly from recurring issues. Review the evidence before acting.</div><div style="display:flex;gap:12px;padding:14px 0;border-bottom:1px solid #ececea"><span style="flex:none;width:20px;height:20px;border-radius:50%;background:#f1f1ef;color:#6b6b66;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;margin-top:1px">1</span><div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:500">Show how to fix Slack connection errors</div><div style="font-size:13px;color:#4b4b47;margin-top:2px">Customers repeatedly said they didn’t know which permission was missing.</div><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px"><span class="sub">23 reports · Slack, Intercom</span><label for="cs-ev" style="font-size:13px;font-weight:500;color:#5b5bd6;cursor:pointer;white-space:nowrap">Review evidence →</label></div></div></div><div style="display:flex;gap:12px;padding:14px 0;border-bottom:1px solid #ececea"><span style="flex:none;width:20px;height:20px;border-radius:50%;background:#f1f1ef;color:#6b6b66;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;margin-top:1px">2</span><div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:500">Explain what each plan includes before billing</div><div style="font-size:13px;color:#4b4b47;margin-top:2px">Several customers were surprised by what was covered after upgrading.</div><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px"><span class="sub">14 reports · Intercom</span><label for="cs-ev" style="font-size:13px;font-weight:500;color:#5b5bd6;cursor:pointer;white-space:nowrap">Review evidence →</label></div></div></div><div style="display:flex;gap:12px;padding:14px 0;border-bottom:1px solid #ececea"><span style="flex:none;width:20px;height:20px;border-radius:50%;background:#f1f1ef;color:#6b6b66;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;margin-top:1px">3</span><div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:500">Let admins edit a Smart Flow summary before it posts</div><div style="font-size:13px;color:#4b4b47;margin-top:2px">Customers like the summaries but want to fix the wording.</div><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px"><span class="sub">11 reports · Slack</span><label for="cs-ev" style="font-size:13px;font-weight:500;color:#5b5bd6;cursor:pointer;white-space:nowrap">Review evidence →</label></div></div></div></section></div>
+<section><h2 class="h" style="font-size:15px">What’s driving sentiment</h2><div class="sub" style="margin:2px 0 12px">Topics by report volume. Change is the negative share versus the previous 8 weeks.</div><div style="display:grid;grid-template-columns:minmax(120px,1fr) 80px minmax(120px,240px) 70px 70px;gap:16px;align-items:center;font-size:13px;padding:0 0 8px;border-bottom:1px solid #ececea;font-size:12px;color:#6b6b66"><span>Topic</span><span>Reports</span><span>Sentiment</span><span>Negative</span><span>Change</span></div><div style="display:grid;grid-template-columns:minmax(120px,1fr) 80px minmax(120px,240px) 70px 70px;gap:16px;align-items:center;font-size:13px;padding:12px 0;border-bottom:1px solid #ececea"><span style="font-weight:500">Slack setup</span><span class="sub">74 reports</span><div style="display:flex;height:6px;border-radius:3px;overflow:hidden"><div style="width:22%;background:#12b76a"></div><div style="width:14%;background:#c9c9c4"></div><div style="width:12%;background:#f79009"></div><div style="width:52%;background:#f04438"></div></div><span>52%</span><span style="font-size:12px;color:#d92d20">▲ 9 pts</span></div><div style="display:grid;grid-template-columns:minmax(120px,1fr) 80px minmax(120px,240px) 70px 70px;gap:16px;align-items:center;font-size:13px;padding:12px 0;border-bottom:1px solid #ececea"><span style="font-weight:500">Billing clarity</span><span class="sub">48 reports</span><div style="display:flex;height:6px;border-radius:3px;overflow:hidden"><div style="width:30%;background:#12b76a"></div><div style="width:20%;background:#c9c9c4"></div><div style="width:18%;background:#f79009"></div><div style="width:32%;background:#f04438"></div></div><span>32%</span><span style="font-size:12px;color:#d92d20">▲ 4 pts</span></div><div style="display:grid;grid-template-columns:minmax(120px,1fr) 80px minmax(120px,240px) 70px 70px;gap:16px;align-items:center;font-size:13px;padding:12px 0;border-bottom:1px solid #ececea"><span style="font-weight:500">Widget install</span><span class="sub">29 reports</span><div style="display:flex;height:6px;border-radius:3px;overflow:hidden"><div style="width:38%;background:#12b76a"></div><div style="width:28%;background:#c9c9c4"></div><div style="width:14%;background:#f79009"></div><div style="width:20%;background:#f04438"></div></div><span>20%</span><span style="font-size:12px;color:#079455">▼ 3 pts</span></div><div style="display:grid;grid-template-columns:minmax(120px,1fr) 80px minmax(120px,240px) 70px 70px;gap:16px;align-items:center;font-size:13px;padding:12px 0;border-bottom:1px solid #ececea"><span style="font-weight:500">Roadmap &amp; changelog</span><span class="sub">36 reports</span><div style="display:flex;height:6px;border-radius:3px;overflow:hidden"><div style="width:64%;background:#12b76a"></div><div style="width:22%;background:#c9c9c4"></div><div style="width:8%;background:#f79009"></div><div style="width:6%;background:#f04438"></div></div><span>6%</span><span style="font-size:12px;color:#6b6b66">–</span></div><div style="display:grid;grid-template-columns:minmax(120px,1fr) 80px minmax(120px,240px) 70px 70px;gap:16px;align-items:center;font-size:13px;padding:12px 0;border-bottom:1px solid #ececea"><span style="font-weight:500">Smart Flow summaries</span><span class="sub">91 reports</span><div style="display:flex;height:6px;border-radius:3px;overflow:hidden"><div style="width:78%;background:#12b76a"></div><div style="width:12%;background:#c9c9c4"></div><div style="width:6%;background:#f79009"></div><div style="width:4%;background:#f04438"></div></div><span>4%</span><span style="font-size:12px;color:#079455">▼ 6 pts</span></div></section>
+</main>
+
+<main class="dashonly" style="max-width:1120px;margin:0 auto;padding:32px 40px 64px;box-sizing:border-box;display:flex;flex-direction:column;gap:40px">
+
+<section>
+<h1 style="margin:0 0 4px;font-size:22px;font-weight:600;letter-spacing:-0.01em">What needs your attention</h1>
+<div class="sub" style="margin-bottom:24px">Customer feedback, last 30 days</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));border-top:1px solid #ececea;border-bottom:1px solid #ececea">
+<div style="padding:18px 20px 18px 0;border-right:1px solid #ececea"><div class="sub">High-severity posts</div><div style="font-size:28px;font-weight:600;letter-spacing:-0.02em;margin-top:2px;color:#b42318">2</div></div>
+<div style="padding:18px 20px;border-right:1px solid #ececea"><div class="sub">Pending review</div><div style="font-size:28px;font-weight:600;letter-spacing:-0.02em;margin-top:2px">0</div><div class="sub" style="color:#067647">Queue is clear</div></div>
+<div style="padding:18px 20px;border-right:1px solid #ececea"><div class="sub">Ingested by Smartflow</div><div style="font-size:28px;font-weight:600;letter-spacing:-0.02em;margin-top:2px">0</div><div class="sub">0 approved · 0 rejected</div></div>
+<div style="padding:18px 0 18px 20px"><div class="sub">Approval rate</div><div style="font-size:28px;font-weight:600;letter-spacing:-0.02em;margin-top:2px;color:#8a8a85">n/a</div><div class="sub">No decisions yet</div></div>
+</div>
+</section>
+
+<div class="cols">
+
+<div style="display:flex;flex-direction:column;gap:40px;min-width:0">
+
+<section>
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px">
+<h2 class="h">Needs attention</h2>
+<a href="#" style="font-size:13px;color:{{accent}};font-weight:500">View all feedback</a>
+</div>
+<a href="#" class="li"><span class="sev"><span class="dot" style="background:#d92d20"></span>High</span><span style="flex:1;font-weight:500">[MOCK] Slow dashboard load</span><span class="sub">2 engaged</span></a>
+<a href="#" class="li"><span class="sev"><span class="dot" style="background:#d92d20"></span>High</span><span style="flex:1;font-weight:500">[MOCK] Old crash report</span><span class="sub">0 engaged</span></a>
+</section>
+
+<section>
+<div style="margin-bottom:8px"><h2 class="h">Customers to watch</h2><div class="sub">End users with the most severe posts</div></div>
+<div class="th"><span>Customer</span><span class="c2">Top post</span><span>Severity</span><span class="c4" style="text-align:right">Engagement</span></div>
+<a href="#" class="tr"><span style="display:flex;align-items:center;gap:10px;font-weight:500"><span style="width:22px;height:22px;border-radius:50%;background:#eceefb;color:{{accent}};font-size:10px;font-weight:600;display:inline-flex;align-items:center;justify-content:center">MC</span>Mock Customer C</span><span class="c2" style="color:#4b4b47">[MOCK] Slow dashboard load</span><span class="sev"><span class="dot" style="background:#d92d20"></span>High</span><span class="c4" style="text-align:right">2</span></a>
+<a href="#" class="tr"><span style="display:flex;align-items:center;gap:10px;font-weight:500"><span style="width:22px;height:22px;border-radius:50%;background:#eceefb;color:{{accent}};font-size:10px;font-weight:600;display:inline-flex;align-items:center;justify-content:center">MC</span>Mock Customer B</span><span class="c2" style="color:#4b4b47">[MOCK] Old crash report</span><span class="sev"><span class="dot" style="background:#d92d20"></span>High</span><span class="c4" style="text-align:right">0</span></a>
+<a href="#" class="tr"><span style="display:flex;align-items:center;gap:10px;font-weight:500"><span style="width:22px;height:22px;border-radius:50%;background:#eceefb;color:{{accent}};font-size:10px;font-weight:600;display:inline-flex;align-items:center;justify-content:center">MC</span>Mock Customer A1</span><span class="c2" style="color:#4b4b47">[MOCK] Export to CSV</span><span class="sev"><span class="dot" style="background:#dc6803"></span>Med</span><span class="c4" style="text-align:right">4</span></a>
+<a href="#" class="tr"><span style="display:flex;align-items:center;gap:10px;font-weight:500"><span style="width:22px;height:22px;border-radius:50%;background:#eceefb;color:{{accent}};font-size:10px;font-weight:600;display:inline-flex;align-items:center;justify-content:center">MC</span>Mock Customer F</span><span class="c2" style="color:#4b4b47">[MOCK] Dark mode theme</span><span class="sev"><span class="dot" style="background:#98a2b3"></span>Low</span><span class="c4" style="text-align:right">0</span></a>
+</section>
+
+</div>
+
+<aside style="display:flex;flex-direction:column;gap:40px;min-width:0">
+
+<section style="background:#f7f7f5;border-radius:10px;padding:20px">
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+<svg width="14" height="14" viewBox="0 0 16 16" fill="{{accent}}" aria-hidden="true"><path d="M8 1l1.8 4.7L14.5 7.5 9.8 9.3 8 14 6.2 9.3 1.5 7.5l4.7-1.8z"></path></svg>
+<h2 class="h">AI briefing</h2>
+</div>
+<p style="margin:0;font-size:13.5px;line-height:1.65;color:#2c2c2a">This week's customer feedback is notably quiet: no high-severity issues and no new posts ingested into Smartflow. Without a previous period to compare against, it is hard to tell whether this is stability or a gap in collection.</p>
+<div class="sub" style="margin-top:12px">Last 7 days · updated daily · Nov 23, 09:00 UTC</div>
+</section>
+
+<section>
+<div style="display:flex;justify-content:space-between;align-items:flex-start">
+<div><h2 class="h">Revenue</h2><div class="sub">Known MRR</div></div>
+<div style="font-size:28px;font-weight:600;letter-spacing:-0.02em;line-height:1.1">$2,548</div>
+</div>
+<div style="margin-top:16px">
+<div class="kv"><span style="color:#6b6b66">MRR with open high-severity feedback</span><span style="font-weight:600;color:#b42318">$349</span></div>
+<div class="kv"><span style="color:#6b6b66">ARR</span><span style="font-weight:600">$30,576</span></div>
+<div class="kv"><span style="color:#6b6b66">Coverage</span><span style="font-weight:600">6 of 10 customers</span></div>
+</div>
+<div style="margin-top:20px">
+<div style="font-size:13px;font-weight:500;margin-bottom:8px">MRR by plan</div>
+<div style="display:flex;height:8px;border-radius:999px;overflow:hidden;gap:2px"><div style="width:74%;background:{{accent}}"></div><div style="width:26%;background:#b9bef0"></div></div>
+<div style="display:flex;justify-content:space-between;margin-top:8px;font-size:13px;color:#4b4b47"><span>Enterprise · $1,699</span><span>Pro · $599</span></div>
+</div>
+<div style="margin-top:20px">
+<div style="font-size:13px;font-weight:500;margin-bottom:2px">Top posts by MRR</div>
+<a href="#" class="kv" style="border-radius:6px"><span style="font-weight:500">[MOCK] Export to CSV</span><span class="sub">$1,700/mo · 3 of 3</span></a>
+<a href="#" class="kv" style="border-radius:6px"><span style="font-weight:500">[MOCK] Old crash report</span><span class="sub">$1,200/mo · 1 of 1</span></a>
+<a href="#" class="kv" style="border-radius:6px"><span style="font-weight:500">[MOCK] Slow dashboard load</span><span class="sub">$349/mo · 2 of 2</span></a>
+</div>
+</section>
+
+</aside>
+</div>
+
+</main>
+<main class="setonly" style="max-width:728px;margin:0;padding:32px 48px 64px;box-sizing:border-box;flex-direction:column">
+
+<div class="sg">
+<div><h1 class="ph">General</h1><div class="sub">Update your organization's basic information</div></div>
+<div class="fld"><label for="g1">Organization name</label><input id="g1" class="inp" value="notion"></div>
+<div class="fld"><label for="g2">Description</label><textarea id="g2" class="inp" rows="3" style="resize:vertical"></textarea></div>
+<div class="fld"><label for="g3">Website</label><input id="g3" class="inp" placeholder="https://example.com"></div>
+<div class="fld"><label for="g4">Industry</label><select id="g4" class="inp"><option>Healthcare</option></select></div>
+<div style="display:flex;justify-content:flex-end"><button class="btn" style="background:{{accent}};border-color:{{accent}};color:#fff">Save changes</button></div>
+</div>
+
+<div class="sb">
+<div><h1 class="ph">Branding</h1><div class="sub">Logo and brand colour shown on your public portal and widget.</div></div>
+<div class="lock"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.500"></rect><path d="M5 7V5a3 3 0 016 0v2"></path></svg><span style="flex:1">Custom branding is available on Starter and Pro.</span><button class="btn" style="background:{{accent}};border-color:{{accent}};color:#fff">Upgrade</button></div>
+<div class="dis" style="display:flex;flex-direction:column;gap:24px">
+<div class="fld"><span class="lab">Logo</span><div class="up"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.500"></rect><circle cx="6" cy="7" r="1"></circle><path d="M14 11l-3.500-3.500L5 13"></path></svg></div></div>
+<div class="fld"><label for="b1">Brand colour</label><div style="display:flex;gap:8px;align-items:center"><span style="width:36px;height:36px;border-radius:6px;background:#3b82f6;flex:none"></span><input id="b1" class="inp" value="#3b82f6" disabled="" style="max-width:160px"></div></div>
+<div class="fld"><span class="lab">Preview</span><div style="border:1px solid #e1e1de;border-radius:8px;overflow:hidden"><div style="height:36px;background:#3b82f6"></div><div style="padding:14px;display:flex;flex-direction:column;gap:8px"><div style="height:8px;width:60%;background:#ececea;border-radius:4px"></div><div style="height:8px;width:40%;background:#ececea;border-radius:4px"></div></div></div></div>
+</div>
+</div>
+
+<div class="stu">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+<div><h1 class="ph">Tracked users</h1><div class="sub">Monitor unique users interacting with your feedback board</div></div>
+<div style="display:flex;gap:8px"><button class="btn" style="display:inline-flex;align-items:center;gap:6px"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8a5.500 5.500 0 01-9.700 3.500M2.500 8a5.500 5.500 0 019.700-3.500M12.500 2v3h-3M3.500 14v-3h3"></path></svg>Refresh</button><button class="btn" style="display:inline-flex;align-items:center;gap:6px"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M5 7l3 3 3-3M3 13h10"></path></svg>Export CSV</button></div>
+</div>
+
+<section>
+<div style="display:flex;justify-content:space-between;align-items:center"><span class="sub">Tracked users this month</span><span style="display:inline-flex;align-items:center;gap:6px;background:#ecfdf3;color:#067647;font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px"><span class="dot" style="background:#12b76a"></span>Good</span></div>
+<div style="display:flex;align-items:baseline;gap:8px;margin:4px 0 12px"><span style="font-size:32px;font-weight:600;letter-spacing:-0.02em">12</span><span style="color:#6b6b66;font-size:15px">of 20</span></div>
+<div class="bar6"><div style="width:60%;height:100%;background:{{accent}}"></div></div>
+<div style="display:flex;flex-direction:column;gap:4px;margin-top:12px;font-size:13px;color:#4b4b47"><span>5 days remaining until reset on 2026-11</span><span>Peak this month: 14 · Billing is based on your peak, not your current count.</span></div>
+</section>
+
+<section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));border-top:1px solid #ececea;border-bottom:1px solid #ececea"><div style="padding:18px 20px 18px 0;border-right:1px solid #ececea;"><div class="sub">Total actions</div><div style="font-size:24px;font-weight:600;letter-spacing:-0.02em;margin-top:2px">87</div></div><div style="padding:18px 20px;border-right:1px solid #ececea;"><div class="sub">Posts</div><div style="font-size:24px;font-weight:600;letter-spacing:-0.02em;margin-top:2px">21</div></div><div style="padding:18px 20px;border-right:1px solid #ececea;"><div class="sub">Votes</div><div style="font-size:24px;font-weight:600;letter-spacing:-0.02em;margin-top:2px">49</div></div><div style="padding:18px 0 18px 20px;"><div class="sub">Comments</div><div style="font-size:24px;font-weight:600;letter-spacing:-0.02em;margin-top:2px">17</div></div></section>
+
+<section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:48px">
+<div><h2 class="h">Historical trend</h2><div class="sub" style="margin-bottom:16px">Tracked users over the past 6 months</div><div style="display:flex;gap:8px;align-items:flex-end;height:120px;border-bottom:1px solid #ececea"><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%"><span class="sub">4</span><div style="width:100%;max-width:36px;height:32px;border-radius:4px 4px 0 0;background:#c9ccf2"></div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%"><span class="sub">6</span><div style="width:100%;max-width:36px;height:48px;border-radius:4px 4px 0 0;background:#c9ccf2"></div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%"><span class="sub">7</span><div style="width:100%;max-width:36px;height:56px;border-radius:4px 4px 0 0;background:#c9ccf2"></div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%"><span class="sub">9</span><div style="width:100%;max-width:36px;height:72px;border-radius:4px 4px 0 0;background:#c9ccf2"></div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%"><span class="sub">11</span><div style="width:100%;max-width:36px;height:88px;border-radius:4px 4px 0 0;background:#c9ccf2"></div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%"><span class="sub">12</span><div style="width:100%;max-width:36px;height:96px;border-radius:4px 4px 0 0;background:{{accent}}"></div></div></div><div style="display:flex;gap:8px;margin-top:6px"><span class="sub" style="flex:1;text-align:center">Jun</span><span class="sub" style="flex:1;text-align:center">Jul</span><span class="sub" style="flex:1;text-align:center">Aug</span><span class="sub" style="flex:1;text-align:center">Sep</span><span class="sub" style="flex:1;text-align:center">Oct</span><span class="sub" style="flex:1;text-align:center">Nov</span></div></div>
+<div><h2 class="h">Action breakdown</h2><div class="sub" style="margin-bottom:16px">Distribution of user actions this month</div><div style="display:flex;flex-direction:column;gap:16px"><div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span style="font-weight:500">Votes</span><span class="sub">49 · 56%</span></div><div class="bar6"><div style="width:56%;height:100%;background:{{accent}}"></div></div></div><div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span style="font-weight:500">Posts</span><span class="sub">21 · 24%</span></div><div class="bar6"><div style="width:24%;height:100%;background:{{accent}}"></div></div></div><div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span style="font-weight:500">Comments</span><span class="sub">17 · 20%</span></div><div class="bar6"><div style="width:20%;height:100%;background:{{accent}}"></div></div></div></div></div>
+</section>
+
+<section>
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:8px;flex-wrap:wrap">
+<div><h2 class="h">Tracked users list</h2><div class="sub">Users who have interacted with your feedback board</div></div>
+<select class="inp" aria-label="Sort by" style="width:auto"><option>Last seen</option></select>
+</div>
+<div style="overflow-x:auto">
+<div class="tut hd"><input type="checkbox" aria-label="Select all" style="margin:0;accent-color:#5b5bd6"><span>User</span><span>First seen</span><span>Last seen</span><span>Posts</span><span>Votes</span><span>Comments</span><span>Total</span></div>
+<div class="tut"><input type="checkbox" aria-label="Select [MOCK] Mock Customer A1" style="margin:0;accent-color:#5b5bd6"><span style="font-weight:500">[MOCK] Mock Customer A1</span><span>Oct 3</span><span>Nov 24</span><span>6</span><span>18</span><span>5</span><span style="font-weight:600">29</span></div><div class="tut"><input type="checkbox" aria-label="Select [MOCK] Mock Customer B" style="margin:0;accent-color:#5b5bd6"><span style="font-weight:500">[MOCK] Mock Customer B</span><span>Oct 9</span><span>Nov 23</span><span>4</span><span>12</span><span>3</span><span style="font-weight:600">19</span></div><div class="tut"><input type="checkbox" aria-label="Select [MOCK] Mock Customer C" style="margin:0;accent-color:#5b5bd6"><span style="font-weight:500">[MOCK] Mock Customer C</span><span>Oct 21</span><span>Nov 20</span><span>3</span><span>8</span><span>4</span><span style="font-weight:600">15</span></div>
+</div>
+</section>
+</div>
+
+<div class="swh">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+<div><h1 class="ph">Webhooks</h1><div class="sub">Send events to endpoints you control.</div></div>
+<label for="dlg2" class="btn" style="background:{{accent}};border-color:{{accent}};color:#fff;cursor:pointer">New webhook</label>
+</div>
+<div style="border:1px dashed #d4d4d0;border-radius:8px;padding:12px 14px;display:flex;gap:10px;align-items:center;color:#6b6b66"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="4" cy="11" r="2"></circle><circle cx="12" cy="11" r="2"></circle><circle cx="8" cy="4" r="2"></circle><path d="M8 6l-3 3M8 6l3 3"></path></svg><span>No webhooks yet.</span></div>
+</div>
+
+<div class="sr">
+<div><h1 class="ph">Revenue</h1><div class="sub">Use customer revenue to weight how urgent feedback is.</div></div>
+<section class="sec" style="border-top:0;padding-top:0">
+<div><h2 class="h" style="font-size:15px">Plan weights</h2>
+<p style="margin:4px 0 0;color:#4b4b47;font-size:13.5px;line-height:1.6">Map your end-users' plan strings to revenue weights used by severity scoring. When a post has multiple authors, the highest mapped weight wins; unmapped or missing plans count as 1.</p></div>
+<p style="margin:0;color:#6b6b66;font-size:13.5px">No plan weights configured — all plans count as 1.</p>
+<div style="display:flex;justify-content:space-between;align-items:center"><button class="btn">+ Add plan</button><button class="btn" style="background:{{accent}};border-color:{{accent}};color:#fff">Save plan weights</button></div>
+</section>
+<section class="sec">
+<div><h2 class="h" style="font-size:15px">Revenue data</h2>
+<p style="margin:4px 0 0;color:#4b4b47;font-size:13.5px;line-height:1.6">Which custom fields carry each customer's monthly revenue, sent with identify(). Example: <code style="background:#f1f1ef;border-radius:4px;padding:1px 6px;font-size:12.5px">{ mrr: 299, plan: "pro", company: "acme" }</code></p></div>
+<div class="lock"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.500"></rect><path d="M5 7V5a3 3 0 016 0v2"></path></svg><span style="flex:1">Revenue insights are available on Starter and Pro.</span><button class="btn" style="background:{{accent}};border-color:{{accent}};color:#fff">Upgrade</button></div>
+<div class="dis" style="display:flex;flex-direction:column;gap:16px">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px">
+<div class="fld"><label for="f1">MRR field key</label><input id="f1" class="inp" value="mrr" disabled=""></div>
+<div class="fld"><label for="f2">Account field key (optional)</label><input id="f2" class="inp" value="company" disabled=""></div>
+<div class="fld"><label for="f3">Currency</label><input id="f3" class="inp" value="USD" disabled=""></div>
+</div>
+<div class="sub">Account field groups people at the same company so one company counts once.</div>
+<div style="display:flex;justify-content:flex-end"><button class="btn" disabled="">Save revenue settings</button></div>
+</div>
+</section>
+</div>
+
+</main>
+</div>
+
+<div class="csev" style="position:absolute;inset:0;z-index:19"><label for="cs-ev" style="position:absolute;inset:0;background:rgba(0,0,0,.18)"></label>
+<aside style="position:absolute;top:0;right:0;bottom:0;width:min(420px,100%);background:#fff;border-left:1px solid #ececea;display:flex;flex-direction:column;overflow-y:auto" aria-label="Evidence">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:52px;border-bottom:1px solid #ececea;flex:none"><span style="font-weight:600">Evidence</span><label for="cs-ev" style="cursor:pointer;color:#6b6b66;display:inline-flex" aria-label="Close"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4l8 8M12 4l-8 8"></path></svg></label></div>
+<div style="padding:20px;display:flex;flex-direction:column;gap:4px"><div style="font-size:15px;font-weight:600">Show how to fix Slack connection errors</div><div class="sub">23 reports · Slack, Intercom · Oct 13 – Nov 24 · Sample data</div>
+<div style="margin-top:12px;font-size:12px;color:#6b6b66">Excerpts</div>
+<div style="padding:12px 0;border-bottom:1px solid #ececea"><div style="font-size:13px;line-height:1.6">“The connection failed and I had no idea which permission I was supposed to add.”</div><div class="sub" style="margin-top:4px">Slack · Nov 21 · Negative</div></div><div style="padding:12px 0;border-bottom:1px solid #ececea"><div style="font-size:13px;line-height:1.6">“Setup was fine until the error. A message saying what is missing would have saved me an hour.”</div><div class="sub" style="margin-top:4px">Intercom · Nov 18 · Negative</div></div><div style="padding:12px 0;border-bottom:1px solid #ececea"><div style="font-size:13px;line-height:1.6">“I got it working eventually, but guessing the scopes was annoying.”</div><div class="sub" style="margin-top:4px">Slack · Nov 12 · Mixed</div></div>
+<div style="padding:12px 0"><span class="sub">20 more excerpts</span></div>
+<div style="margin-top:4px;font-size:12px;color:#6b6b66">Linked Faddy post</div>
+<div style="margin-top:6px;background:#f7f7f5;border-radius:8px;padding:10px 12px;display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px"><span style="font-weight:500">[MOCK] Slack connection fails with missing scope</span><span class="pill">Open</span></div>
+<div class="sub" style="margin-top:16px">Excerpts follow the original feedback’s permissions.</div></div>
+</aside></div>
+<div class="dlgov2" style="position:absolute;inset:0;z-index:20;align-items:center;justify-content:center;padding:16px">
+<label for="dlg2" class="bd" aria-label="Close dialog"></label>
+<div class="dlg wide" role="dialog" aria-modal="true" aria-labelledby="nwt">
+<div class="dh">
+<div><h2 id="nwt">New webhook</h2><div class="sub">Send events to an endpoint you control.</div></div>
+<label for="dlg2" class="ib" aria-label="Close" style="cursor:pointer"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg></label>
+</div>
+<div class="db" style="display:flex;flex-direction:column;gap:16px;padding-top:16px;padding-bottom:16px">
+<div class="fld"><span class="lab">Delivery</span><div class="seg"><button type="button" aria-pressed="false">Custom</button><button type="button" aria-pressed="false">Discord</button><button type="button" class="on" aria-pressed="true">Slack</button></div></div>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:12px">
+<div class="fld"><label for="w1">Name</label><input id="w1" class="inp" placeholder="Slack notifications"></div>
+<div class="fld"><label for="w2">Endpoint URL</label><input id="w2" class="inp" placeholder="https://your-server.com/webhooks/faddy" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px"><span class="sub">Slack: Apps, Incoming Webhooks.</span></div>
+</div>
+<div class="fld"><label for="w3">Description <span class="sub" style="font-weight:400">(optional)</span></label><textarea id="w3" class="inp" rows="2" placeholder="What is this webhook used for?" style="resize:vertical"></textarea></div>
+<div>
+<div style="display:flex;justify-content:space-between;align-items:baseline"><span class="lab">Events</span><span class="sub">0 selected · pick at least one</span></div>
+<div style="margin-top:8px"><div class="evg"><div class="evh"><span>Post</span><a href="#" style="color:{{accent}}">Select all</a></div><div class="evl"><label><input type="checkbox">Post Created</label><label><input type="checkbox">Post Updated</label><label><input type="checkbox">Post Status Changed</label><label><input type="checkbox">Post Deleted</label><label><input type="checkbox">Post Needs Attention</label></div></div><div class="evg"><div class="evh"><span>Comment</span><a href="#" style="color:{{accent}}">Select all</a></div><div class="evl"><label><input type="checkbox">Comment Created</label></div></div><div class="evg"><div class="evh"><span>Vote</span><a href="#" style="color:{{accent}}">Select all</a></div><div class="evl"><label><input type="checkbox">Vote Added</label><label><input type="checkbox">Vote Removed</label></div></div></div>
+</div>
+</div>
+<div class="df">
+<label for="dlg2" class="btn" style="cursor:pointer">Cancel</label>
+<label for="dlg2" class="btn" style="background:{{accent}};border-color:{{accent}};color:#fff;cursor:pointer">Create webhook</label>
+</div>
+</div>
+</div>
+
+<div class="dlgov" style="position:absolute;inset:0;z-index:20;align-items:center;justify-content:center;padding:16px">
+<label for="dlg" class="bd" aria-label="Close dialog"></label>
+<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="npt">
+<div class="dh">
+<div><h2 id="npt">New post</h2><div class="sub">Posting to <span style="font-weight:600;color:#3a3a37">testing</span></div></div>
+<label for="dlg" class="ib" aria-label="Close" style="cursor:pointer"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg></label>
+</div>
+<div class="db">
+<input class="ti" placeholder="A short, specific title" aria-label="Title (required)">
+<div class="hint"><span>Name the change or problem in one line.</span><span>0/500</span></div>
+<textarea class="ta" placeholder="What happened, what you expected, and what would help." aria-label="Description (optional)"></textarea>
+<div class="hint"><span>Add the detail that helps someone reproduce it.</span><span>0/5000</span></div>
+<div class="props">
+<button class="chip"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8.5V3h5.5L14 9.5 9.5 14z"></path><circle cx="5" cy="6" r=".6"></circle></svg>No category<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"></path></svg></button>
+<button class="chip"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 7.5l-5 5a3 3 0 01-4.2-4.2l5-5a2 2 0 012.800 2.800l-5 5a1 1 0 01-1.400-1.400l4.500-4.500"></path></svg>Attach images<span class="sub">0 of 5</span></button>
+</div>
+</div>
+<div class="df">
+<label for="dlg" class="btn" style="cursor:pointer">Cancel</label>
+<label for="dlg" class="btn" style="background:{{accent}};border-color:{{accent}};color:#fff;cursor:pointer">Create post</label>
+</div>
+</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5b5bd6"},"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#5b5bd6' };
+}
+}
+</script>
+</body>
+</html>
