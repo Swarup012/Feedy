@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import { GitHubPostIssue } from "./GitHubPostIssue";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -96,6 +97,7 @@ interface PostDetailsProps {
   onAuthRequired?: () => void; // Optional callback for when auth is required
   onBack?: () => void;
   isMobile?: boolean;
+  showEngineeringIssue?: boolean;
   className?: string; // Optional: override container classes (e.g. for Sheet usage)
 }
 
@@ -290,6 +292,7 @@ export function PostDetails({
   onAuthRequired,
   onBack,
   isMobile,
+  showEngineeringIssue,
   className,
 }: PostDetailsProps) {
   const { toast } = useToast();
@@ -1228,6 +1231,10 @@ export function PostDetails({
               {currentBoard?.name || post.board?.name || "—"}
             </span>
           </div>
+
+          {showEngineeringIssue && !isCustomHost && organization?.id && (user?.organization_role === "admin" || user?.organization_role === "owner") && (
+            <GitHubPostIssue key={`${organization.id}:${post.id}`} orgId={organization.id} postId={post.id} postTitle={post.title} />
+          )}
 
           {/* Status */}
           <div className="pd__field">

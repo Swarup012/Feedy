@@ -85,6 +85,7 @@ export function PostDetailSheet({
         <div className="flex-1 min-h-0 overflow-hidden">
           {post ? (
             <PostDetails
+              showEngineeringIssue
               post={post}
               currentBoard={currentBoard}
               boards={boards}

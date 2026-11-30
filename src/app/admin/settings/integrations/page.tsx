@@ -690,6 +690,21 @@ function IntegrationsPageInner() {
     slackService.startConnect(orgId);
   };
 
+  const [savingGithubCapability, setSavingGithubCapability] = useState(false);
+
+  const changeGithubCapability = async (capability: 'smart-flow' | 'project-management', enabled: boolean) => {
+    if (!orgId) return;
+    setSavingGithubCapability(true);
+    try {
+      await githubService.setCapability(orgId, capability, enabled);
+      await loadStatus();
+    } catch {
+      toast({ title: 'Could not update GitHub', description: 'Refresh the connection and try again.', variant: 'destructive' });
+    } finally {
+      setSavingGithubCapability(false);
+    }
+  };
+
   const handleConnectGithub = () => {
     if (!orgId) return;
     githubService.startConnect(orgId);
@@ -803,7 +818,7 @@ function IntegrationsPageInner() {
       await githubService.disconnect(orgId);
       toast({
         title: 'GitHub disconnected',
-        description: 'Issues and pull requests will no longer be ingested. Note: the GitHub App is not uninstalled from your GitHub account.',
+        description: 'Smart Flow and Project Management are disabled. The GitHub App is still installed.',
       });
       await loadStatus();
     } catch (err: unknown) {
@@ -854,6 +869,45 @@ function IntegrationsPageInner() {
         </div>
       ) : (
         <>
+          <section className="space-y-3">
+            <h2 className="text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground">Project Management</h2>
+            <div className="rounded-lg border bg-card p-4 flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <GitHubIcon className="h-5 w-5 mt-0.5" />
+                <div>
+                  <h3 className="text-sm font-semibold">GitHub</h3>
+                  <p className="text-sm text-muted-foreground">Create or link engineering issues from feedback posts.</p>
+                  {isGithubActive && !githubStatus?.verified && (
+                    <p className="text-sm text-muted-foreground">Verify the existing installation to use GitHub repositories.</p>
+                  )}
+                  {githubStatus?.issues_write === false && (
+                    <p className="text-sm text-muted-foreground">A GitHub installation owner must approve Issues write access to create issues.</p>
+                  )}
+                  {githubStatus?.github_access_unavailable && (
+                    <p className="text-sm text-muted-foreground">GitHub access could not be checked. Check the installation settings.</p>
+                  )}
+                </div>
+              </div>
+              {isGithubActive && githubStatus?.verified ? (
+                <div className="flex items-center gap-3">
+                {githubStatus.project_management_enabled && (
+                  <Button variant="ghost" size="sm" disabled={!orgId}
+                    onClick={() => orgId && githubService.startConnect(orgId, 'project-management')}>
+                    Verify repository access
+                  </Button>
+                )}
+                <Switch aria-label="Enable GitHub Project Management" checked={!!githubStatus.project_management_enabled}
+                  disabled={savingGithubCapability}
+                  onCheckedChange={enabled => changeGithubCapability('project-management', enabled)} />
+                </div>
+              ) : (
+                <Button variant="outline" size="sm" disabled={!orgId || (!isGithubActive && starterLimitReached)}
+                  onClick={() => orgId && githubService.startConnect(orgId, 'project-management')}>
+                  {isGithubActive ? 'Verify installation' : 'Connect GitHub'}
+                </Button>
+              )}
+            </div>
+          </section>
           {/* ── Connected Integrations ── */}
           {activeCount > 0 && (
             <section className="space-y-3">
@@ -1215,13 +1269,19 @@ function IntegrationsPageInner() {
 
                 {isGithubActive && (
                   <IntegrationCardConnected
-                    name="GitHub"
+                    name="GitHub · Smart Flow"
                     icon={<GitHubIcon className="h-5 w-5" />}
                     brandColor={INTEGRATION_BRAND_COLORS.github}
                     status={githubStatus?.status === 'error' ? 'error' : 'active'}
                     subtitle={`Installation #${githubStatus?.provider_workspace_id || '—'} → ${boards.find(b => b.id === githubBoardId)?.name || 'No board'} · connected ${githubStatus?.connected_at ? formatDate(githubStatus.connected_at) : '—'}`}
                     settingsContent={
                       <>
+                        <div className="flex items-center justify-between gap-4">
+                          <Label htmlFor="github-smart-flow">Bring GitHub feedback into Smart Flow</Label>
+                          <Switch id="github-smart-flow" checked={githubStatus?.smart_flow_enabled !== false}
+                            disabled={savingGithubCapability}
+                            onCheckedChange={enabled => changeGithubCapability('smart-flow', enabled)} />
+                        </div>
                         <div className="space-y-3">
                           <div className="flex items-center justify-between gap-4">
                             <div className="space-y-0.5">
@@ -1263,7 +1323,7 @@ function IntegrationsPageInner() {
                         onClick={handleDisconnectGithub}
                         loading={disconnectingGithub}
                         label="Disconnect GitHub"
-                        note="This only disconnects Faddy. You must uninstall the App from GitHub separately."
+                        note="Disconnecting disables Smart Flow and Project Management. The GitHub App stays installed."
                       />
                     }
                     reconnectButton={

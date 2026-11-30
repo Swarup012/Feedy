@@ -364,6 +364,7 @@ export default function BoardPage() {
             md:block md:flex-1 md:min-w-0
           `}>
             <PostDetails
+              showEngineeringIssue
               post={selectedPost}
               currentBoard={currentBoard}
               onPostUpdated={handlePostUpdated}
