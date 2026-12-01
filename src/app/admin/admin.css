@@ -2208,6 +2208,17 @@
   color: hsl(var(--foreground));
 }
 
+html:has(.admin-shell--sentiment),
+body:has(.admin-shell--sentiment) {
+  overflow: hidden;
+  overscroll-behavior-y: none;
+}
+
+.admin-shell--sentiment .admin-main,
+.admin-shell--sentiment .admin-sidebar__scroll {
+  overscroll-behavior-y: none;
+}
+
 .settings-content {
   width: 100%;
   max-width: 728px;

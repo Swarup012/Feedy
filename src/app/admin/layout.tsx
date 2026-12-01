@@ -505,6 +505,7 @@ export default function AdminLayout({
       <div
         className={cn(
           "admin-shell",
+          pathname === "/admin/customer-sentiment" && "admin-shell--sentiment",
           collapsed && "is-collapsed",
           mobileOpen && "is-mobile-open"
         )}
