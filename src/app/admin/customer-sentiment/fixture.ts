@@ -1,4 +1,4 @@
-import type { Overview, Status, Topic, Week } from '@/services/sentimentService';
+import type { ActionEvidencePage, Overview, SentimentAction, Status, Topic, Week } from '@/services/sentimentService';
 
 export const status: Status = { enabled: true, has_data: true, backfilled_through: null, last_report_at: null };
 
@@ -33,3 +33,51 @@ export const topics: { topics: Topic[] } = {
     { topic: 'billing', reports: 48, positive: 20, neutral: 9, mixed: 4, negative: 15, previous_reports: 51, previous_negative: 18 },
   ],
 };
+
+const actionDefaults = { week_start: '2026-11-30', status: 'active', model: 'fixture', generated_at: '2026-12-01T00:00:00Z' } as const;
+export const suggestedActions: { actions: SentimentAction[] } = { actions: [
+  { ...actionDefaults, id: 'sample-slack', rank: 1, topic: 'integrations',
+    title: 'Show how to fix Slack connection errors',
+    reason: 'Customers repeatedly got stuck because they couldn’t tell which permission was missing.',
+    report_count: 23, sources: ['slack', 'direct'] },
+  { ...actionDefaults, id: 'sample-billing', rank: 2, topic: 'billing',
+    title: 'Explain what each plan includes before billing',
+    reason: 'Customers were surprised by what was covered after upgrading.',
+    report_count: 14, sources: ['direct'] },
+  { ...actionDefaults, id: 'sample-summary', rank: 3, topic: 'automation',
+    title: 'Let admins edit a Smart Flow summary before it posts',
+    reason: 'Customers want to correct the wording before the summary is posted.',
+    report_count: 11, sources: ['slack'] },
+] };
+
+const evidencePages: Record<string, ActionEvidencePage[]> = {
+  'sample-slack': [
+    { total: 23, nextCursor: 'sample-slack-page-2', evidence: [
+      { id: 'slack-1', text: 'The connection failed and I had no idea which permission I was supposed to add.',
+        source: 'slack', original_at: '2026-11-21T12:00:00Z', sentiment: 'negative', post_id: null },
+      { id: 'slack-2', text: 'Setup was fine until the error. A message saying what is missing would have saved me an hour.',
+        source: 'direct', original_at: '2026-11-18T12:00:00Z', sentiment: 'negative', post_id: null },
+      { id: 'slack-3', text: 'I got it working eventually, but guessing the scopes was annoying.',
+        source: 'slack', original_at: '2026-11-12T12:00:00Z', sentiment: 'negative', post_id: null },
+    ] },
+    { total: 23, nextCursor: null, evidence: [
+      { id: 'slack-4', text: 'It would help to show where to grant the requested permission.',
+        source: 'direct', original_at: '2026-11-10T12:00:00Z', sentiment: 'negative', post_id: null },
+    ] },
+  ],
+  'sample-billing': [{ total: 14, nextCursor: null, evidence: [
+    { id: 'billing-1', text: 'I upgraded before I understood which limits applied to this plan.',
+      source: 'direct', original_at: '2026-11-23T12:00:00Z', sentiment: 'negative', post_id: null },
+  ] }],
+  'sample-summary': [{ total: 11, nextCursor: null, evidence: [
+    { id: 'summary-1', text: 'I spotted a misleading phrase in the summary but couldn’t edit it before it posted.',
+      source: 'slack', original_at: '2026-11-24T12:00:00Z', sentiment: 'negative', post_id: null },
+  ] }],
+};
+
+export function sampleEvidence(actionId: string, cursor: string | null): ActionEvidencePage {
+  const pages = evidencePages[actionId];
+  const page = cursor === null ? pages?.[0] : pages?.find((_, index) => index > 0 && pages[index - 1].nextCursor === cursor);
+  if (!page) throw new Error('Sample evidence page unavailable.');
+  return page;
+}

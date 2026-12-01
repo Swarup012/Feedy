@@ -8,6 +8,7 @@ import { RefreshSentiment } from './RefreshSentiment';
 import { WIDE_CONTAINER } from '@/lib/layout-constants';
 import { SentimentOverview, SentimentTopics } from './SentimentSummary';
 import { SentimentTrend } from './SentimentTrend';
+import { FixNext } from './FixNext';
 
 function Dashboard() {
   const { organization, organizationRole } = useOrganization();
@@ -40,6 +41,9 @@ function Dashboard() {
   const reload = useCallback(() => setRetry(value => value + 1), []);
   const showRefresh = !fixture && !planLoading && hasAccess && ['owner', 'admin'].includes(organizationRole || '') &&
     state !== 'locked' && state !== 'forbidden' && status?.enabled && orgId === statusOrg && orgId;
+  const fixNext = (fixture || (orgId && orgId === statusOrg))
+    ? <FixNext key={fixture ? 'fixture' : orgId} fixture={fixture} />
+    : null;
   function filter(key: string, value: string) { const next = new URLSearchParams(params.toString()); next.set(key, value); router.replace(`?${next.toString()}`); }
   return <div className={`${WIDE_CONTAINER} flex flex-col gap-[var(--space-md)] pt-[var(--space-lg)] pb-[var(--space-xl)] text-[#1f1f1e] dark:text-foreground`}>
     <header className="flex flex-wrap items-start justify-between gap-4">
@@ -62,9 +66,12 @@ function Dashboard() {
       </div>
       {fixture && <p className="basis-full text-xs text-[#6b6b66] dark:text-muted-foreground">Filters are disabled for sample data.</p>}
     </header>
-    {planLoading ? <div role="status" className="h-48 animate-pulse rounded-lg bg-muted"><span className="sr-only">Loading sentiment</span></div> : !['owner', 'admin'].includes(organizationRole || '') ? <p>You don’t have access to Customer Sentiment.</p> : <ProFeatureGate featureName="Customer Sentiment">{state === 'locked' ? <LockedFeatureBlock featureName="Customer Sentiment" requiredPlan="pro" onUpgrade={() => router.push('/admin/billing')} /> : state === 'forbidden' ? <p>You don’t have access to Customer Sentiment.</p> : state === 'loading' ? <div role="status" className="h-48 animate-pulse rounded-lg bg-muted"><span className="sr-only">Loading sentiment</span></div> : state === 'error' ? <div role="alert"><p>Couldn’t load customer sentiment.</p><button className="mt-3 rounded-md border px-4 py-2 text-sm" onClick={() => setRetry(v => v + 1)}>Retry</button></div> : !status?.enabled ? <p>Customer Sentiment isn’t active for this workspace yet</p> : !overview?.totals.reports_analyzed ? <p>Reports appear as customers share feedback through Faddy and Slack</p> : <>
+    {planLoading ? <div role="status" className="h-48 animate-pulse rounded-lg bg-muted"><span className="sr-only">Loading sentiment</span></div> : !['owner', 'admin'].includes(organizationRole || '') ? <p>You don’t have access to Customer Sentiment.</p> : <ProFeatureGate featureName="Customer Sentiment">{state === 'locked' ? <LockedFeatureBlock featureName="Customer Sentiment" requiredPlan="pro" onUpgrade={() => router.push('/admin/billing')} /> : state === 'forbidden' ? <p>You don’t have access to Customer Sentiment.</p> : state === 'loading' ? <div role="status" className="h-48 animate-pulse rounded-lg bg-muted"><span className="sr-only">Loading sentiment</span></div> : state === 'error' ? <div role="alert"><p>Couldn’t load customer sentiment.</p><button className="mt-3 rounded-md border px-4 py-2 text-sm" onClick={() => setRetry(v => v + 1)}>Retry</button></div> : !status?.enabled ? <p>Customer Sentiment isn’t active for this workspace yet</p> : !overview?.totals.reports_analyzed ? <><p>Reports appear as customers share feedback through Faddy and Slack</p>{fixNext}</> : <>
       <SentimentOverview overview={overview} topics={topics} />
-      <SentimentTrend weeks={overview.weekly} />
+      <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1.2fr)_minmax(340px,1fr)] xl:gap-10">
+        <SentimentTrend weeks={overview.weekly} />
+        {fixNext}
+      </div>
       <SentimentTopics topics={topics} weeks={overview.range.weeks} />
     </>}</ProFeatureGate>}
   </div>;

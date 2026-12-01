@@ -1,22 +1,22 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { topicLabel, weekLabel } from './topics';
 import Page from './page';
 import { SentimentOverview, SentimentTopics } from './SentimentSummary';
 import { SentimentTrend } from './SentimentTrend';
 import type { Topic } from '@/services/sentimentService';
-import { overview, status, topics } from './fixture';
+import { overview, status, suggestedActions, topics } from './fixture';
 
-const mocks = vi.hoisted(() => ({ role: 'owner', access: true, loading: false, query: '', replace: vi.fn(), refresh: vi.fn(), refreshStatus: vi.fn(), status: vi.fn(), overview: vi.fn(), topics: vi.fn() }));
+const mocks = vi.hoisted(() => ({ role: 'owner', access: true, loading: false, query: '', replace: vi.fn(), refresh: vi.fn(), refreshStatus: vi.fn(), status: vi.fn(), overview: vi.fn(), topics: vi.fn(), actions: vi.fn(), actionEvidence: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: mocks.replace, push: vi.fn() }), useSearchParams: () => new URLSearchParams(mocks.query) }));
 vi.mock('@/context/OrganizationContext', () => ({ useOrganization: () => ({ organization: { id: 'org' }, organizationRole: mocks.role }) }));
 vi.mock('@/components/ProFeatureGate', () => ({ useFeatureAccess: () => ({ loading: mocks.loading, hasAccess: mocks.access }), ProFeatureGate: ({ children }: { children: React.ReactNode }) => mocks.access ? children : <div>Locked</div>, LockedFeatureBlock: () => <div>Locked</div> }));
-vi.mock('@/services/sentimentService', () => ({ sentimentService: { refresh: mocks.refresh, refreshStatus: mocks.refreshStatus, status: mocks.status, overview: mocks.overview, topics: mocks.topics } }));
+vi.mock('@/services/sentimentService', () => ({ sentimentService: { refresh: mocks.refresh, refreshStatus: mocks.refreshStatus, status: mocks.status, overview: mocks.overview, topics: mocks.topics, actions: mocks.actions, actionEvidence: mocks.actionEvidence } }));
 
 describe('Customer sentiment', () => {
-  beforeEach(() => { mocks.role = 'owner'; mocks.access = true; mocks.loading = false; mocks.query = ''; mocks.replace.mockReset(); mocks.refresh.mockReset(); mocks.refreshStatus.mockReset().mockResolvedValue({ state: 'idle', secondsLeft: 0, lastRunAt: null }); mocks.status.mockReset().mockResolvedValue(status); mocks.overview.mockReset().mockResolvedValue(overview); mocks.topics.mockReset().mockResolvedValue(topics); });
+  beforeEach(() => { mocks.role = 'owner'; mocks.access = true; mocks.loading = false; mocks.query = ''; mocks.replace.mockReset(); mocks.refresh.mockReset(); mocks.refreshStatus.mockReset().mockResolvedValue({ state: 'idle', secondsLeft: 0, lastRunAt: null }); mocks.status.mockReset().mockResolvedValue(status); mocks.overview.mockReset().mockResolvedValue(overview); mocks.topics.mockReset().mockResolvedValue(topics); mocks.actions.mockReset().mockResolvedValue({ actions: [] }); mocks.actionEvidence.mockReset(); });
   afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllEnvs(); });
-  it('shows loading while organization loads and never requests on a locked plan', () => { mocks.loading = true; const view = render(<Page />); expect(screen.getByRole('status')).toBeTruthy(); view.unmount(); mocks.loading = false; mocks.access = false; render(<Page />); expect(screen.getByText('Locked')).toBeTruthy(); expect(mocks.status).not.toHaveBeenCalled(); });
+  it('shows loading while organization loads and never requests on a locked plan', () => { mocks.loading = true; const view = render(<Page />); expect(screen.getByRole('status')).toBeTruthy(); view.unmount(); mocks.loading = false; mocks.access = false; render(<Page />); expect(screen.getByText('Locked')).toBeTruthy(); expect(mocks.status).not.toHaveBeenCalled(); expect(mocks.actions).not.toHaveBeenCalled(); });
   it('shows inactive and empty states', async () => { mocks.status.mockResolvedValueOnce({ ...status, enabled: false }); const view = render(<Page />); expect(await screen.findByText('Customer Sentiment isn’t active for this workspace yet')).toBeTruthy(); view.unmount(); mocks.overview.mockResolvedValueOnce({ ...overview, totals: { ...overview.totals, reports_analyzed: 0 } }); render(<Page />); expect(await screen.findByText('Reports appear as customers share feedback through Faddy and Slack')).toBeTruthy(); });
   it('retries failed requests', async () => { mocks.status.mockRejectedValueOnce(new Error('error')); render(<Page />); fireEvent.click(await screen.findByText('Retry')); expect(await screen.findByText('55%')).toBeTruthy(); });
   it('renders counts, partial week and changes filters', async () => { mocks.overview.mockResolvedValueOnce({ ...overview, previous: { ...overview.previous, positive: 0 } }); render(<Page />); expect(await screen.findByText('55%')).toBeTruthy(); expect(screen.queryByText('vs previous period', { exact: false })).toBeNull();
@@ -37,6 +37,7 @@ describe('Customer sentiment', () => {
     expect((screen.getByRole('button', { name: 'Available again in 30 min' }) as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByText(/Last updated/)).toBeTruthy();
     expect(mocks.overview).toHaveBeenCalledTimes(2);
+    expect(mocks.actions).toHaveBeenCalledTimes(2);
   });
 
   it('hides refresh for members and shows generic failed status for admins', async () => {
@@ -44,6 +45,7 @@ describe('Customer sentiment', () => {
     const view = render(<Page />);
     expect(screen.queryByRole('button', { name: 'Refresh' })).toBeNull();
     expect(mocks.refreshStatus).not.toHaveBeenCalled();
+    expect(mocks.actions).not.toHaveBeenCalled();
     view.unmount();
     mocks.role = 'admin';
     mocks.refreshStatus.mockResolvedValue({ state: 'failed', secondsLeft: 0, lastRunAt: null });
@@ -60,6 +62,74 @@ describe('Customer sentiment', () => {
     expect(mocks.overview).not.toHaveBeenCalled();
     expect(overview.weekly.reduce((sum, week) => sum + week.volume, 0)).toBe(overview.totals.reports_analyzed);
   });
+  it('renders up to three action cards and leaves evidence unloaded until review', async () => {
+    const [first] = suggestedActions.actions;
+    mocks.actions.mockResolvedValue({ actions: [...suggestedActions.actions, { ...first, id: 'fourth', title: 'Fourth action' }] });
+    render(<Page />);
+    const section = await screen.findByRole('region', { name: 'Fix next' });
+    expect(await within(section).findByRole('heading', { name: first.title })).toBeTruthy();
+    expect(within(section).getByText(first.reason)).toBeTruthy();
+    expect(within(section).getByText('23 reports · Slack, Direct')).toBeTruthy();
+    expect(within(section).getAllByRole('button', { name: 'Review evidence →' })).toHaveLength(3);
+    expect(within(section).queryByText('Fourth action')).toBeNull();
+    expect(mocks.actionEvidence).not.toHaveBeenCalled();
+  });
+
+  it('shows an actions error and retry without hiding the dashboard, then renders the empty state', async () => {
+    mocks.actions.mockRejectedValueOnce(new Error('unavailable'));
+    render(<Page />);
+    const section = await screen.findByRole('region', { name: 'Fix next' });
+    expect(await within(section).findByText('Couldn’t load suggested actions.')).toBeTruthy();
+    expect(screen.getByText('55%')).toBeTruthy();
+    fireEvent.click(within(section).getByRole('button', { name: 'Retry' }));
+    expect(await within(section).findByText('No suggested actions yet. They appear once enough recurring feedback comes in.')).toBeTruthy();
+  });
+
+  it('opens a modal, focuses inside, appends using the opaque cursor, and restores focus on Esc', async () => {
+    const [first] = suggestedActions.actions;
+    mocks.actions.mockResolvedValue({ actions: [first] });
+    const excerpt = { id: 'one', source: 'slack', text: '<strong>First</strong> contact@example.test',
+      original_at: '2026-11-21T00:00:00Z', sentiment: 'negative', post_id: 'a/b' };
+    const cursor = 'opaque:cursor+/=%';
+    mocks.actionEvidence.mockResolvedValueOnce({ total: 3, evidence: [excerpt], nextCursor: cursor })
+      .mockResolvedValueOnce({ total: 3, evidence: [{ ...excerpt, id: 'two', text: 'Second excerpt', post_id: null }], nextCursor: null });
+    render(<Page />);
+    const trigger = await screen.findByRole('button', { name: 'Review evidence →' });
+    fireEvent.click(trigger);
+    const dialog = await screen.findByRole('dialog', { name: first.title });
+    expect(dialog.getAttribute('aria-modal')).toBe('true');
+    const close = within(dialog).getByRole('button', { name: 'Close evidence' });
+    expect(document.activeElement).toBe(close);
+    expect(await within(dialog).findByText('<strong>First</strong> [email removed]')).toBeTruthy();
+    expect(dialog.querySelector('blockquote strong')).toBeNull();
+    expect(within(dialog).getByRole('link', { name: 'Linked Faddy post →' }).getAttribute('href')).toBe('/admin/feedback?post=a%2Fb');
+    expect(within(dialog).getByText('Nov 21, 2026')).toBeTruthy();
+    expect(within(dialog).queryByText('Some original messages are no longer available.')).toBeNull();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Load more' }));
+    expect(await within(dialog).findByText('Second excerpt')).toBeTruthy();
+    expect(within(dialog).getByText('<strong>First</strong> [email removed]')).toBeTruthy();
+    expect(within(dialog).getByText('Some original messages are no longer available.')).toBeTruthy();
+    expect(mocks.actionEvidence).toHaveBeenLastCalledWith(first.id, { limit: 3, cursor, signal: expect.any(AbortSignal) });
+    fireEvent.keyDown(close, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(trigger));
+    expect(mocks.actions).toHaveBeenCalledTimes(1);
+    expect(mocks.actionEvidence).toHaveBeenCalledTimes(2);
+  });
+
+  it('uses fixture actions and paged evidence without calling either endpoint', async () => {
+    mocks.query = 'fixture=1';
+    render(<Page />);
+    const [first] = suggestedActions.actions;
+    expect(await screen.findByRole('heading', { name: first.title })).toBeTruthy();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Review evidence →' })[0]);
+    const dialog = await screen.findByRole('dialog', { name: first.title });
+    fireEvent.click(await within(dialog).findByRole('button', { name: 'Load more' }));
+    expect(await within(dialog).findByText('Some original messages are no longer available.')).toBeTruthy();
+    expect(mocks.actions).not.toHaveBeenCalled();
+    expect(mocks.actionEvidence).not.toHaveBeenCalled();
+  });
+
 });
 
 const topic = (name: string, reports: number, negative: number, previous_reports = 10, previous_negative = 2): Topic => ({
