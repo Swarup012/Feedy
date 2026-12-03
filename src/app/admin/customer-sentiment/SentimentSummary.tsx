@@ -1,3 +1,4 @@
+import { useId, useState } from 'react';
 import type { Overview, Sentiment, Topic } from '@/services/sentimentService';
 import { topicLabel } from './topics';
 
@@ -67,37 +68,57 @@ export function SentimentOverview({ overview, topics }: { overview: Overview; to
   </section>;
 }
 
+const TOPIC_LIMIT = 6;
+
 export function SentimentTopics({ topics, weeks }: { topics: Topic[]; weeks: number }) {
-  return <section>
+  const [expanded, setExpanded] = useState(false);
+  const tableId = useId();
+  const ordered = [...topics].sort((a, b) => b.reports - a.reports ||
+    share(b.negative, b.reports) - share(a.negative, a.reports)).map(topic => ({
+    topic,
+    delta: topic.reports >= 5 && topic.previous_reports >= 5
+      ? points(topic.negative, topic.reports, topic.previous_negative, topic.previous_reports)
+      : 0,
+  }));
+  const visible = expanded ? ordered : ordered.slice(0, TOPIC_LIMIT);
+  const showChange = ordered.some(({ delta }) => delta !== 0);
+
+  return <section className="min-w-0">
     <h2 className="text-[15px] font-semibold">What’s driving sentiment</h2>
     <p className={`mb-3 mt-0.5 text-xs ${secondary}`}>
-      Topics by report volume. Change is the negative share versus the previous {weeks} weeks.
+      Topics by report volume.{showChange && ` Change is the negative share versus the previous ${weeks} weeks.`}
     </p>
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[560px] table-fixed text-left text-[13px]">
-        <thead className={`text-xs ${rowBorder} ${secondary}`}>
-          <tr>
-            <th className="pb-2 font-normal">Topic</th>
-            <th className="w-20 pb-2 font-normal">Reports</th>
-            <th className="w-[clamp(120px,31%,240px)] pb-2 pr-4 font-normal">Sentiment</th>
-            <th className="w-[70px] pb-2 font-normal">Negative</th>
-            <th className="w-[70px] pb-2 font-normal">Change</th>
-          </tr>
-        </thead>
-        <tbody>{topics.map(topic => {
-          const comparable = topic.reports >= 5 && topic.previous_reports >= 5;
-          const delta = comparable
-            ? points(topic.negative, topic.reports, topic.previous_negative, topic.previous_reports)
-            : 0;
-          return <tr key={topic.topic} className={rowBorder}>
-            <th scope="row" className="py-3 pr-4 font-medium">{topicLabel(topic.topic)}</th>
-            <td className={secondary}>{topic.reports.toLocaleString()} reports</td>
-            <td className="pr-4"><Bar counts={topic} total={topic.reports} height={6} /></td>
-            <td>{topic.reports ? `${Math.round(share(topic.negative, topic.reports))}%` : '–'}</td>
-            <td><PointChange value={delta} goodWhenUp={false} /></td>
-          </tr>;
-        })}</tbody>
-      </table>
-    </div>
+    {visible.length ? <table id={tableId} className="w-full table-fixed text-left text-[13px]">
+      <colgroup>
+        <col />
+        <col className="w-[62px] sm:w-[90px]" />
+        <col className="w-[56px] sm:w-[140px] lg:w-[240px]" />
+        <col className="w-[55px] sm:w-16" />
+        {showChange && <col className="w-[55px] sm:w-16" />}
+      </colgroup>
+      <thead className={`text-xs ${rowBorder} ${secondary}`}>
+        <tr>
+          <th scope="col" className="pb-2 font-normal">Topic</th>
+          <th scope="col" className="pb-2 font-normal">Reports</th>
+          <th scope="col" className="break-words pb-2 font-normal">Sentiment</th>
+          <th scope="col" className="pb-2 text-right font-normal">Negative</th>
+          {showChange && <th scope="col" className="pb-2 text-right font-normal">Change</th>}
+        </tr>
+      </thead>
+      <tbody>{visible.map(({ topic, delta }) => <tr key={topic.topic} className={rowBorder}>
+        <th scope="row" className="break-words py-3 pr-2 font-medium sm:pr-4">{topicLabel(topic.topic)}</th>
+        <td className={`break-words pr-1 ${secondary}`}>
+          {topic.reports.toLocaleString()} {topic.reports === 1 ? 'report' : 'reports'}
+        </td>
+        <td className="pr-1 sm:pr-4"><Bar counts={topic} total={topic.reports} height={6} /></td>
+        <td className="text-right">{topic.reports ? `${Math.round(share(topic.negative, topic.reports))}%` : '–'}</td>
+        {showChange && <td className="text-right"><PointChange value={delta} goodWhenUp={false} /></td>}
+      </tr>)}</tbody>
+    </table> : <p className={`text-[13px] ${secondary}`}>No topics for this period.</p>}
+    {ordered.length > TOPIC_LIMIT && <button type="button" aria-expanded={expanded} aria-controls={tableId}
+      className="mt-3 text-[13px] font-medium text-[#5b5bd6] hover:underline dark:text-primary"
+      onClick={() => setExpanded(value => !value)}>
+      {expanded ? 'Show fewer' : `Show all ${ordered.length} topics`}
+    </button>}
   </section>;
 }

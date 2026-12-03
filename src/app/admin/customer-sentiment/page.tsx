@@ -17,6 +17,7 @@ function Dashboard() {
   const range: Filters['range'] = params.get('range') === '4w' ? '4w' : '8w';
   const source: Filters['source'] = params.get('source') === 'direct' ? 'direct' : params.get('source') === 'slack' ? 'slack' : 'all';
   const fixture = process.env.NODE_ENV !== 'production' && params.get('fixture') === '1';
+  const fixtureTopicCount = fixture ? params.get('fixtureTopics') : null;
   const [statusOrg, setStatusOrg] = useState<string>();
   const orgId = organization?.id;
   const [status, setStatus] = useState<Status | null>(null); const [overview, setOverview] = useState<Overview | null>(null); const [topics, setTopics] = useState<Topic[]>([]);
@@ -26,7 +27,7 @@ function Dashboard() {
     let active = true; setState('loading');
     async function load() {
       try {
-        if (fixture && process.env.NODE_ENV !== 'production') { const sample = await import('./fixture'); if (active) { setStatus(sample.status); setOverview(sample.overview); setTopics(sample.topics.topics); setState('ready'); } return; }
+        if (fixture && process.env.NODE_ENV !== 'production') { const sample = await import('./fixture'); if (active) { setStatus(sample.status); setOverview(sample.overview); setTopics(sample.sampleTopics(fixtureTopicCount)); setState('ready'); } return; }
         const s = await sentimentService.status();
         if (!active) return;
         setStatus(s);
@@ -37,7 +38,7 @@ function Dashboard() {
       } catch (error: unknown) { if (active) { const e = error as { response?: { status?: number; data?: { code?: string } } }; setState(e.response?.status === 403 ? (e.response.data?.code === 'PLAN_UPGRADE_REQUIRED' || e.response.data?.code === 'SUBSCRIPTION_INACTIVE' ? 'locked' : 'forbidden') : 'error'); } }
     }
     load(); return () => { active = false; };
-  }, [range, source, retry, fixture, planLoading, hasAccess, organizationRole, orgId]);
+  }, [range, source, retry, fixture, fixtureTopicCount, planLoading, hasAccess, organizationRole, orgId]);
   const reload = useCallback(() => setRetry(value => value + 1), []);
   const showRefresh = !fixture && !planLoading && hasAccess && ['owner', 'admin'].includes(organizationRole || '') &&
     state !== 'locked' && state !== 'forbidden' && status?.enabled && orgId === statusOrg && orgId;

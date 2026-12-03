@@ -57,6 +57,8 @@ describe('Customer sentiment', () => {
     render(<Page />);
     expect(await screen.findByText('412 feedback reports analyzed')).toBeTruthy();
     expect(screen.getByText(/Sample data\./)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Show all 12 topics' })).toBeTruthy();
+    expect(screen.getByRole('columnheader', { name: 'Change' })).toBeTruthy();
     expect((screen.getByLabelText('Date range') as HTMLSelectElement).disabled).toBe(true);
     expect((screen.getByLabelText('Source') as HTMLSelectElement).disabled).toBe(true);
     expect(mocks.overview).not.toHaveBeenCalled();
@@ -117,6 +119,17 @@ describe('Customer sentiment', () => {
     expect(mocks.actionEvidence).toHaveBeenCalledTimes(2);
   });
 
+  it.each([
+    ['0', 'No topics for this period.'],
+    ['1', '1 report'],
+  ])('opens the %s-topic fixture without fetching topics', async (count, text) => {
+    mocks.query = `fixture=1&fixtureTopics=${count}`;
+    render(<Page />);
+    expect(await screen.findByText(text)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Show all .* topics/ })).toBeNull();
+    expect(mocks.topics).not.toHaveBeenCalled();
+  });
+
   it('uses fixture actions and paged evidence without calling either endpoint', async () => {
     mocks.query = 'fixture=1';
     render(<Page />);
@@ -170,6 +183,47 @@ describe('Mockup summaries and trend', () => {
     expect(screen.getAllByText('–')).toHaveLength(3);
     expect(screen.getByRole('columnheader', { name: 'Negative' })).toBeTruthy();
     expect(screen.getAllByRole('img', { name: /positive .*negative/ })).toHaveLength(5);
+  });
+
+  it('shows the six highest volume topics, breaks ties by negative share, and expands and collapses', () => {
+    const rows = [
+      topic('billing', 6, 0), topic('usability', 7, 1), topic('roadmap', 12, 2),
+      topic('analytics', 8, 1), topic('automation', 9, 2), topic('widgets', 10, 2), topic('feedback', 7, 3),
+    ];
+    render(<SentimentTopics weeks={8} topics={rows} />);
+    const names = () => screen.getAllByRole('rowheader').map(cell => cell.textContent);
+    expect(names()).toEqual(['Roadmap', 'Widgets', 'Automation', 'Analytics', 'Feedback', 'Usability']);
+    const toggle = screen.getByRole('button', { name: 'Show all 7 topics' });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(toggle);
+    expect(names().at(-1)).toBe('Billing');
+    expect(names()).toHaveLength(7);
+    const collapse = screen.getByRole('button', { name: 'Show fewer' });
+    expect(collapse.getAttribute('aria-expanded')).toBe('true');
+    fireEvent.click(collapse);
+    expect(names()).toHaveLength(6);
+  });
+
+  it('keeps the Change column when the only delta starts below the first six topics', () => {
+    const unchanged = topics.topics.slice(0, 6).map(({ topic: name }) => topic(name, 15, 0, 10, 0));
+    render(<SentimentTopics weeks={8} topics={[...unchanged, topic('usability', 5, 5, 5, 0)]} />);
+    expect(screen.getByRole('columnheader', { name: 'Change' })).toBeTruthy();
+    expect(screen.queryByText('▲ 100 pts')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Show all 7 topics' }));
+    expect(screen.getByRole('columnheader', { name: 'Change' })).toBeTruthy();
+    expect(screen.getByText('▲ 100 pts')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Show fewer' }));
+    expect(screen.getByRole('columnheader', { name: 'Change' })).toBeTruthy();
+    expect(screen.queryByText('▲ 100 pts')).toBeNull();
+  });
+
+  it('hides the toggle at six topics and uses singular and plural report counts', () => {
+    const rows = topics.topics.slice(0, 6).map(({ topic: name }, index) => topic(name, index + 1, 0));
+    render(<SentimentTopics weeks={8} topics={rows} />);
+    expect(screen.getAllByRole('rowheader')).toHaveLength(6);
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.getByText('1 report')).toBeTruthy();
+    expect(screen.getByText('2 reports')).toBeTruthy();
   });
 
   it('ranks only qualifying frustration topics by negative count and renders two, one, or none', () => {

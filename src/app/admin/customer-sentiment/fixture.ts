@@ -26,13 +26,26 @@ export const overview: Overview = {
 
 export const topics: { topics: Topic[] } = {
   topics: [
-    { topic: 'feedback', reports: 100, positive: 66, neutral: 28, mixed: 6, negative: 0, previous_reports: 105, previous_negative: 7 },
-    { topic: 'roadmap', reports: 100, positive: 65, neutral: 25, mixed: 10, negative: 0, previous_reports: 96, previous_negative: 0 },
-    { topic: 'widgets', reports: 90, positive: 60, neutral: 12, mixed: 17, negative: 1, previous_reports: 85, previous_negative: 7 },
+    { topic: 'feedback', reports: 70, positive: 46, neutral: 20, mixed: 4, negative: 0, previous_reports: 105, previous_negative: 7 },
+    { topic: 'roadmap', reports: 76, positive: 49, neutral: 19, mixed: 8, negative: 0, previous_reports: 96, previous_negative: 0 },
+    { topic: 'widgets', reports: 70, positive: 46, neutral: 10, mixed: 13, negative: 1, previous_reports: 85, previous_negative: 7 },
     { topic: 'integrations', reports: 74, positive: 16, neutral: 12, mixed: 8, negative: 38, previous_reports: 75, previous_negative: 32 },
     { topic: 'billing', reports: 48, positive: 20, neutral: 9, mixed: 4, negative: 15, previous_reports: 51, previous_negative: 18 },
+    { topic: 'onboarding', reports: 12, positive: 8, neutral: 3, mixed: 1, negative: 0, previous_reports: 0, previous_negative: 0 },
+    { topic: 'analytics', reports: 10, positive: 7, neutral: 2, mixed: 1, negative: 0, previous_reports: 0, previous_negative: 0 },
+    { topic: 'support_docs', reports: 8, positive: 5, neutral: 3, mixed: 0, negative: 0, previous_reports: 0, previous_negative: 0 },
+    { topic: 'changelog', reports: 14, positive: 10, neutral: 3, mixed: 1, negative: 0, previous_reports: 0, previous_negative: 0 },
+    { topic: 'api_webhooks', reports: 10, positive: 6, neutral: 3, mixed: 1, negative: 0, previous_reports: 0, previous_negative: 0 },
+    { topic: 'automation', reports: 19, positive: 13, neutral: 2, mixed: 4, negative: 0, previous_reports: 0, previous_negative: 0 },
+    { topic: 'reliability', reports: 1, positive: 1, neutral: 0, mixed: 0, negative: 0, previous_reports: 0, previous_negative: 0 },
   ],
 };
+
+export function sampleTopics(count: string | null): Topic[] {
+  if (count === '0') return [];
+  if (count === '1') return topics.topics.filter(topic => topic.topic === 'reliability');
+  return topics.topics;
+}
 
 const actionDefaults = { week_start: '2026-11-30', status: 'active', model: 'fixture', generated_at: '2026-12-01T00:00:00Z' } as const;
 export const suggestedActions: { actions: SentimentAction[] } = { actions: [
