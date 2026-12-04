@@ -79,6 +79,8 @@ const GitHubIcon = ({ className }: { className?: string }) => (
   </svg>
 );
 
+const githubProjectButtonClass = 'w-full rounded-md text-[13px] font-medium shadow-none';
+
 function IntegrationsPageInner() {
   const { organization, loading: orgLoading } = useOrganization();
   const { toast } = useToast();
@@ -868,46 +870,8 @@ function IntegrationsPageInner() {
           <Loader2 className="h-5 w-5 animate-spin" /> Loading integrations…
         </div>
       ) : (
-        <>
-          <section className="space-y-3">
-            <h2 className="text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground">Project Management</h2>
-            <div className="rounded-lg border bg-card p-4 flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-start gap-3">
-                <GitHubIcon className="h-5 w-5 mt-0.5" />
-                <div>
-                  <h3 className="text-sm font-semibold">GitHub</h3>
-                  <p className="text-sm text-muted-foreground">Create or link engineering issues from feedback posts.</p>
-                  {isGithubActive && !githubStatus?.verified && (
-                    <p className="text-sm text-muted-foreground">Verify the existing installation to use GitHub repositories.</p>
-                  )}
-                  {githubStatus?.issues_write === false && (
-                    <p className="text-sm text-muted-foreground">A GitHub installation owner must approve Issues write access to create issues.</p>
-                  )}
-                  {githubStatus?.github_access_unavailable && (
-                    <p className="text-sm text-muted-foreground">GitHub access could not be checked. Check the installation settings.</p>
-                  )}
-                </div>
-              </div>
-              {isGithubActive && githubStatus?.verified ? (
-                <div className="flex items-center gap-3">
-                {githubStatus.project_management_enabled && (
-                  <Button variant="ghost" size="sm" disabled={!orgId}
-                    onClick={() => orgId && githubService.startConnect(orgId, 'project-management')}>
-                    Verify repository access
-                  </Button>
-                )}
-                <Switch aria-label="Enable GitHub Project Management" checked={!!githubStatus.project_management_enabled}
-                  disabled={savingGithubCapability}
-                  onCheckedChange={enabled => changeGithubCapability('project-management', enabled)} />
-                </div>
-              ) : (
-                <Button variant="outline" size="sm" disabled={!orgId || (!isGithubActive && starterLimitReached)}
-                  onClick={() => orgId && githubService.startConnect(orgId, 'project-management')}>
-                  {isGithubActive ? 'Verify installation' : 'Connect GitHub'}
-                </Button>
-              )}
-            </div>
-          </section>
+        <div className="grid items-start gap-12 min-[900px]:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="min-w-0 space-y-6">
           {/* ── Connected Integrations ── */}
           {activeCount > 0 && (
             <section className="space-y-3">
@@ -1415,7 +1379,68 @@ function IntegrationsPageInner() {
             )}
             <IntercomUnderReviewNotice className="mt-3" />
           </section>
-        </>
+          </div>
+
+          <section className="space-y-3 font-sans">
+            <div>
+              <h2 className="text-[15px] font-semibold">Project management</h2>
+              <p className="mt-1 text-xs text-muted-foreground">Link engineering work to feedback.</p>
+            </div>
+            <div className="flex flex-col gap-3 rounded-[10px] bg-muted p-4">
+              <div className="flex items-center gap-3">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-background/60">
+                  <GitHubIcon className="size-5" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-sm font-medium">GitHub</h3>
+                  <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${isGithubActive ? 'bg-success' : 'bg-muted-foreground'}`} />
+                    {isGithubActive ? 'Connected' : 'Not connected'}
+                  </p>
+                </div>
+              </div>
+              <p className="text-[13px] leading-[1.6] text-foreground/80">Create or link engineering issues from feedback posts.</p>
+              {isGithubActive && !githubStatus?.verified && (
+                <p className="text-xs text-muted-foreground">Verify the existing installation to use GitHub repositories.</p>
+              )}
+              {githubStatus?.issues_write === false && (
+                <p className="text-xs text-muted-foreground">A GitHub installation owner must approve Issues write access to create issues.</p>
+              )}
+              {githubStatus?.github_access_unavailable && (
+                <p className="text-xs text-muted-foreground">GitHub access could not be checked. Check the installation settings.</p>
+              )}
+              {isGithubActive && githubStatus?.verified ? (
+                <>
+                  <label className="flex items-center justify-between gap-3 text-[13px] font-medium">
+                    Enable Project Management
+                    <Switch aria-label="Enable GitHub Project Management" checked={!!githubStatus.project_management_enabled}
+                      disabled={savingGithubCapability}
+                      onCheckedChange={enabled => changeGithubCapability('project-management', enabled)} />
+                  </label>
+                  {githubStatus.project_management_enabled && (
+                    <Button variant="outline" size="sm" className={githubProjectButtonClass} disabled={!orgId}
+                      onClick={() => orgId && githubService.startConnect(orgId, 'project-management')}>
+                      Verify repository access
+                    </Button>
+                  )}
+                </>
+              ) : (
+                <Button variant="outline" size="sm" className={githubProjectButtonClass}
+                  disabled={!orgId || (!isGithubActive && starterLimitReached)}
+                  onClick={() => orgId && githubService.startConnect(orgId, 'project-management')}>
+                  {isGithubActive ? 'Verify installation' : 'Connect GitHub'}
+                </Button>
+              )}
+              {isGithubActive && (
+                <Button variant="outline" size="sm" className={`${githubProjectButtonClass} text-destructive hover:text-destructive`}
+                  disabled={disconnectingGithub} onClick={handleDisconnectGithub}>
+                  {disconnectingGithub && <Loader2 aria-hidden="true" className="size-4 animate-spin" />}
+                  Disconnect GitHub
+                </Button>
+              )}
+            </div>
+          </section>
+        </div>
       )}
       <ConfirmDialog
         open={zapierDisconnectTarget === orgId}
