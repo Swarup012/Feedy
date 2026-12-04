@@ -79,8 +79,6 @@ const GitHubIcon = ({ className }: { className?: string }) => (
   </svg>
 );
 
-const githubProjectButtonClass = 'w-full rounded-md text-[13px] font-medium shadow-none';
-
 function IntegrationsPageInner() {
   const { organization, loading: orgLoading } = useOrganization();
   const { toast } = useToast();
@@ -858,7 +856,7 @@ function IntegrationsPageInner() {
   const starterLimitReached = currentPlan !== 'pro' && activeCount >= 1;
 
   return (
-    <div className="space-y-6">
+    <div className="integrations-layout space-y-6">
       <div>
         <h1 className="settings-page__title">Integrations</h1>
         <p className="text-sm text-muted-foreground mt-1">Connect and manage your favorite tools.</p>
@@ -870,8 +868,8 @@ function IntegrationsPageInner() {
           <Loader2 className="h-5 w-5 animate-spin" /> Loading integrations…
         </div>
       ) : (
-        <div className="grid items-start gap-12 min-[900px]:grid-cols-[minmax(0,1fr)_300px]">
-          <div className="min-w-0 space-y-6">
+        <div className="integrations-layout__grid grid items-start justify-start gap-12">
+          <div className="w-full min-w-0 max-w-[852px] space-y-6">
           {/* ── Connected Integrations ── */}
           {activeCount > 0 && (
             <section className="space-y-3">
@@ -1381,14 +1379,14 @@ function IntegrationsPageInner() {
           </section>
           </div>
 
-          <section className="space-y-3 font-sans">
+          <section className="space-y-3 border-b pb-4 font-sans">
             <div>
               <h2 className="text-[15px] font-semibold">Project management</h2>
               <p className="mt-1 text-xs text-muted-foreground">Link engineering work to feedback.</p>
             </div>
-            <div className="flex flex-col gap-3 rounded-[10px] bg-muted p-4">
+            <div className="flex flex-col gap-3">
               <div className="flex items-center gap-3">
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-background/60">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted">
                   <GitHubIcon className="size-5" />
                 </div>
                 <div className="min-w-0">
@@ -1398,8 +1396,15 @@ function IntegrationsPageInner() {
                     {isGithubActive ? 'Connected' : 'Not connected'}
                   </p>
                 </div>
+                {!(isGithubActive && githubStatus?.verified) && (
+                  <Button variant="outline" size="sm" className="ml-auto shrink-0"
+                    disabled={!orgId || (!isGithubActive && starterLimitReached)}
+                    onClick={() => orgId && githubService.startConnect(orgId, 'project-management')}>
+                    {isGithubActive ? 'Verify installation' : 'Connect'}
+                  </Button>
+                )}
               </div>
-              <p className="text-[13px] leading-[1.6] text-foreground/80">Create or link engineering issues from feedback posts.</p>
+              <p className="text-[13px] leading-[1.6] text-muted-foreground">Create or link engineering issues from feedback posts.</p>
               {isGithubActive && !githubStatus?.verified && (
                 <p className="text-xs text-muted-foreground">Verify the existing installation to use GitHub repositories.</p>
               )}
@@ -1418,21 +1423,15 @@ function IntegrationsPageInner() {
                       onCheckedChange={enabled => changeGithubCapability('project-management', enabled)} />
                   </label>
                   {githubStatus.project_management_enabled && (
-                    <Button variant="outline" size="sm" className={githubProjectButtonClass} disabled={!orgId}
+                    <Button variant="outline" size="sm" className="self-start" disabled={!orgId}
                       onClick={() => orgId && githubService.startConnect(orgId, 'project-management')}>
                       Verify repository access
                     </Button>
                   )}
                 </>
-              ) : (
-                <Button variant="outline" size="sm" className={githubProjectButtonClass}
-                  disabled={!orgId || (!isGithubActive && starterLimitReached)}
-                  onClick={() => orgId && githubService.startConnect(orgId, 'project-management')}>
-                  {isGithubActive ? 'Verify installation' : 'Connect GitHub'}
-                </Button>
-              )}
+              ) : null}
               {isGithubActive && (
-                <Button variant="outline" size="sm" className={`${githubProjectButtonClass} text-destructive hover:text-destructive`}
+                <Button variant="outline" size="sm" className="self-start text-destructive hover:text-destructive"
                   disabled={disconnectingGithub} onClick={handleDisconnectGithub}>
                   {disconnectingGithub && <Loader2 aria-hidden="true" className="size-4 animate-spin" />}
                   Disconnect GitHub

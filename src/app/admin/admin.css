@@ -2236,6 +2236,27 @@ body:has(.admin-shell--sentiment) {
   box-sizing: border-box;
 }
 
+/* Keep the original tile grid wide enough before placing GitHub alongside it. */
+.settings-content:has(.integrations-layout) {
+  max-width: none;
+}
+
+.integrations-layout {
+  container: integrations / inline-size;
+}
+
+.integrations-layout__grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 1240px) {
+  @container integrations (min-width: 1220px) {
+    .integrations-layout__grid {
+      grid-template-columns: minmax(0, 852px) 320px;
+    }
+  }
+}
+
 /* Settings sections (General / Branding / Revenue) */
 .settings-section {
   padding-top: 32px;
