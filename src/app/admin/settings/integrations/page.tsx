@@ -868,7 +868,7 @@ function IntegrationsPageInner() {
           <Loader2 className="h-5 w-5 animate-spin" /> Loading integrations…
         </div>
       ) : (
-        <div className="integrations-layout__grid grid items-start justify-start gap-12">
+        <div className="flex flex-col gap-12">
           <div className="w-full min-w-0 max-w-[852px] space-y-6">
           {/* ── Connected Integrations ── */}
           {activeCount > 0 && (
@@ -1306,7 +1306,7 @@ function IntegrationsPageInner() {
           {/* ── Add Integrations ── */}
           <section className="space-y-4">
             <div>
-              <h2 className="text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground">Add Integrations</h2>
+              <h2 className="text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground">Sources</h2>
               <p className="text-sm text-muted-foreground mt-1">Supercharge your workflow by connecting with the tools you already use.</p>
             </div>
             {starterLimitReached && (
@@ -1379,32 +1379,42 @@ function IntegrationsPageInner() {
           </section>
           </div>
 
-          <section className="space-y-3 border-b pb-4 font-sans">
+          <section className="w-full max-w-lg space-y-3 border-b pb-4 font-sans">
             <div>
               <h2 className="text-[15px] font-semibold">Project management</h2>
               <p className="mt-1 text-xs text-muted-foreground">Link engineering work to feedback.</p>
             </div>
             <div className="flex flex-col gap-3">
-              <div className="flex items-center gap-3">
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted">
-                  <GitHubIcon className="size-5" />
+              {!isGithubActive ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
+                  <IntegrationCardAdd
+                    name="GitHub"
+                    icon={<GitHubIcon className="h-5 w-5 text-brand-github dark:text-brand-github-light" />}
+                    brandColor={INTEGRATION_BRAND_COLORS.github}
+                    description="Create or link engineering issues from feedback posts."
+                    onConnect={() => orgId && githubService.startConnect(orgId, 'project-management')}
+                    disabled={!orgId || starterLimitReached}
+                  />
                 </div>
-                <div className="min-w-0">
-                  <h3 className="text-sm font-medium">GitHub</h3>
-                  <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${isGithubActive ? 'bg-success' : 'bg-muted-foreground'}`} />
-                    {isGithubActive ? 'Connected' : 'Not connected'}
-                  </p>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
+                  <div className="rounded-xl border bg-card px-4 py-2.5 flex items-center gap-3">
+                    <div className="h-8 w-8 rounded-lg flex items-center justify-center shrink-0"
+                      style={{ backgroundColor: `${INTEGRATION_BRAND_COLORS.github}15` }}>
+                      <GitHubIcon className="h-5 w-5 text-brand-github dark:text-brand-github-light" />
+                    </div>
+                    <h3 className="text-sm font-semibold flex-1 min-w-0 truncate">GitHub</h3>
+                    <span className="text-xs text-muted-foreground">Connected</span>
+                  </div>
                 </div>
-                {!(isGithubActive && githubStatus?.verified) && (
-                  <Button variant="outline" size="sm" className="ml-auto shrink-0"
-                    disabled={!orgId || (!isGithubActive && starterLimitReached)}
-                    onClick={() => orgId && githubService.startConnect(orgId, 'project-management')}>
-                    {isGithubActive ? 'Verify installation' : 'Connect'}
-                  </Button>
-                )}
-              </div>
-              <p className="text-[13px] leading-[1.6] text-muted-foreground">Create or link engineering issues from feedback posts.</p>
+              )}
+              {isGithubActive && !githubStatus?.verified && (
+                <Button variant="outline" size="sm" className="self-start"
+                  disabled={!orgId}
+                  onClick={() => orgId && githubService.startConnect(orgId, 'project-management')}>
+                  Verify installation
+                </Button>
+              )}
               {isGithubActive && !githubStatus?.verified && (
                 <p className="text-xs text-muted-foreground">Verify the existing installation to use GitHub repositories.</p>
               )}
