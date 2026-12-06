@@ -7,6 +7,12 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { githubService, type GitHubPostIssue as IssueState, type GitHubRepository } from "@/services/githubService";
 
+const closeReasons = {
+  completed: "Completed",
+  not_planned: "Not planned",
+  duplicate: "Duplicate",
+};
+
 function message(error: unknown) {
   const response = error as { response?: { data?: { message?: string } } };
   return response.response?.data?.message || "GitHub could not be reached. Try again.";
@@ -55,6 +61,33 @@ export function GitHubPostIssue({ orgId, postId, postTitle }: {
     return () => { active = false; };
   }, [orgId, postId]);
 
+  const hasLinkedIssue = Boolean(state?.issue);
+  useEffect(() => {
+    if (!hasLinkedIssue) return;
+    let active = true;
+    let timer: ReturnType<typeof setTimeout>;
+
+    async function refresh() {
+      if (!document.hidden) {
+        try {
+          const value = await githubService.postIssue(orgId, postId);
+          if (active) setState(value);
+        } catch {
+          if (active) setState(current => current?.issue
+            ? { ...current, issue: { ...current.issue, state: null, stateReason: null } }
+            : current);
+        }
+      }
+      if (active) timer = setTimeout(refresh, 30_000);
+    }
+
+    timer = setTimeout(refresh, 30_000);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [hasLinkedIssue, orgId, postId]);
+
   async function open(next: "create" | "link") {
     setMode(next);
     setDraft(seedGitHubDraft(postTitle));
@@ -101,9 +134,16 @@ export function GitHubPostIssue({ orgId, postId, postTitle }: {
     <div className="pd__field space-y-2">
       <span className="pd__field-label">Engineering issue</span>
       {state?.issue ? (
-        <a className="text-sm underline underline-offset-2 break-all" href={state.issue.url} target="_blank" rel="noopener noreferrer">
-          {state.issue.repository}#{state.issue.number}
-        </a>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <a className="text-sm underline underline-offset-2 break-all" href={state.issue.url} target="_blank" rel="noopener noreferrer">
+            {state.issue.repository}#{state.issue.number}
+          </a>
+          <span className="text-sm text-muted-foreground" role="status">
+            {state.issue.state === "open" ? "Open" : state.issue.state === "closed"
+              ? state.issue.stateReason ? `Closed · ${closeReasons[state.issue.stateReason]}` : "Closed"
+              : "GitHub status unavailable"}
+          </span>
+        </div>
       ) : state?.pending ? (
         <>
           <p className="text-sm text-muted-foreground">Creation is awaiting confirmation. Check GitHub or paste the issue URL to recover the link.</p>

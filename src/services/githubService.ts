@@ -23,7 +23,13 @@ export interface GitHubRepository {
 }
 
 export interface GitHubPostIssue {
-  issue: { number: number; url: string; repository: string } | null;
+  issue: {
+    number: number;
+    url: string;
+    repository: string;
+    state: 'open' | 'closed' | null;
+    stateReason: 'completed' | 'not_planned' | 'duplicate' | null;
+  } | null;
   pending: boolean;
   enabled?: boolean;
   repositoryId?: string;
