@@ -60,7 +60,7 @@ export default function SignupPage() {
     if (!validateForm()) return;
 
     // SECURITY: Purge any lingering session from a prior user before creating
-    // a new account. Without this, stale Supabase sessions and localStorage
+    // a new account.Without this, stale Supabase sessions and localStorage
     // tokens from a previous login persist — allowing identity cross-contamination.
     TokenManager.clearTokens();
     try {
