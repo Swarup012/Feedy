@@ -2,14 +2,13 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
+import { useIsNarrow } from "@/hooks/useIsNarrow";
 import { useOrganization } from "@/context/OrganizationContext";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -24,6 +23,7 @@ import {
   useDashboardRange,
 } from "@/components/admin/dashboard-range";
 import { resolvePlan } from "@/config/plans";
+import { UpgradeDialog } from "@/components/UpgradeDialog";
 import {
   Activity,
   ArrowLeft,
@@ -33,12 +33,15 @@ import {
   Clock,
   Code,
   CreditCard,
+  ChevronUp,
   CircleDollarSign,
   ExternalLink,
   Flag,
   KeyRound,
   LayoutDashboard,
   List,
+  LogOut,
+  Mail,
   Menu,
   MessageSquare,
   Moon,
@@ -47,6 +50,7 @@ import {
   Plug,
   Settings,
   Settings2,
+  Sparkles,
   Sun,
   User,
   Users,
@@ -57,6 +61,9 @@ import {
 import { Suspense, useEffect, useState } from "react";
 import { useTheme } from "@/components/theme-provider";
 import "./admin.css";
+
+const ACCOUNT_MENU_ITEM =
+  "flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-[7px] text-[13px] font-medium text-foreground outline-none data-[highlighted]:bg-muted focus:bg-muted focus:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:text-muted-foreground";
 
 const SETTINGS_TABS = [
   { tab: "profile", icon: User, label: "Profile" },
@@ -144,8 +151,13 @@ function MainSidebar({ collapsed, onToggleCollapsed, onNavigate }: SidebarProps)
   const router = useRouter();
   const { user, logout } = useAuth();
   const { resolvedTheme, setTheme } = useTheme();
-  const { organizationRole } = useOrganization();
+  const { organization, organizationRole, loading: orgLoading } = useOrganization();
   const [feedbackPath, setFeedbackPath] = useState("/admin/feedback");
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
+  const isNarrow = useIsNarrow(1024);
+  const effectiveCollapsed = collapsed && !isNarrow;
+  const freePlan = !orgLoading && !!organization && resolvePlan(organization) === "free";
 
   useEffect(() => {
     const validateFeedbackPath = async () => {
@@ -257,86 +269,153 @@ function MainSidebar({ collapsed, onToggleCollapsed, onNavigate }: SidebarProps)
       </nav>
 
       <div className="admin-sidebar__foot">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button type="button" className="admin-user" aria-label="Account menu">
-              <Avatar className="admin-user__avatar">
-                <AvatarImage
-                  src={user?.avatar_url || undefined}
-                  alt={user?.name || "User"}
-                />
-                <AvatarFallback
-                  className="text-xs font-semibold"
-                  style={{
-                    background: "color-mix(in oklab, var(--color-accent) 14%, transparent)",
-                    color: "var(--color-ink)",
-                  }}
-                >
-                  {user?.name?.[0]?.toUpperCase() || "U"}
-                </AvatarFallback>
-              </Avatar>
-              <span className="admin-user__name">{user?.name || "User"}</span>
+        {freePlan && !effectiveCollapsed && (
+          <div className="flex flex-col gap-1 rounded-lg bg-muted px-3 py-2.5">
+            <div className="flex items-center gap-1.5">
+              <Sparkles
+                className="size-3.5 text-primary"
+                strokeWidth={1.5}
+                aria-hidden="true"
+              />
+              <span className="text-[12.5px] font-semibold text-foreground">
+                Free plan
+              </span>
+            </div>
+            <p className="m-0 text-xs leading-[1.5] text-muted-foreground">
+              Upgrade to Starter or Pro to unlock more.
+            </p>
+            <button
+              type="button"
+              onClick={() => setUpgradeOpen(true)}
+              className="self-start text-[12.5px] font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            >
+              Upgrade plan →
             </button>
-          </DropdownMenuTrigger>
+          </div>
+        )}
 
-          <DropdownMenuContent
-            side="right"
-            align="end"
-            collisionPadding={8}
-            className="w-56 p-2 !z-[calc(var(--z-sticky-nav,300)+10)]"
-          >
-            <DropdownMenuLabel className="font-medium text-base">
-              My Account
-            </DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onClick={() => router.push("/admin/organization?tab=profile")}
-              className="cursor-pointer rounded-lg py-2.5 font-medium"
-            >
-              Profile
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() => router.push("/admin/organization")}
-              className="cursor-pointer rounded-lg py-2.5 font-medium"
-            >
-              Organization Settings
-            </DropdownMenuItem>
+        <div className="admin-sidebar__user-row">
+          <DropdownMenu open={accountOpen} onOpenChange={setAccountOpen}>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                className="admin-user"
+                aria-label="Account menu"
+                aria-haspopup="menu"
+                aria-expanded={accountOpen}
+              >
+                <Avatar className="admin-user__avatar">
+                  <AvatarImage
+                    src={user?.avatar_url || undefined}
+                    alt={user?.name || "User"}
+                  />
+                  <AvatarFallback
+                    className="text-xs font-semibold"
+                    style={{
+                      background: "color-mix(in oklab, var(--color-accent) 14%, transparent)",
+                      color: "var(--color-ink)",
+                    }}
+                  >
+                    {user?.name?.[0]?.toUpperCase() || "U"}
+                  </AvatarFallback>
+                </Avatar>
+                <span className="admin-user__name">{user?.name || "User"}</span>
+                <ChevronUp
+                  className="admin-user__chevron"
+                  size={14}
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
+              </button>
+            </DropdownMenuTrigger>
 
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onClick={() => router.push("/contact")}
-              className="cursor-pointer rounded-lg py-2.5 font-medium"
+            <DropdownMenuContent
+              side={effectiveCollapsed ? "right" : "top"}
+              align={effectiveCollapsed ? "end" : "start"}
+              sideOffset={8}
+              collisionPadding={8}
+              className="w-[224px] rounded-[10px] border border-border bg-background p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.08)] !z-[calc(var(--z-sticky-nav,300)+10)]"
             >
-              Contact Us
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onClick={() => router.push("/dashboard")}
-              className="cursor-pointer rounded-lg py-2.5 font-medium"
-            >
-              Switch to Member View
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              className="cursor-pointer rounded-lg py-2.5 font-medium text-destructive"
-              onClick={logout}
-            >
-              Logout
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+              {freePlan && (
+                <>
+                  <DropdownMenuItem
+                    className={cn(
+                      ACCOUNT_MENU_ITEM,
+                      "text-primary data-[highlighted]:text-primary focus:text-primary [&_svg]:text-primary"
+                    )}
+                    onSelect={() => {
+                      setAccountOpen(false);
+                      window.setTimeout(() => setUpgradeOpen(true), 0);
+                    }}
+                  >
+                    <Sparkles strokeWidth={1.5} aria-hidden="true" />
+                    Upgrade plan
+                  </DropdownMenuItem>
+                  <div className="my-1 h-px bg-border" role="separator" />
+                </>
+              )}
 
-        <div className="admin-sidebar__utils">
-          <ChangelogPopover />
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="admin-icon-btn"
-            aria-label={`Switch to ${resolvedTheme === "light" ? "dark" : "light"} mode`}
-          >
-            <ShellIcon icon={resolvedTheme === "light" ? Moon : Sun} />
-          </button>
+              <DropdownMenuItem
+                className={ACCOUNT_MENU_ITEM}
+                onSelect={() => router.push("/admin/organization?tab=profile")}
+              >
+                <User strokeWidth={1.5} aria-hidden="true" />
+                Profile
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                className={ACCOUNT_MENU_ITEM}
+                onSelect={() => router.push("/admin/organization")}
+              >
+                <Building2 strokeWidth={1.5} aria-hidden="true" />
+                Organization settings
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                className={ACCOUNT_MENU_ITEM}
+                onSelect={() => router.push("/contact")}
+              >
+                <Mail strokeWidth={1.5} aria-hidden="true" />
+                Contact us
+              </DropdownMenuItem>
+
+              <div className="my-1 h-px bg-border" role="separator" />
+
+              <DropdownMenuItem
+                className={ACCOUNT_MENU_ITEM}
+                onSelect={() => router.push("/dashboard")}
+              >
+                <Users strokeWidth={1.5} aria-hidden="true" />
+                Switch to member view
+              </DropdownMenuItem>
+
+              <div className="my-1 h-px bg-border" role="separator" />
+
+              <DropdownMenuItem
+                className={cn(
+                  ACCOUNT_MENU_ITEM,
+                  "text-destructive data-[highlighted]:text-destructive focus:text-destructive [&_svg]:text-destructive"
+                )}
+                onSelect={logout}
+              >
+                <LogOut strokeWidth={1.5} aria-hidden="true" />
+                Log out
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          <div className="admin-sidebar__utils">
+            <ChangelogPopover />
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="admin-icon-btn"
+              aria-label={`Switch to ${resolvedTheme === "light" ? "dark" : "light"} mode`}
+            >
+              <ShellIcon icon={resolvedTheme === "light" ? Moon : Sun} />
+            </button>
+          </div>
         </div>
+
+        <UpgradeDialog open={upgradeOpen} onOpenChange={setUpgradeOpen} />
       </div>
     </>
   );

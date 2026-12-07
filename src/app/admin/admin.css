@@ -2640,10 +2640,18 @@
 .admin-sidebar__foot {
   flex-shrink: 0;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: stretch;
   gap: var(--space-xs);
   padding: var(--space-xs) var(--space-2xs);
   border-top: var(--rule-hair) solid var(--color-rule);
+}
+
+.admin-sidebar__user-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 0;
 }
 
 .admin-user {
@@ -2678,12 +2686,18 @@
 }
 
 .admin-user__name {
+  flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: var(--text-sm);
   font-weight: 500;
+}
+
+.admin-user__chevron {
+  flex-shrink: 0;
+  color: var(--color-muted);
 }
 
 .admin-sidebar__utils {
@@ -2693,7 +2707,7 @@
   flex-shrink: 0;
 }
 
-.admin-shell.is-collapsed .admin-sidebar__foot {
+.admin-shell.is-collapsed .admin-sidebar__user-row {
   flex-direction: column;
 }
 
@@ -2702,7 +2716,8 @@
   padding: 2px;
 }
 
-.admin-shell.is-collapsed .admin-user__name {
+.admin-shell.is-collapsed .admin-user__name,
+.admin-shell.is-collapsed .admin-user__chevron {
   display: none;
 }
 
@@ -3087,6 +3102,10 @@ body:has(.admin-shell--sentiment) {
   }
 
   .admin-shell.is-collapsed .admin-sidebar__foot {
+    flex-direction: column;
+  }
+
+  .admin-shell.is-collapsed .admin-sidebar__user-row {
     flex-direction: row;
   }
 
@@ -3095,7 +3114,8 @@ body:has(.admin-shell--sentiment) {
     padding: var(--space-2xs);
   }
 
-  .admin-shell.is-collapsed .admin-user__name {
+  .admin-shell.is-collapsed .admin-user__name,
+  .admin-shell.is-collapsed .admin-user__chevron {
     display: inline;
   }
 
