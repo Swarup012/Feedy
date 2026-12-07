@@ -34,6 +34,7 @@ export default function AdminPage() {
   const [totalBoards, setTotalBoards] = useState<number | null>(null);
 
   const { range, setRange } = useDashboardRange();
+  const rangeDays = range === "7d" ? 7 : range === "90d" ? 90 : 30;
 
   const isEmpty =
     totalPosts !== null &&
@@ -63,57 +64,56 @@ export default function AdminPage() {
   return (
     <ProtectedRoute allowedRoles={["owner", "admin"]}>
       <div className="bg-background flex flex-col min-h-full">
-        <div className="dash" style={{ width: "100%", paddingInline: "var(--gutter)" }}>
+        <div className="dash">
           <section className="dash__head">
             <h1 className="dash__title">
               What needs your attention right now
             </h1>
+            <p className="dash__subtitle">
+              Customer feedback, last {rangeDays} days
+            </p>
           </section>
 
           <TrackedUsersLimitBanner />
 
           {isEmpty ? (
-            <div className="flex-1 overflow-y-auto min-h-0 pb-4">
-              <div className="panel">
-                <div className="flex flex-col items-start px-6 py-12 sm:py-16 max-w-lg">
-                  <h2 className="text-xl font-semibold text-foreground">
-                    No feedback yet
-                  </h2>
-                  <p className="text-sm text-muted-foreground mt-2">
-                    Create a board, connect Smartflow, and know what your
-                    customers want.
-                  </p>
-                  <ol className="mt-8 pt-6 border-t border-border w-full flex flex-col gap-3 text-sm text-muted-foreground">
-                    <li className="flex items-center gap-3">
-                      <LayoutGrid className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
-                      Create board
-                    </li>
-                    <li className="flex items-center gap-3">
-                      <Zap className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
-                      Connect Smartflow
-                    </li>
-                    <li className="flex items-center gap-3">
-                      <ThumbsUp className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
-                      Know your customers
-                    </li>
-                  </ol>
-                  <Button
-                    onClick={() => router.push("/admin/feedback/welcome")}
-                    className="h-11 px-6 gap-2 mt-8 font-semibold"
-                  >
+            <div className="dash-empty">
+              <div className="flex flex-col items-start max-w-lg">
+                <h2 className="text-xl font-semibold text-foreground">
+                  No feedback yet
+                </h2>
+                <p className="text-sm text-muted-foreground mt-2">
+                  Create a board, connect Smartflow, and know what your
+                  customers want.
+                </p>
+                <ol className="mt-8 pt-6 border-t border-border w-full flex flex-col gap-3 text-sm text-muted-foreground">
+                  <li className="flex items-center gap-3">
+                    <LayoutGrid className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
                     Create board
-                  </Button>
-                </div>
+                  </li>
+                  <li className="flex items-center gap-3">
+                    <Zap className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+                    Connect Smartflow
+                  </li>
+                  <li className="flex items-center gap-3">
+                    <ThumbsUp className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+                    Know your customers
+                  </li>
+                </ol>
+                <Button
+                  onClick={() => router.push("/admin/feedback/welcome")}
+                  className="h-11 px-6 gap-2 mt-8 font-semibold"
+                >
+                  Create board
+                </Button>
               </div>
             </div>
           ) : (
-            <div className="pb-2">
-              <ExpertView
-                organizationId={organization?.id}
-                range={range}
-                onRangeChange={setRange}
-              />
-            </div>
+            <ExpertView
+              organizationId={organization?.id}
+              range={range}
+              onRangeChange={setRange}
+            />
           )}
         </div>
       </div>

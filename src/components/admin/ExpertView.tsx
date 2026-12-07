@@ -1,14 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { useOrganization } from '@/context/OrganizationContext';
-import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
-  Bot,
-  CheckCircle2,
-  ChevronRight,
+  CircleCheck,
   Sparkles,
 } from 'lucide-react';
 import { ShellIcon } from '@/components/shell/ShellIcon';
@@ -80,12 +77,6 @@ interface ExpertStats {
 const RANGE_DAYS: Record<ExpertRange, number> = { '7d': 7, '30d': 30, '90d': 90 };
 
 const SUMMARY_CARD_LABELS = ['High-severity posts', 'Pending review', 'Ingested by Smartflow', 'Approval rate'];
-
-const SEVERITY_CLASS: Record<string, string> = {
-  high: 'queue__sev queue__sev--high',
-  medium: 'queue__sev queue__sev--medium',
-  low: 'queue__sev queue__sev--low',
-};
 
 const SEVERITY_LABEL: Record<string, string> = {
   high: 'High',
@@ -159,6 +150,19 @@ export function approvalRateLabel(rate: number | null): string {
   return rate === null ? 'n/a' : `${rate}%`;
 }
 
+function SeverityLabel({ severity }: { severity?: string | null }) {
+  if (!severity) {
+    return <span className="sev sev--none">–</span>;
+  }
+  const label = SEVERITY_LABEL[severity] ?? severity;
+  return (
+    <span className={`sev sev--${severity}`}>
+      <span className="sev__dot" aria-hidden="true" />
+      {label}
+    </span>
+  );
+}
+
 /* ======================================================
    Skeleton
 ====================================================== */
@@ -175,23 +179,34 @@ function ExpertSkeleton() {
           </div>
         ))}
       </div>
-      <div className="work" aria-hidden="true">
-        <div className="panel">
-          <div className="panel__head"><Skeleton className="h-5 w-40 rounded" /></div>
-          <div className="panel__body panel__body--flush">
-            <Skeleton className="h-12 w-full rounded-none" />
-            <Skeleton className="h-12 w-full rounded-none" />
-            <Skeleton className="h-12 w-full rounded-none" />
+      <div className="dash__columns" aria-hidden="true">
+        <div className="dash__main">
+          <section className="dash-section">
+            <div className="section-head"><Skeleton className="h-4 w-40 rounded" /></div>
+            <div className="skeleton-stack">
+              <div className="skeleton-row" />
+              <div className="skeleton-row" />
+              <div className="skeleton-row" />
+            </div>
+          </section>
+          <section className="dash-section">
+            <div className="section-head"><Skeleton className="h-4 w-44 rounded" /></div>
+            <div className="skeleton-stack">
+              <div className="skeleton-row" />
+              <div className="skeleton-row" />
+            </div>
+          </section>
+        </div>
+        <div className="dash__rail">
+          <div className="briefing">
+            <Skeleton className="h-4 w-28 rounded" />
+            <Skeleton className="h-20 w-full rounded" />
+          </div>
+          <div className="revenue">
+            <Skeleton className="h-4 w-24 rounded" />
+            <Skeleton className="h-20 w-full rounded" />
           </div>
         </div>
-        <div className="rail">
-          <div className="panel briefing"><div className="panel__body"><Skeleton className="h-24 w-full rounded" /></div></div>
-          <div className="panel"><div className="panel__head"><Skeleton className="h-5 w-36 rounded" /></div><div className="panel__body"><Skeleton className="h-16 w-full rounded" /></div></div>
-        </div>
-      </div>
-      <div className="lower" aria-hidden="true">
-        <div className="panel"><div className="panel__head"><Skeleton className="h-5 w-40 rounded" /></div><Skeleton className="h-40 m-4 rounded" /></div>
-        <div className="panel"><div className="panel__head"><Skeleton className="h-5 w-32 rounded" /></div><Skeleton className="h-40 m-4 rounded" /></div>
       </div>
     </div>
   );
@@ -206,19 +221,25 @@ function FigureCell({
   value,
   meta,
   metaTone = 'muted',
+  valueTone,
+  action,
 }: {
   label: string;
   value: string;
   meta: string;
   metaTone?: 'muted' | 'ok' | 'warn';
+  valueTone?: 'danger' | 'muted';
+  action?: ReactNode;
 }) {
-  const tone =
+  const metaClass =
     metaTone === 'ok' ? 'figure-cell__meta is-ok' : metaTone === 'warn' ? 'figure-cell__meta is-warn' : 'figure-cell__meta';
+  const valueClass = valueTone === 'danger' ? 'figure-cell__value num is-error' : valueTone === 'muted' ? 'figure-cell__value num is-muted' : 'figure-cell__value num';
   return (
     <div className="figure-cell">
       <span className="figure-cell__label">{label}</span>
-      <span className="figure-cell__value num">{value}</span>
-      <span className={tone}>{meta}</span>
+      <span className={valueClass}>{value}</span>
+      <span className={metaClass}>{meta}</span>
+      {action ? <span className="figure-cell__action">{action}</span> : null}
     </div>
   );
 }
@@ -234,41 +255,25 @@ function BriefingPanel({ summary, briefingRange, generatedAt }: {
 }) {
   const caption = buildBriefingCaption(briefingRange, generatedAt);
 
-  if (!summary) {
-    return (
-      <section className="panel briefing" aria-labelledby="briefing-title">
-        <div className="panel__head">
-          <h2 className="panel__title briefing__title" id="briefing-title">
-            <ShellIcon icon={Sparkles} className="briefing__marker" />
-            AI briefing
-          </h2>
-        </div>
-        <div className="panel__body">
-          <div className="state-empty">
-            <p className="state-empty__title">No briefing yet</p>
-            <p className="state-empty__note">
-              Your first briefing will appear after the next daily run.
-            </p>
-          </div>
-        </div>
-      </section>
-    );
-  }
-
   return (
-    <section className="panel briefing" aria-labelledby="briefing-title">
-      <div className="panel__head">
-        <h2 className="panel__title briefing__title" id="briefing-title">
-          <ShellIcon icon={Sparkles} className="briefing__marker" />
-          AI briefing
-        </h2>
+    <section className="briefing" aria-labelledby="briefing-title">
+      <div className="briefing__head">
+        <ShellIcon icon={Sparkles} className="briefing__icon" />
+        <h2 className="briefing__title" id="briefing-title">AI briefing</h2>
       </div>
-      <div className="panel__body briefing__body">
-        <p className="briefing__text">{summary}</p>
-        {caption && (
-          <span className="briefing__caption">{caption}</span>
-        )}
-      </div>
+      {!summary ? (
+        <div className="briefing__empty">
+          <p className="briefing__empty-title">No briefing yet</p>
+          <p className="briefing__empty-note">
+            Your first briefing will appear after the next daily run.
+          </p>
+        </div>
+      ) : (
+        <>
+          <p className="briefing__text">{summary}</p>
+          {caption && <span className="briefing__caption">{caption}</span>}
+        </>
+      )}
     </section>
   );
 }
@@ -286,87 +291,40 @@ function LoadFailedNote() {
    Needs-attention queue — the signature object
 ====================================================== */
 
-function NeedsAttentionPanel({ posts }: { posts: TopSeverePost[] }) {
+function NeedsAttentionPanel({ posts, rangeDays }: { posts: TopSeverePost[]; rangeDays: number }) {
   const router = useRouter();
 
   if (posts.length === 0) {
     return (
-      <div className="queue__empty">
-        <div className="flex items-center gap-2">
-          <CheckCircle2 className="h-4 w-4 text-success" aria-hidden="true" />
-          <span className="queue__empty-title">All clear</span>
-        </div>
+      <div className="attention-empty">
+        <CircleCheck className="attention-empty__icon" aria-hidden="true" />
+        <span className="attention-empty__title">All clear</span>
+        <span className="attention-empty__note">
+          No high-severity posts in the last {rangeDays} days.
+        </span>
       </div>
     );
   }
 
   return (
-    <ul className="queue">
+    <ul className="attention-list">
       {posts.map((p) => (
         <li key={p.id}>
           <button
             type="button"
             onClick={() => router.push(`/admin/feedback?post=${p.id}`)}
-            className="queue__row"
+            className="attention-row"
           >
-            <span
-              className={SEVERITY_CLASS[p.severity] || 'queue__sev queue__sev--low'}
-            >
-              {SEVERITY_LABEL[p.severity] || p.severity}
+            <SeverityLabel severity={p.severity} />
+            <span className="attention-row__title">{p.title}</span>
+            <span className="attention-row__count num">
+              <span className="visually-hidden">engagements </span>
+              {p.upvotes + p.comment_count}
             </span>
-            <span className="queue__title">{p.title}</span>
-            <span className="queue__count num"><span className="visually-hidden">engagements </span>{p.upvotes + p.comment_count}</span>
-            <ChevronRight className="queue__go h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </li>
       ))}
     </ul>
-  );
-}
-
-/* ======================================================
-   Smartflow pipeline — hairline figures
-====================================================== */
-
-function AutopilotPipelinePanel({
-  autopilot,
-  loadFailed,
-}: {
-  autopilot: AutopilotStats;
-  loadFailed: boolean;
-}) {
-  const router = useRouter();
-
-  const tiles = [
-    { label: 'Ingested', value: autopilot.ingested, tone: '' },
-    { label: 'Pending review', value: autopilot.pending, tone: 'is-warn' },
-    { label: 'Approved', value: autopilot.approved, tone: 'is-ok' },
-    { label: 'Rejected', value: autopilot.rejected, tone: '' },
-  ];
-
-  return (
-    <div className="flex flex-1 flex-col gap-4">
-      {loadFailed ? (
-        <LoadFailedNote />
-      ) : (
-        <div className="pipeline">
-          {tiles.map((t) => (
-            <div key={t.label} className="pipeline__cell">
-              <span className={`pipeline__value num ${t.tone}`}>{t.value}</span>
-              <span className="pipeline__label">{t.label}</span>
-            </div>
-          ))}
-        </div>
-      )}
-      <Button
-        variant="outline"
-        className="h-9 gap-2 font-medium self-start"
-        onClick={() => router.push('/admin/autopilot')}
-      >
-        <Bot className="h-4 w-4" aria-hidden="true" />
-        Review queue
-      </Button>
-    </div>
   );
 }
 
@@ -408,30 +366,21 @@ function CustomersToWatchPanel({ customers }: { customers: CustomerToWatch[] }) 
                   <button
                     type="button"
                     onClick={() => router.push('/admin/users')}
-                    className="link-quiet gap-2 max-w-full"
+                    className="link-quiet watch-customer"
                   >
-                    <span className="h-6 w-6 rounded-full bg-primary/10 text-primary text-xs font-semibold flex items-center justify-center shrink-0">
+                    <span className="watch-avatar">
                       {getInitials(name)}
                     </span>
-                    <span className="min-w-0 text-left">
-                      <span className="block min-w-0 text-sm font-medium text-foreground truncate">
-                        {name}
-                      </span>
-                      <span className="block min-w-0 text-xs text-muted-foreground truncate sm:hidden">
-                        {c.postTitle}
-                      </span>
-                    </span>
+                    <span className="watch-name">{name}</span>
                   </button>
                 </td>
-                <td className="hidden sm:table-cell min-w-0 text-sm text-muted-foreground truncate max-w-[200px]">
+                <td className="hidden sm:table-cell watch-post">
                   {c.postTitle}
                 </td>
                 <td>
-                  <span className={SEVERITY_CLASS[c.severity] || 'queue__sev queue__sev--low'}>
-                    {SEVERITY_LABEL[c.severity] || c.severity}
-                  </span>
+                  <SeverityLabel severity={c.severity} />
                 </td>
-                <td className="num text-sm text-muted-foreground">
+                <td className="num watch-engagement">
                   {c.upvotes + c.comment_count}
                 </td>
               </tr>
@@ -517,11 +466,11 @@ export function ExpertView({
         </p>
       )}
 
-      {/* KPI band — scan first */}
+      {/* KPI strip — scan first */}
       {loadFailed ? (
         <div className="metrics">
           {SUMMARY_CARD_LABELS.map((label) => (
-            <FigureCell key={label} label={label} value="n/a" meta="Couldn't load" />
+            <FigureCell key={label} label={label} value="n/a" meta="Couldn't load" valueTone="muted" />
           ))}
         </div>
       ) : (
@@ -531,17 +480,27 @@ export function ExpertView({
             value={highSeverityCountLabel(highSeverityCount)}
             meta={highSeverityCount === 0 ? 'Nothing urgent' : `High-severity in the last ${rangeDays} days`}
             metaTone={highSeverityCount === 0 ? 'ok' : 'muted'}
+            valueTone={highSeverityCount > 0 ? 'danger' : undefined}
           />
           <FigureCell
             label="Pending review"
             value={String(autopilot.pending)}
             meta={autopilot.pending === 0 ? 'Queue is clear' : 'Waiting for your action'}
             metaTone={autopilot.pending === 0 ? 'ok' : 'warn'}
+            action={
+              <button
+                type="button"
+                className="metric-link"
+                onClick={() => router.push('/admin/autopilot')}
+              >
+                Review queue →
+              </button>
+            }
           />
           <FigureCell
             label="Ingested by Smartflow"
             value={String(autopilot.ingested)}
-            meta={`In the last ${rangeDays} days`}
+            meta={`${autopilot.approved} approved · ${autopilot.rejected} rejected`}
           />
           <FigureCell
             label="Approval rate"
@@ -551,77 +510,53 @@ export function ExpertView({
                 ? 'No decisions yet'
                 : `${autopilot.approved} approved, ${autopilot.rejected} rejected`
             }
+            valueTone={autopilot.approvalRate === null ? 'muted' : undefined}
           />
         </div>
       )}
 
-      {/* Work: signature ledger | rail */}
-      <div className="work">
-        <section className="panel" aria-labelledby="attention-title">
-          <div className="panel__head">
-            <div>
-              <h2 className="panel__title" id="attention-title">Needs attention</h2>
-              <p className="panel__desc">High-severity posts, most engaged first</p>
+      {/* Two-column: attention + customers | briefing + revenue */}
+      <div className="dash__columns">
+        <div className="dash__main">
+          <section className="dash-section" aria-labelledby="attention-title">
+            <div className="section-head">
+              <h2 className="section-title" id="attention-title">Needs attention</h2>
+              <button
+                type="button"
+                className="text-link"
+                onClick={() => router.push('/admin/feedback')}
+              >
+                View all feedback
+              </button>
             </div>
-          </div>
-          <div className="panel__body panel__body--flush">
             {loadFailed ? (
               <LoadFailedNote />
             ) : (
-              <NeedsAttentionPanel posts={stats?.topSeverePosts || []} />
+              <NeedsAttentionPanel posts={stats?.topSeverePosts || []} rangeDays={rangeDays} />
             )}
-          </div>
-          <div className="panel__foot">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => router.push('/admin/feedback')}
-            >
-              View all feedback
-            </Button>
-          </div>
-        </section>
-
-        <div className="rail">
-          <BriefingPanel
-            summary={briefing?.summary ?? null}
-            briefingRange={briefing?.range}
-            generatedAt={briefing?.generated_at}
-          />
-
-          <section className="panel" aria-labelledby="pipeline-title">
-            <div className="panel__head">
-              <div>
-                <h2 className="panel__title" id="pipeline-title">Smartflow pipeline</h2>
-                <p className="panel__desc">Ingestion and review, last {rangeDays} days</p>
-              </div>
-            </div>
-            <div className="panel__body">
-              <AutopilotPipelinePanel autopilot={autopilot} loadFailed={loadFailed} />
-            </div>
           </section>
-        </div>
-      </div>
 
-      {/* Lower data grid: customers | revenue */}
-      <div className="lower">
-        <section className="panel" aria-labelledby="customers-title">
-          <div className="panel__head">
-            <div>
-              <h2 className="panel__title" id="customers-title">Customers to watch</h2>
-              <p className="panel__desc">End users with the most severe posts</p>
+          <section className="dash-section" aria-labelledby="customers-title">
+            <div className="section-head section-head--stack">
+              <h2 className="section-title" id="customers-title">Customers to watch</h2>
+              <p className="section-sub">End users with the most severe posts</p>
             </div>
-          </div>
-          <div className="panel__body panel__body--flush">
             {loadFailed ? (
               <LoadFailedNote />
             ) : (
               <CustomersToWatchPanel customers={stats?.customersToWatch || []} />
             )}
-          </div>
-        </section>
+          </section>
+        </div>
 
-        <RevenuePanel />
+        <div className="dash__rail">
+          <BriefingPanel
+            summary={briefing?.summary ?? null}
+            briefingRange={briefing?.range}
+            generatedAt={briefing?.generated_at}
+          />
+          <RevenuePanel />
+        </div>
       </div>
     </div>
   );

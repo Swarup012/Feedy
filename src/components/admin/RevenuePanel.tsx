@@ -101,7 +101,6 @@ export function RevenuePanel() {
   const locked = data?.locked === true;
   const coverage = data?.coverage;
   const hasRevenueData = (coverage?.customersWithMrr ?? 0) > 0;
-  const totalMrr = data?.totalMrr ?? 0;
   const coveragePct =
     coverage && coverage.customersTotal > 0
       ? Math.round((coverage.customersWithMrr / coverage.customersTotal) * 100)
@@ -109,30 +108,27 @@ export function RevenuePanel() {
   const byPlan = Object.entries(data?.byPlan || {}).sort((a, b) => b[1] - a[1]);
   const topPosts = data?.topPostsByMrr || [];
   const showHero = !loading && !failed && !locked && hasRevenueData;
-  const planTone = (i: number) => (i < 7 ? `rev__seg-${i + 1}` : 'rev__seg-more');
+  const planTone = (i: number) => (i < 7 ? `revenue__seg-${i + 1}` : 'revenue__seg-more');
 
   return (
-    <section className="panel" aria-labelledby="revenue-title">
-      <div className="panel__head">
+    <section className="revenue" aria-labelledby="revenue-title">
+      <div className="revenue__head">
         <div>
-          <h2 className="panel__title" id="revenue-title">Revenue</h2>
-          <p className="panel__desc">Known MRR across customers, plans and top posts</p>
+          <h2 className="revenue__title" id="revenue-title">Revenue</h2>
+          <p className="revenue__sub">Known MRR across customers, plans and top posts</p>
         </div>
         {loading && (
-          <div className="rev__hero" aria-hidden="true">
+          <div className="revenue__total" aria-hidden="true">
             <Skeleton className="h-3 w-20 rounded" />
             <Skeleton className="h-7 w-28 rounded" />
           </div>
         )}
         {showHero && (
-          <div className="rev__hero">
+          <div className="revenue__total">
             <TooltipProvider delayDuration={200}>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <span
-                    tabIndex={0}
-                    className="rev__hero-label"
-                  >
+                  <span tabIndex={0} className="revenue__total-label">
                     Known MRR
                     <Info className="h-3 w-3" aria-hidden="true" />
                   </span>
@@ -142,41 +138,44 @@ export function RevenuePanel() {
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
-            <span className="rev__hero-value num">
+            <span className="revenue__total-value num">
               {formatMrr(data?.totalMrr ?? 0, currency)}
             </span>
           </div>
         )}
       </div>
-      <div className="panel__body">
-        {loading ? (
-          <div className="rev" aria-hidden="true">
-            <div className="rev__ledger-row">
-              <Skeleton className="h-4 w-56 rounded" />
-              <Skeleton className="h-5 w-20 rounded" />
-            </div>
-            <div className="rev__facts">
-              <div className="rev__fact">
-                <Skeleton className="h-3 w-8 rounded" />
-                <Skeleton className="h-6 w-24 rounded" />
-              </div>
-              <div className="rev__fact">
-                <Skeleton className="h-3 w-16 rounded" />
-                <Skeleton className="h-6 w-16 rounded" />
-              </div>
-            </div>
-            <div className="rev__mix">
-              <Skeleton className="h-3 w-24 rounded" />
-              <Skeleton className="h-3 w-full rounded" />
-              <Skeleton className="h-3 w-44 rounded" />
-            </div>
-            <Skeleton className="h-24 rounded" />
+
+      {loading ? (
+        <div className="revenue__body" aria-hidden="true">
+          <div className="revenue__row">
+            <Skeleton className="h-4 w-56 rounded" />
+            <Skeleton className="h-5 w-20 rounded" />
           </div>
-        ) : failed ? (
+          <div className="revenue__facts">
+            <div className="revenue__fact">
+              <Skeleton className="h-3 w-8 rounded" />
+              <Skeleton className="h-6 w-24 rounded" />
+            </div>
+            <div className="revenue__fact">
+              <Skeleton className="h-3 w-16 rounded" />
+              <Skeleton className="h-6 w-16 rounded" />
+            </div>
+          </div>
+          <div className="revenue__mix">
+            <Skeleton className="h-3 w-24 rounded" />
+            <Skeleton className="h-2 w-full rounded" />
+            <Skeleton className="h-3 w-44 rounded" />
+          </div>
+          <Skeleton className="h-16 w-full rounded" />
+        </div>
+      ) : failed ? (
+        <div className="revenue__body">
           <div className="state-empty">
             <p className="state-empty__title">Couldn&apos;t load</p>
           </div>
-        ) : locked ? (
+        </div>
+      ) : locked ? (
+        <div className="revenue__body">
           <div className="state-empty">
             <div className="flex items-center gap-2 mb-1">
               <Lock className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
@@ -195,120 +194,118 @@ export function RevenuePanel() {
               featureName="Revenue insights"
             />
           </div>
-        ) : !hasRevenueData ? (
-          <div className="state-empty">
-            <p className="state-empty__title">No revenue data yet</p>
-            <p className="state-empty__note">
+        </div>
+      ) : !hasRevenueData ? (
+        <div className="revenue__body">
+          <div className="revenue__empty">
+            <p className="revenue__empty-title">No revenue data yet</p>
+            <p className="revenue__empty-note">
               Send an MRR field with identify() so customers with revenue can
               be counted. Pick the field keys in Revenue data settings.
             </p>
             <Button
               variant="outline"
               size="sm"
-              className="mt-3"
+              className="revenue__setup"
               onClick={() => router.push('/admin/organization?tab=revenue#revenue-data')}
             >
               Set up revenue data
             </Button>
           </div>
-        ) : (
-          <div className="rev">
-            {/* Money at risk — the number that follows the hero */}
-            <div className="rev__ledger-row">
-              <span className="rev__ledger-label">
-                MRR with open high-severity feedback
-              </span>
-              <span className="rev__ledger-value num">
-                {formatMrr(data?.mrrWithHighSeverity ?? 0, currency)}
-              </span>
-            </div>
-
-            {/* Supporting facts */}
-            <div className="rev__facts">
-              <div className="rev__fact">
-                <span className="figure-cell__label">ARR</span>
-                <span className="figure-cell__value num">
-                  {formatMrr((data?.totalMrr ?? 0) * 12, currency)}
-                </span>
-                <span className="figure-cell__meta">Known MRR × 12</span>
-              </div>
-              <div className="rev__fact">
-                <span className="figure-cell__label">Coverage</span>
-                <span className="figure-cell__value num">
-                  {coverageLabel(coverage)}
-                </span>
-                <span className="figure-cell__meta">
-                  {coveragePct}% of customers have revenue data
-                </span>
-              </div>
-            </div>
-
-            {/* Plan mix — one parts-of-whole bar, legend carries the values */}
-            {byPlan.length > 0 && (
-              <div className="rev__mix">
-                <p className="text-sm font-medium text-muted-foreground">MRR by plan</p>
-                <div className="rev__stack" aria-hidden="true">
-                  {byPlan.map(([plan, value], i) => (
-                    <span
-                      key={plan}
-                      className={`rev__seg ${planTone(i)}`}
-                      style={{ flexGrow: Math.max(value, 0), flexBasis: 0 }}
-                    />
-                  ))}
-                </div>
-                <ul className="rev__legend">
-                  {byPlan.map(([plan, value], i) => (
-                    <li key={plan}>
-                      <span
-                        className={`rev__swatch ${planTone(i)}`}
-                        aria-hidden="true"
-                      />
-                      <span className="rev__legend-name">{plan}</span>
-                      <span className="rev__legend-value num">
-                        {formatMrr(value, currency)}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            {/* Top posts by MRR */}
-            {topPosts.length > 0 && (
-              <div className="flex flex-col gap-1">
-                <p className="text-sm font-medium text-muted-foreground mb-1">Top posts by MRR</p>
-                <ul className="queue">
-                  {topPosts.map((p) => (
-                    <li key={p.postId}>
-                      <button
-                        type="button"
-                        onClick={() => router.push(`/admin/feedback?post=${p.postId}`)}
-                        className="queue__row"
-                      >
-                        <span className="queue__title flex-1">
-                          {p.title}
-                          <span className="block text-sm text-muted-foreground font-normal">
-                            {topPostMeta(p, currency)}
-                          </span>
-                        </span>
-                        <ChevronRight className="queue__go h-3.5 w-3.5" aria-hidden="true" />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            <Button
-              variant="outline"
-              className="h-9 gap-2 font-medium self-start"
-              onClick={() => router.push('/admin/feedback')}
-            >
-              View feedback
-            </Button>
+        </div>
+      ) : (
+        <div className="revenue__body">
+          <div className="revenue__row">
+            <span className="revenue__label">
+              MRR with open high-severity feedback
+            </span>
+            <span className="revenue__value num">
+              {formatMrr(data?.mrrWithHighSeverity ?? 0, currency)}
+            </span>
           </div>
-        )}
-      </div>
+
+          <div className="revenue__facts">
+            <div className="revenue__fact">
+              <span className="revenue__fact-label">ARR</span>
+              <span className="revenue__fact-value num">
+                {formatMrr((data?.totalMrr ?? 0) * 12, currency)}
+              </span>
+              <span className="revenue__fact-note">Known MRR × 12</span>
+            </div>
+            <div className="revenue__fact">
+              <span className="revenue__fact-label">Coverage</span>
+              <span className="revenue__fact-value num">
+                {coverageLabel(coverage)}
+              </span>
+              <span className="revenue__fact-note">
+                {coveragePct}% of customers have revenue data
+              </span>
+            </div>
+          </div>
+
+          {byPlan.length > 0 && (
+            <div className="revenue__mix">
+              <p className="revenue__mix-title">MRR by plan</p>
+              <div className="revenue__bar" aria-hidden="true">
+                {byPlan.map(([plan, value], i) => (
+                  <span
+                    key={plan}
+                    className={`revenue__seg ${planTone(i)}`}
+                    style={{ flexGrow: Math.max(value, 0), flexBasis: 0 }}
+                  />
+                ))}
+              </div>
+              <ul className="revenue__legend">
+                {byPlan.map(([plan, value], i) => (
+                  <li key={plan}>
+                    <span
+                      className={`revenue__swatch ${planTone(i)}`}
+                      aria-hidden="true"
+                    />
+                    <span className="revenue__legend-name">{plan}</span>
+                    <span className="revenue__legend-value num">
+                      {formatMrr(value, currency)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {topPosts.length > 0 && (
+            <div className="revenue__posts">
+              <p className="revenue__mix-title">Top posts by MRR</p>
+              <ul className="revenue__post-list">
+                {topPosts.map((p) => (
+                  <li key={p.postId}>
+                    <button
+                      type="button"
+                      onClick={() => router.push(`/admin/feedback?post=${p.postId}`)}
+                      className="revenue__post-row"
+                    >
+                      <span className="revenue__post-title">
+                        {p.title}
+                        <span className="revenue__post-meta">
+                          {topPostMeta(p, currency)}
+                        </span>
+                      </span>
+                      <ChevronRight className="revenue__post-go h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <Button
+            variant="outline"
+            className="revenue__action"
+            onClick={() => router.push('/admin/feedback')}
+          >
+            View feedback
+          </Button>
+        </div>
+      )}
     </section>
   );
 }

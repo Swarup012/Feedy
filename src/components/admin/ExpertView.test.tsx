@@ -125,8 +125,8 @@ describe('stats === null (request failed, nothing loaded)', () => {
     // 4 summary cards: "—" value + "Couldn't load" sub
     expect(screen.getAllByText('n/a')).toHaveLength(4);
     expect(screen.getAllByText("Couldn't load")).toHaveLength(4);
-    // 3 panels (Needs attention, Autopilot pipeline, Customers to watch)
-    expect(screen.getAllByText("Couldn't load data")).toHaveLength(3);
+    // 2 panels (Needs attention, Customers to watch)
+    expect(screen.getAllByText("Couldn't load data")).toHaveLength(2);
 
     expect(screen.queryByText('All clear')).toBeNull();
     expect(screen.queryByText('Queue is clear')).toBeNull();

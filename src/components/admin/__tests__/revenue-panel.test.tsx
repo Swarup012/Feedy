@@ -61,7 +61,7 @@ describe('RevenuePanel', () => {
     h.get.mockReturnValue(new Promise(() => {})); // never resolves
     const { container } = renderPanel();
     await waitFor(() => expect(h.get).toHaveBeenCalledWith('/api/dashboard/revenue'));
-    expect(container.querySelectorAll('.animate-pulse').length).toBeGreaterThan(0);
+    expect(container.querySelectorAll('[class*="animate-pulse"]').length).toBeGreaterThan(0);
     expect(screen.queryByText('Known MRR')).toBeNull();
     expect(screen.queryByText("Couldn't load")).toBeNull();
   });
