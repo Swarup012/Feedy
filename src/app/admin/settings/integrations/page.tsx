@@ -43,14 +43,18 @@ import {
 import { boardService, type Board } from '@/services/boardService';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Switch } from '@/components/ui/switch';
-import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
   IntegrationCardConnected,
   IntegrationCardAdd,
   IntegrationDisconnectButton,
+  IntegrationField,
+  IntegrationHint,
+  IntegrationPopoverSection,
   IntegrationReconnectBanner,
+  IntegrationStatus,
+  IntegrationSwitchRow,
   IntercomUnderReviewBadge,
   IntercomUnderReviewNotice,
   formatDate,
@@ -77,6 +81,12 @@ const SlackIcon = ({ className }: { className?: string }) => (
 const GitHubIcon = ({ className }: { className?: string }) => (
   <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
     <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+  </svg>
+);
+
+const LinearIcon = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+    <path d="M2.886 4.18A11.982 11.982 0 0 1 11.99 0C18.624 0 24 5.376 24 12.009c0 3.64-1.62 6.903-4.18 9.105L2.887 4.18ZM1.817 5.626l16.556 16.556c-.524.33-1.075.62-1.65.866L.951 7.277c.247-.575.537-1.126.866-1.65ZM.322 9.163l14.515 14.515c-.71.172-1.443.282-2.195.322L0 11.358a12 12 0 0 1 .322-2.195Zm-.17 4.862 9.823 9.824a12.02 12.02 0 0 1-9.824-9.824Z"/>
   </svg>
 );
 
@@ -883,12 +893,13 @@ function IntegrationsPageInner() {
 
   const activeCount = [isDiscordActive, isIntercomActive, isSlackActive, isGithubActive, linear?.status === 'active', zapierActive].filter(Boolean).length;
   const starterLimitReached = currentPlan !== 'pro' && activeCount >= 1;
+  const hasConnectedSources = [isDiscordActive, isIntercomActive, isSlackActive, isGithubActive, zapierActive].some(Boolean);
 
   return (
-    <div className="integrations-layout space-y-6">
+    <div className="integrations-layout integrations-page space-y-6">
       <div>
         <h1 className="settings-page__title">Integrations</h1>
-        <p className="text-sm text-muted-foreground mt-1">Connect and manage your favorite tools.</p>
+        <p className="settings-page__desc">Connect and manage your favorite tools.</p>
       </div>
 
       <PaidFeatureGate featureName="Integrations" feature="integrations">
@@ -897,16 +908,12 @@ function IntegrationsPageInner() {
           <Loader2 className="h-5 w-5 animate-spin" /> Loading integrations…
         </div>
       ) : (
-        <div className="flex flex-col gap-12">
-          <div className="w-full min-w-0 max-w-[852px] space-y-6">
-          {/* ── Connected Integrations ── */}
-          {activeCount > 0 && (
-            <section className="space-y-3">
-              <h2 className="text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground">
-                Connected · {activeCount}
-              </h2>
+        <div className="integrations-sections">
+          <section className="integrations-section">
+            <h2 className="integrations-section__title">Connected</h2>
+            <p className="integrations-section__purpose">Sources already sending feedback into Faddy.</p>
 
-              <div className="space-y-2">
+            <div className="integrations-list">
                 {zapierActive && (
                   <div id="zapier">
                     <IntegrationCardConnected
@@ -914,8 +921,10 @@ function IntegrationsPageInner() {
                       icon={<Zap className="h-5 w-5" style={{ color: ZAPIER_BRAND_COLOR }} />}
                       brandColor={ZAPIER_BRAND_COLOR}
                       status="active"
+                      statusText="Active"
+                      tag={<span className="integrations-tag">Source</span>}
                       subtitle={`${zapierCount} active connection${zapierCount === 1 ? '' : 's'}`}
-                      settingsContent={<p className="text-sm text-muted-foreground">Zapier counts as one integration for this organization.</p>}
+                      settingsContent={<IntegrationHint>Zapier counts as one integration for this organization.</IntegrationHint>}
                       footerContent={
                         <IntegrationDisconnectButton
                           onClick={() => setZapierDisconnectTarget(orgId)}
@@ -932,35 +941,38 @@ function IntegrationsPageInner() {
                     icon={<DiscordIcon className="h-5 w-5" />}
                     brandColor={INTEGRATION_BRAND_COLORS.discord}
                     status={discordStatus?.status === 'error' ? 'error' : 'active'}
+                    statusText={discordStatus?.status === 'error' ? 'Error' : 'Active'}
+                    tag={<span className="integrations-tag">Source</span>}
                     subtitle={`${discordMappings.length} channel(s) monitored · connected ${discordStatus?.connected_at ? formatDate(discordStatus.connected_at) : '—'}`}
                     settingsContent={
                       <>
                         {/* Existing channel mappings */}
                         {discordMappings.length > 0 && (
-                          <div className="space-y-2">
-                            <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                              <Hash className="h-3.5 w-3.5" /> Monitored Channels
-                            </Label>
-                            <div className="space-y-2">
+                          <IntegrationPopoverSection
+                            label="Monitored channels"
+                            icon={<Hash className="h-3.5 w-3.5" />}
+                          >
+                            <div className="intg-list">
                               {discordMappings.map(mapping => (
-                                <div key={mapping.id} className="flex items-center gap-2 rounded-lg border p-2">
-                                  <div className="flex-1 min-w-0">
-                                    <div className="text-sm font-medium truncate">
+                                <div key={mapping.id} className="intg-item-row">
+                                  <div className="min-w-0 flex-1">
+                                    <div className="intg-item-row__name">
                                       # {mapping.channel_name || discordChannels.find(c => c.id === mapping.channel_id)?.name || mapping.channel_id}
                                     </div>
-                                    <div className="text-xs text-muted-foreground">
+                                    <div className="intg-item-row__meta">
                                       → {boards.find(b => b.id === mapping.board_id)?.name || 'Unknown board'}
                                     </div>
                                   </div>
-                                  <div className="flex items-center gap-1.5">
+                                  <div className="intg-item-row__actions">
                                     <Switch
+                                      className="intg-switch"
                                       checked={mapping.autopilot_mode === 'automatic'}
                                       onCheckedChange={(checked) => handleAutopilotModeToggle('discord', checked, mapping.id)}
                                     />
                                     <Button
                                       variant="ghost"
                                       size="sm"
-                                      className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive"
+                                      className="intg-icon-btn"
                                       onClick={() => handleRemoveChannelMapping('discord', mapping.id)}
                                     >
                                       ×
@@ -969,16 +981,15 @@ function IntegrationsPageInner() {
                                 </div>
                               ))}
                             </div>
-                          </div>
+                          </IntegrationPopoverSection>
                         )}
 
                         {/* Add channel form */}
                         {discordChannels.length > 0 && (
-                          <div className="space-y-2 pt-2 border-t">
-                            <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Add Channel</Label>
-                            <div className="flex gap-2">
+                          <IntegrationPopoverSection label="Add channel">
+                            <div className="intg-form">
                               <Select value={newDiscordChannelId || undefined} onValueChange={setNewDiscordChannelId}>
-                                <SelectTrigger className="h-9 flex-1"><SelectValue placeholder="Channel…" /></SelectTrigger>
+                                <SelectTrigger className="intg-control"><SelectValue placeholder="Channel…" /></SelectTrigger>
                                 <SelectContent>
                                   {discordChannels
                                     .filter(ch => !discordMappings.some(m => m.channel_id === ch.id))
@@ -988,21 +999,23 @@ function IntegrationsPageInner() {
                                 </SelectContent>
                               </Select>
                               <Select value={newDiscordBoardId || undefined} onValueChange={setNewDiscordBoardId}>
-                                <SelectTrigger className="h-9 flex-1"><SelectValue placeholder="Board…" /></SelectTrigger>
+                                <SelectTrigger className="intg-control"><SelectValue placeholder="Board…" /></SelectTrigger>
                                 <SelectContent>
                                   {boards.map(b => (<SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>))}
                                 </SelectContent>
                               </Select>
-                              <Button
-                                size="sm"
-                                className="h-9"
-                                disabled={!newDiscordChannelId || !newDiscordBoardId || addingDiscordChannel}
-                                onClick={() => handleAddChannelMapping('discord')}
-                              >
-                                {addingDiscordChannel ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Add'}
-                              </Button>
+                              <div className="intg-form__actions">
+                                <Button
+                                  size="sm"
+                                  className="integrations-btn integrations-btn--primary"
+                                  disabled={!newDiscordChannelId || !newDiscordBoardId || addingDiscordChannel}
+                                  onClick={() => handleAddChannelMapping('discord')}
+                                >
+                                  {addingDiscordChannel ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Add'}
+                                </Button>
+                              </div>
                             </div>
-                          </div>
+                          </IntegrationPopoverSection>
                         )}
                       </>
                     }
@@ -1032,64 +1045,64 @@ function IntegrationsPageInner() {
                     icon={<IntercomIcon className="h-5 w-5" />}
                     brandColor={INTEGRATION_BRAND_COLORS.intercom}
                     status={intercomStatus?.status === 'error' ? 'error' : 'active'}
+                    statusText={intercomStatus?.status === 'error' ? 'Error' : 'Active'}
+                    tag={<span className="integrations-tag">Source</span>}
                     subtitle={`${intercomStatus?.provider_workspace_id || 'No workspace'} → ${boards.find(b => b.id === intercomBoardId)?.name || 'No board'} · connected ${intercomStatus?.connected_at ? formatDate(intercomStatus.connected_at) : '—'}`}
                     settingsContent={
                       <>
-                        <div className="space-y-3">
-                          <div className="flex items-center justify-between gap-4">
-                            <div className="space-y-0.5">
-                              <Label className="text-sm font-medium flex items-center gap-1.5"><Zap className="h-3.5 w-3.5 text-amber-500" /> Automatic Mode</Label>
-                              <p className="text-xs text-muted-foreground leading-tight">Bypass review & publish instantly.</p>
-                              {!intercomBoardId && <p className="text-xs text-amber-600 dark:text-amber-500 mt-0.5 font-medium">Select a board below first.</p>}
-                            </div>
-                             <Switch checked={intercomAutopilot?.autopilot_mode === 'automatic'} disabled={savingIntercomAutopilot || !intercomBoardId} onCheckedChange={(checked) => handleAutopilotModeToggle('intercom', checked)} />
-                          </div>
+                        <IntegrationSwitchRow
+                          id="intercom-automatic-mode"
+                          label="Automatic mode"
+                          icon={<Zap className="h-3.5 w-3.5 text-amber-500" />}
+                          description="Bypass review & publish instantly."
+                          checked={intercomAutopilot?.autopilot_mode === 'automatic'}
+                          disabled={savingIntercomAutopilot || !intercomBoardId}
+                          onCheckedChange={(checked) => handleAutopilotModeToggle('intercom', checked)}
+                          error={!intercomBoardId ? 'Select a board below first.' : undefined}
+                        />
 
-                          <div className="space-y-2 pt-1 border-t">
-                            <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mt-2 block">Default Board</Label>
-                            <Select value={intercomBoardId || undefined} onValueChange={(val) => handleBoardChange('intercom', val)} disabled={savingIntercomAutopilot}>
-                              <SelectTrigger className="h-9"><SelectValue placeholder="Select a board…" /></SelectTrigger>
-                              <SelectContent>
-                                {boards.map(b => (<SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>))}
-                              </SelectContent>
-                            </Select>
-                          </div>
+                        <IntegrationField label="Default board">
+                          <Select value={intercomBoardId || undefined} onValueChange={(val) => handleBoardChange('intercom', val)} disabled={savingIntercomAutopilot}>
+                            <SelectTrigger className="intg-control"><SelectValue placeholder="Select a board…" /></SelectTrigger>
+                            <SelectContent>
+                              {boards.map(b => (<SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>))}
+                            </SelectContent>
+                          </Select>
+                        </IntegrationField>
 
-                          <div className="space-y-2 pt-1 border-t">
-                            <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mt-2 block">Plan Attribute Key</Label>
-                            <Input
-                              className="h-9"
-                              placeholder="e.g. plan, subscription_plan"
-                              value={intercomAutopilot?.settings?.intercom_plan_attribute_key || ''}
-                              onChange={(e) => {
-                                const key = e.target.value.trim();
-                                setIntercomAutopilot(prev => prev ? { ...prev, settings: { ...prev.settings, intercom_plan_attribute_key: key || undefined } } : prev);
-                              }}
-                              onBlur={async () => {
-                                if (!orgId) return;
-                                const key = intercomAutopilot?.settings?.intercom_plan_attribute_key || null;
-                                setSavingIntercomAutopilot(true);
-                                try {
-                                  const res = await autopilotService.updateSettings(orgId, 'intercom', {
-                                    settings: { intercom_plan_attribute_key: key || undefined },
-                                  });
-                                  if (res.data?.settings) setIntercomAutopilot(res.data.settings);
-                                } catch (err) {
-                                  console.error('Failed to save plan attribute key:', err);
-                                } finally {
-                                  setSavingIntercomAutopilot(false);
-                                }
-                              }}
-                            />
-                            <p className="text-xs text-muted-foreground leading-tight">Map an Intercom Contact custom attribute to "plan" for revenue-weighted prioritization.</p>
-                          </div>
-                        </div>
+                        <IntegrationField
+                          label="Plan attribute key"
+                          hint={'Map an Intercom Contact custom attribute to "plan" for revenue-weighted prioritization.'}
+                        >
+                          <Input
+                            className="intg-control"
+                            placeholder="e.g. plan, subscription_plan"
+                            value={intercomAutopilot?.settings?.intercom_plan_attribute_key || ''}
+                            onChange={(e) => {
+                              const key = e.target.value.trim();
+                              setIntercomAutopilot(prev => prev ? { ...prev, settings: { ...prev.settings, intercom_plan_attribute_key: key || undefined } } : prev);
+                            }}
+                            onBlur={async () => {
+                              if (!orgId) return;
+                              const key = intercomAutopilot?.settings?.intercom_plan_attribute_key || null;
+                              setSavingIntercomAutopilot(true);
+                              try {
+                                const res = await autopilotService.updateSettings(orgId, 'intercom', {
+                                  settings: { intercom_plan_attribute_key: key || undefined },
+                                });
+                                if (res.data?.settings) setIntercomAutopilot(res.data.settings);
+                              } catch (err) {
+                                console.error('Failed to save plan attribute key:', err);
+                              } finally {
+                                setSavingIntercomAutopilot(false);
+                              }
+                            }}
+                          />
+                        </IntegrationField>
 
-                        <div className="rounded-lg bg-muted/50 border border-dashed px-3 py-2.5">
-                          <p className="text-xs text-muted-foreground leading-relaxed">
-                            Subscribe to <code className="font-mono text-[10px] bg-muted px-1 py-0.5 rounded">conversation.admin.closed</code> in Intercom Webhooks and point to your public webhook endpoint.
-                          </p>
-                        </div>
+                        <IntegrationHint>
+                          Subscribe to <code>conversation.admin.closed</code> in Intercom Webhooks and point to your public webhook endpoint.
+                        </IntegrationHint>
                       </>
                     }
                     footerContent={
@@ -1117,80 +1130,80 @@ function IntegrationsPageInner() {
                     icon={<SlackIcon className="h-5 w-5" />}
                     brandColor={INTEGRATION_BRAND_COLORS.slack}
                     status={slackStatus?.status === 'error' ? 'error' : 'active'}
+                    statusText={slackStatus?.status === 'error' ? 'Error' : 'Active'}
+                    tag={<span className="integrations-tag">Source</span>}
                     subtitle={`${slackMappings.length} channel(s) monitored · connected ${slackStatus?.connected_at ? formatDate(slackStatus.connected_at) : '—'}`}
                     settingsContent={
                       <>
                         {/* Connection-level defaults — mirrors the Intercom layout.
                             On change: confirm, then fan out to every mapping and
                             persist for future mappings (integration_connections). */}
-                        <div className="space-y-3">
-                          <div className="flex items-center justify-between gap-4">
-                            <div className="space-y-0.5">
-                              <Label className="text-sm font-medium flex items-center gap-1.5"><Zap className="h-3.5 w-3.5 text-amber-500" /> Automatic Mode</Label>
-                              <p className="text-xs text-muted-foreground leading-tight">Bypass review & publish instantly.</p>
-                              {!slackBoardId && <p className="text-xs text-amber-600 dark:text-amber-500 mt-0.5 font-medium">Select a board below first.</p>}
-                            </div>
-                            <Switch
-                              checked={slackMode === 'automatic'}
-                              disabled={savingSlackConnection || !slackBoardId}
-                              onCheckedChange={(checked) => requestSlackConnectionDefault({
-                                autopilot_mode: checked ? 'automatic' : 'manual',
-                                default_board_id: slackBoardId!,
-                              })}
-                            />
-                          </div>
+                        <IntegrationSwitchRow
+                          id="slack-automatic-mode"
+                          label="Automatic mode"
+                          icon={<Zap className="h-3.5 w-3.5 text-amber-500" />}
+                          description="Bypass review & publish instantly."
+                          checked={slackMode === 'automatic'}
+                          disabled={savingSlackConnection || !slackBoardId}
+                          onCheckedChange={(checked) => requestSlackConnectionDefault({
+                            autopilot_mode: checked ? 'automatic' : 'manual',
+                            default_board_id: slackBoardId!,
+                          })}
+                          error={!slackBoardId ? 'Select a board below first.' : undefined}
+                        />
 
-                          <div className="space-y-2 pt-1 border-t">
-                            <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mt-2 block">Default Board</Label>
-                            <Select
-                              value={slackBoardId || undefined}
-                              onValueChange={(val) => requestSlackConnectionDefault({ autopilot_mode: slackMode, default_board_id: val })}
-                              disabled={savingSlackConnection}
-                            >
-                              <SelectTrigger className="h-9"><SelectValue placeholder="Select a board…" /></SelectTrigger>
-                              <SelectContent>
-                                {boards.map(b => (<SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>))}
-                              </SelectContent>
-                            </Select>
-                            <p className="text-xs text-muted-foreground leading-tight">Applies to all monitored channels and pre-fills new ones. You can still override per channel.</p>
-                          </div>
+                        <IntegrationField
+                          label="Default board"
+                          hint="Applies to all monitored channels and pre-fills new ones. You can still override per channel."
+                        >
+                          <Select
+                            value={slackBoardId || undefined}
+                            onValueChange={(val) => requestSlackConnectionDefault({ autopilot_mode: slackMode, default_board_id: val })}
+                            disabled={savingSlackConnection}
+                          >
+                            <SelectTrigger className="intg-control"><SelectValue placeholder="Select a board…" /></SelectTrigger>
+                            <SelectContent>
+                              {boards.map(b => (<SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>))}
+                            </SelectContent>
+                          </Select>
+                        </IntegrationField>
 
-                          <ConfirmDialog
-                            open={slackPendingDefault !== null}
-                            onOpenChange={(open) => { if (!open) setSlackPendingDefault(null); }}
-                            title="Update all monitored channels?"
-                            description={`This will update ${slackMappings.length} existing channel(s) to use this board and mode. Continue?`}
-                            confirmLabel="Update channels"
-                            onConfirm={() => { if (slackPendingDefault) void applySlackConnectionDefault(slackPendingDefault); }}
-                          />
-                        </div>
+                        <ConfirmDialog
+                          open={slackPendingDefault !== null}
+                          onOpenChange={(open) => { if (!open) setSlackPendingDefault(null); }}
+                          title="Update all monitored channels?"
+                          description={`This will update ${slackMappings.length} existing channel(s) to use this board and mode. Continue?`}
+                          confirmLabel="Update channels"
+                          onConfirm={() => { if (slackPendingDefault) void applySlackConnectionDefault(slackPendingDefault); }}
+                        />
 
                         {/* Existing channel mappings */}
                         {slackMappings.length > 0 && (
-                          <div className="space-y-2">
-                            <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                              <Hash className="h-3.5 w-3.5" /> Monitored Channels
-                            </Label>
-                            <div className="space-y-2">
+                          <IntegrationPopoverSection
+                            label="Monitored channels"
+                            icon={<Hash className="h-3.5 w-3.5" />}
+                          >
+                            <div className="intg-list">
                               {slackMappings.map(mapping => (
-                                <div key={mapping.id} className="flex items-center gap-2 rounded-lg border p-2">
-                                  <div className="flex-1 min-w-0">
-                                    <div className="text-sm font-medium truncate">
+                                <div key={mapping.id} className="intg-item-row">
+                                  <div className="min-w-0 flex-1">
+                                    <div className="intg-item-row__name">
                                       # {mapping.channel_name || slackChannels.find(c => c.id === mapping.channel_id)?.name || mapping.channel_id}
                                     </div>
-                                    <div className="text-xs text-muted-foreground">
+                                    <div className="intg-item-row__meta">
                                       → {boards.find(b => b.id === mapping.board_id)?.name || 'Unknown board'}
                                     </div>
                                   </div>
-                                  <div className="flex items-center gap-1.5">
+                                  <div className="intg-item-row__actions">
                                     <Switch
+                                      className="intg-switch"
                                       checked={mapping.autopilot_mode === 'automatic'}
                                       onCheckedChange={(checked) => handleAutopilotModeToggle('slack', checked, mapping.id)}
                                     />
                                     <Button
                                       variant="ghost"
                                       size="sm"
-                                      className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive"
+                                      className="intg-icon-btn"
                                       onClick={() => handleRemoveChannelMapping('slack', mapping.id)}
                                     >
                                       ×
@@ -1199,19 +1212,18 @@ function IntegrationsPageInner() {
                                 </div>
                               ))}
                             </div>
-                          </div>
+                          </IntegrationPopoverSection>
                         )}
 
                         {/* Add channel form */}
                         {slackChannels.length > 0 && (
-                          <div className="space-y-2 pt-2 border-t">
-                            <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Add Channel</Label>
-                            <p className="text-xs text-muted-foreground leading-relaxed">
+                          <IntegrationPopoverSection label="Add channel">
+                            <p className="intg-desc">
                               Invite the Feedy bot to each channel so Events API can deliver messages.
                             </p>
-                            <div className="flex gap-2">
+                            <div className="intg-form">
                               <Select value={newSlackChannelId || undefined} onValueChange={setNewSlackChannelId}>
-                                <SelectTrigger className="h-9 flex-1"><SelectValue placeholder="Channel…" /></SelectTrigger>
+                                <SelectTrigger className="intg-control"><SelectValue placeholder="Channel…" /></SelectTrigger>
                                 <SelectContent>
                                   {slackChannels
                                     .filter(ch => !slackMappings.some(m => m.channel_id === ch.id))
@@ -1221,21 +1233,23 @@ function IntegrationsPageInner() {
                                 </SelectContent>
                               </Select>
                               <Select value={newSlackBoardId || undefined} onValueChange={setNewSlackBoardId}>
-                                <SelectTrigger className="h-9 flex-1"><SelectValue placeholder="Board…" /></SelectTrigger>
+                                <SelectTrigger className="intg-control"><SelectValue placeholder="Board…" /></SelectTrigger>
                                 <SelectContent>
                                   {boards.map(b => (<SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>))}
                                 </SelectContent>
                               </Select>
-                              <Button
-                                size="sm"
-                                className="h-9"
-                                disabled={!newSlackChannelId || !newSlackBoardId || addingSlackChannel}
-                                onClick={() => handleAddChannelMapping('slack')}
-                              >
-                                {addingSlackChannel ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Add'}
-                              </Button>
+                              <div className="intg-form__actions">
+                                <Button
+                                  size="sm"
+                                  className="integrations-btn integrations-btn--primary"
+                                  disabled={!newSlackChannelId || !newSlackBoardId || addingSlackChannel}
+                                  onClick={() => handleAddChannelMapping('slack')}
+                                >
+                                  {addingSlackChannel ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Add'}
+                                </Button>
+                              </div>
                             </div>
-                          </div>
+                          </IntegrationPopoverSection>
                         )}
                       </>
                     }
@@ -1264,49 +1278,48 @@ function IntegrationsPageInner() {
                     icon={<GitHubIcon className="h-5 w-5" />}
                     brandColor={INTEGRATION_BRAND_COLORS.github}
                     status={githubStatus?.status === 'error' ? 'error' : 'active'}
+                    statusText={githubStatus?.status === 'error' ? 'Error' : 'Active'}
+                    tag={<span className="integrations-tag">Source</span>}
                     subtitle={`Installation #${githubStatus?.provider_workspace_id || '—'} → ${boards.find(b => b.id === githubBoardId)?.name || 'No board'} · connected ${githubStatus?.connected_at ? formatDate(githubStatus.connected_at) : '—'}`}
                     settingsContent={
                       <>
-                        <div className="flex items-center justify-between gap-4">
-                          <Label htmlFor="github-smart-flow">Bring GitHub feedback into Smart Flow</Label>
-                          <Switch id="github-smart-flow" checked={githubStatus?.smart_flow_enabled !== false}
-                            disabled={savingGithubCapability}
-                            onCheckedChange={enabled => changeGithubCapability('smart-flow', enabled)} />
-                        </div>
-                        <div className="space-y-3">
-                          <div className="flex items-center justify-between gap-4">
-                            <div className="space-y-0.5">
-                              <Label className="text-sm font-medium flex items-center gap-1.5"><Zap className="h-3.5 w-3.5 text-amber-500" /> Automatic Mode</Label>
-                              <p className="text-xs text-muted-foreground leading-tight">Bypass review & publish instantly.</p>
-                              {!githubBoardId && <p className="text-xs text-amber-600 dark:text-amber-500 mt-0.5 font-medium">Select a board below first.</p>}
-                            </div>
-                             <Switch checked={githubAutopilot?.autopilot_mode === 'automatic'} disabled={savingGithubAutopilot || !githubBoardId} onCheckedChange={(checked) => handleAutopilotModeToggle('github', checked)} />
-                          </div>
+                        <IntegrationSwitchRow
+                          id="github-smart-flow"
+                          label="Bring GitHub feedback into Smart Flow"
+                          checked={githubStatus?.smart_flow_enabled !== false}
+                          disabled={savingGithubCapability}
+                          onCheckedChange={enabled => changeGithubCapability('smart-flow', enabled)}
+                        />
 
-                          {githubAutopilot?.autopilot_mode === 'automatic' && (
-                            <div className="rounded-lg border border-amber-200 bg-amber-50/80 dark:border-amber-900/50 dark:bg-amber-950/30 px-3 py-2.5 flex gap-2">
-                              <p className="text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
-                                Issues and pull requests will publish directly to the board without manual review.
-                              </p>
-                            </div>
-                          )}
+                        <IntegrationSwitchRow
+                          id="github-automatic-mode"
+                          label="Automatic mode"
+                          icon={<Zap className="h-3.5 w-3.5 text-amber-500" />}
+                          description="Bypass review & publish instantly."
+                          checked={githubAutopilot?.autopilot_mode === 'automatic'}
+                          disabled={savingGithubAutopilot || !githubBoardId}
+                          onCheckedChange={(checked) => handleAutopilotModeToggle('github', checked)}
+                          error={!githubBoardId ? 'Select a board below first.' : undefined}
+                        />
 
-                          <div className="space-y-2 pt-1 border-t">
-                            <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mt-2 block">Default Board</Label>
-                            <Select value={githubBoardId || undefined} onValueChange={(val) => handleBoardChange('github', val)} disabled={savingGithubAutopilot}>
-                              <SelectTrigger className="h-9"><SelectValue placeholder="Select a board…" /></SelectTrigger>
-                              <SelectContent>
-                                {boards.map(b => (<SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>))}
-                              </SelectContent>
-                            </Select>
-                          </div>
-                        </div>
+                        {githubAutopilot?.autopilot_mode === 'automatic' && (
+                          <IntegrationHint tone="warn">
+                            Issues and pull requests will publish directly to the board without manual review.
+                          </IntegrationHint>
+                        )}
 
-                        <div className="rounded-lg bg-muted/50 border border-dashed px-3 py-2.5">
-                          <p className="text-xs text-muted-foreground leading-relaxed">
-                            Subscribe to <code className="font-mono text-[10px] bg-muted px-1 py-0.5 rounded">issues</code> and <code className="font-mono text-[10px] bg-muted px-1 py-0.5 rounded">pull_request</code> events in your GitHub App settings and point to your public webhook endpoint.
-                          </p>
-                        </div>
+                        <IntegrationField label="Default board">
+                          <Select value={githubBoardId || undefined} onValueChange={(val) => handleBoardChange('github', val)} disabled={savingGithubAutopilot}>
+                            <SelectTrigger className="intg-control"><SelectValue placeholder="Select a board…" /></SelectTrigger>
+                            <SelectContent>
+                              {boards.map(b => (<SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>))}
+                            </SelectContent>
+                          </Select>
+                        </IntegrationField>
+
+                        <IntegrationHint>
+                          Subscribe to <code>issues</code> and <code>pull_request</code> events in your GitHub App settings and point to your public webhook endpoint.
+                        </IntegrationHint>
                       </>
                     }
                     footerContent={
@@ -1328,184 +1341,222 @@ function IntegrationsPageInner() {
                     }
                   />
                 )}
-              </div>
-            </section>
-          )}
-
-          {/* ── Add Integrations ── */}
-          <section className="space-y-4">
-            <div>
-              <h2 className="text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground">Sources</h2>
-              <p className="text-sm text-muted-foreground mt-1">Supercharge your workflow by connecting with the tools you already use.</p>
+              {!hasConnectedSources && (
+                <p className="integrations-empty">Nothing connected yet.</p>
+              )}
             </div>
+          </section>
+
+          <section className="integrations-section">
+            <h2 className="integrations-section__title">Sources</h2>
+            <p className="integrations-section__purpose">Bring customer feedback into Faddy from the tools your customers use.</p>
+
             {starterLimitReached && (
-              <p className="text-sm text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 rounded-lg px-3 py-2">
-                Free and Starter plans allow one connected integration. Disconnect your current integration to connect a different one, or upgrade to Pro.
-              </p>
+              <div role="alert" className="integrations-notice integrations-notice--warn">
+                <p>Free and Starter plans allow one connected integration. Disconnect your current integration to connect a different one, or upgrade to Pro.</p>
+              </div>
             )}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-lg">
+
+            <div className="integrations-list">
               {!isDiscordActive && (
                 <IntegrationCardAdd
                   name="Discord"
-                  icon={<DiscordIcon className="h-5 w-5 text-brand-discord" />}
+                  icon={<DiscordIcon className="h-5 w-5" />}
                   brandColor={INTEGRATION_BRAND_COLORS.discord}
-                  description="Monitor Discord channels and convert conversations into actionable feedback."
+                  description="Send new feedback and alerts to a channel."
                   onConnect={handleConnectDiscord}
+                  disabled={starterLimitReached}
+                />
+              )}
+              {!isSlackActive && (
+                <IntegrationCardAdd
+                  name="Slack"
+                  icon={<SlackIcon className="h-5 w-5" />}
+                  brandColor={INTEGRATION_BRAND_COLORS.slack}
+                  description="Turn team conversations into feedback posts with Smart Flow."
+                  onConnect={handleConnectSlack}
                   disabled={starterLimitReached}
                 />
               )}
               {!isIntercomActive && (
                 <IntegrationCardAdd
                   name="Intercom"
-                  icon={<IntercomIcon className="h-5 w-5 text-brand-intercom" />}
+                  icon={<IntercomIcon className="h-5 w-5" />}
                   brandColor={INTEGRATION_BRAND_COLORS.intercom}
-                  description="Receive closed conversation transcripts and generate feedback suggestions."
+                  description="Capture customer conversations as feedback."
                   onConnect={handleConnectIntercom}
                   disabled={starterLimitReached}
                   badge={INTERCOM_UNDER_REVIEW ? <IntercomUnderReviewBadge /> : undefined}
                 />
               )}
-              {!isSlackActive && (
-                <IntegrationCardAdd
-                  name="Slack"
-                  icon={<SlackIcon className="h-5 w-5 text-brand-slack" />}
-                  brandColor={INTEGRATION_BRAND_COLORS.slack}
-                  description="Monitor a Slack channel and convert messages into actionable feedback."
-                  onConnect={handleConnectSlack}
-                  disabled={starterLimitReached}
-                />
-              )}
-              {!isGithubActive && (
-                <IntegrationCardAdd
-                  name="GitHub"
-                  icon={<GitHubIcon className="h-5 w-5 text-brand-github dark:text-brand-github-light" />}
-                  brandColor={INTEGRATION_BRAND_COLORS.github}
-                  description="Track issues and pull requests as feedback via GitHub App webhooks."
-                  onConnect={handleConnectGithub}
-                  disabled={starterLimitReached}
-                />
-              )}
               {!zapierActive && zapierStatus?.orgId === orgId && zapierStatus.count !== null && (
                 <IntegrationCardAdd
                   name="Zapier"
-                  icon={<Zap className="h-5 w-5" style={{ color: ZAPIER_BRAND_COLOR }} />}
+                  icon={<Zap className="h-5 w-5" />}
                   brandColor={ZAPIER_BRAND_COLOR}
-                  description="Send feedback into Faddy from 7,000+ apps, or trigger Zaps when new posts arrive."
+                  description="Connect Faddy to thousands of other apps."
                   onConnect={handleConnectZapier}
                   disabled={starterLimitReached}
                 />
               )}
             </div>
             {zapierStatus?.orgId === orgId && zapierStatus.count === null && (
-              <p className="text-xs text-muted-foreground">Could not load Zapier status. Refresh the page to try again.</p>
+              <p className="integrations-hint">Could not load Zapier status. Refresh the page to try again.</p>
             )}
             {!zapierActive && zapierStatus?.orgId === orgId && zapierStatus.count === 0 && !ZAPIER_APP_URL && (
-              <p className="mt-3 text-xs text-muted-foreground">
-                Zapier connection is not configured yet.
-              </p>
+              <p className="integrations-hint">Zapier connection is not configured yet.</p>
             )}
-            <IntercomUnderReviewNotice className="mt-3" />
+            <IntercomUnderReviewNotice />
           </section>
-          </div>
 
-          <section className="w-full max-w-lg space-y-3 border-b pb-4 font-sans">
-            <div>
-              <h2 className="text-[15px] font-semibold">Project management</h2>
-              <p className="mt-1 text-xs text-muted-foreground">Link engineering work to feedback.</p>
-            </div>
-            <div className="flex flex-col gap-3">
-              {!isGithubActive ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
-                  <IntegrationCardAdd
-                    name="GitHub"
-                    icon={<GitHubIcon className="h-5 w-5 text-brand-github dark:text-brand-github-light" />}
-                    brandColor={INTEGRATION_BRAND_COLORS.github}
-                    description="Create or link engineering issues from feedback posts."
-                    onConnect={() => orgId && githubService.startConnect(orgId, 'project-management')}
-                    disabled={!orgId || starterLimitReached}
-                  />
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
-                  <div className="rounded-xl border bg-card px-4 py-2.5 flex items-center gap-3">
-                    <div className="h-8 w-8 rounded-lg flex items-center justify-center shrink-0"
-                      style={{ backgroundColor: `${INTEGRATION_BRAND_COLORS.github}15` }}>
-                      <GitHubIcon className="h-5 w-5 text-brand-github dark:text-brand-github-light" />
-                    </div>
-                    <h3 className="text-sm font-semibold flex-1 min-w-0 truncate">GitHub</h3>
-                    <span className="text-xs text-muted-foreground">Connected</span>
-                  </div>
-                </div>
-              )}
-              {isGithubActive && !githubStatus?.verified && (
-                <Button variant="outline" size="sm" className="self-start"
-                  disabled={!orgId}
-                  onClick={() => orgId && githubService.startConnect(orgId, 'project-management')}>
-                  Verify installation
-                </Button>
-              )}
-              {isGithubActive && !githubStatus?.verified && (
-                <p className="text-xs text-muted-foreground">Verify the existing installation to use GitHub repositories.</p>
-              )}
-              {githubStatus?.issues_write === false && (
-                <p className="text-xs text-muted-foreground">A GitHub installation owner must approve Issues write access to create issues.</p>
-              )}
-              {githubStatus?.github_access_unavailable && (
-                <p className="text-xs text-muted-foreground">GitHub access could not be checked. Check the installation settings.</p>
-              )}
-              {isGithubActive && githubStatus?.verified ? (
+          <section className="integrations-section">
+            <h2 className="integrations-section__title">Project management</h2>
+            <p className="integrations-section__purpose">Send feedback to your engineering tools so work stays linked to what customers asked for.</p>
+
+            <div className="integrations-list">
+              {isGithubActive ? (
                 <>
-                  <label className="flex items-center justify-between gap-3 text-[13px] font-medium">
-                    Enable Project Management
-                    <Switch aria-label="Enable GitHub Project Management" checked={!!githubStatus.project_management_enabled}
-                      disabled={savingGithubCapability}
-                      onCheckedChange={enabled => changeGithubCapability('project-management', enabled)} />
-                  </label>
-                  {githubStatus.project_management_enabled && (
-                    <Button variant="outline" size="sm" className="self-start" disabled={!orgId}
-                      onClick={() => orgId && githubService.startConnect(orgId, 'project-management')}>
-                      Verify repository access
-                    </Button>
+                  <div className="integrations-row">
+                    <div className="integrations-row__icon" style={{ color: INTEGRATION_BRAND_COLORS.github }}>
+                      <GitHubIcon className="h-5 w-5" />
+                    </div>
+                    <div className="integrations-row__body">
+                      <h3 className="integrations-row__name">GitHub</h3>
+                      <p className="integrations-row__meta">
+                        <IntegrationStatus status="active" text="Connected" />
+                      </p>
+                    </div>
+                    <div className="integrations-row__actions">
+                      <label className="integrations-enabled">
+                        <span>Enabled</span>
+                        <Switch
+                          aria-label="Enable GitHub Project Management"
+                          className="integrations-switch"
+                          checked={!!githubStatus.project_management_enabled}
+                          disabled={savingGithubCapability || !githubStatus?.verified}
+                          onCheckedChange={enabled => changeGithubCapability('project-management', enabled)}
+                        />
+                      </label>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="integrations-btn"
+                        disabled={!orgId}
+                        onClick={() => orgId && githubService.startConnect(orgId, 'project-management')}
+                      >
+                        Verify repository access
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="integrations-btn integrations-btn--danger"
+                        disabled={disconnectingGithub}
+                        onClick={handleDisconnectGithub}
+                      >
+                        {disconnectingGithub && <Loader2 aria-hidden="true" className="size-4 animate-spin" />}
+                        Disconnect
+                      </Button>
+                    </div>
+                  </div>
+                  {!githubStatus?.verified && (
+                    <p className="integrations-hint">Verify the existing installation to use GitHub repositories.</p>
+                  )}
+                  {githubStatus?.issues_write === false && (
+                    <p className="integrations-hint">A GitHub installation owner must approve Issues write access to create issues.</p>
+                  )}
+                  {githubStatus?.github_access_unavailable && (
+                    <p className="integrations-hint">GitHub access could not be checked. Check the installation settings.</p>
                   )}
                 </>
-              ) : null}
-              {isGithubActive && (
-                <Button variant="outline" size="sm" className="self-start text-destructive hover:text-destructive"
-                  disabled={disconnectingGithub} onClick={handleDisconnectGithub}>
-                  {disconnectingGithub && <Loader2 aria-hidden="true" className="size-4 animate-spin" />}
-                  Disconnect GitHub
-                </Button>
+              ) : (
+                <div className="integrations-row">
+                  <div className="integrations-row__icon" style={{ color: INTEGRATION_BRAND_COLORS.github }}>
+                    <GitHubIcon className="h-5 w-5" />
+                  </div>
+                  <div className="integrations-row__body">
+                    <h3 className="integrations-row__name">GitHub</h3>
+                    <p className="integrations-row__meta">
+                      <IntegrationStatus status={null} text="Not connected" />
+                    </p>
+                  </div>
+                  <div className="integrations-row__actions">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="integrations-btn"
+                      disabled={!orgId || starterLimitReached}
+                      onClick={() => orgId && githubService.startConnect(orgId, 'project-management')}
+                    >
+                      Connect
+                    </Button>
+                  </div>
+                </div>
               )}
-              <div className="grid grid-cols-1 gap-3 w-full sm:grid-cols-2">
-                {linear?.status === 'active' ? (
-                  <div className="rounded-xl border bg-card px-4 py-2.5">
-                    <p className="text-sm font-semibold">Linear</p>
-                    <p className="text-xs text-muted-foreground">Connected{linear.workspace ? ` · ${linear.workspace}` : ''}</p>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      <Button size="sm" variant="outline" disabled={!orgId || !linear.configured || disconnectingLinear}
-                        onClick={() => orgId && linearService.startConnect(orgId)}>
-                        Reconnect Linear
-                      </Button>
-                      <Button className="text-destructive hover:text-destructive" size="sm" variant="outline"
-                        disabled={disconnectingLinear} onClick={() => void disconnectLinear()}>
-                        Disconnect Linear
+
+              {linear?.status === 'active' ? (
+                <div className="integrations-row">
+                  <div className="integrations-row__icon" style={{ color: INTEGRATION_BRAND_COLORS.linear }}>
+                    <LinearIcon className="h-5 w-5" />
+                  </div>
+                  <div className="integrations-row__body">
+                    <h3 className="integrations-row__name">Linear</h3>
+                    <p className="integrations-row__meta">
+                      <IntegrationStatus
+                        status="active"
+                        text={`Connected${linear.workspace ? ` · ${linear.workspace}` : ''}`}
+                      />
+                    </p>
+                  </div>
+                  <div className="integrations-row__actions">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="integrations-btn"
+                      disabled={!orgId || !linear.configured || disconnectingLinear}
+                      onClick={() => orgId && linearService.startConnect(orgId)}
+                    >
+                      Reconnect
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="integrations-btn integrations-btn--danger"
+                      disabled={disconnectingLinear}
+                      onClick={() => void disconnectLinear()}
+                    >
+                      Disconnect
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <div className="integrations-row">
+                    <div className="integrations-row__icon" style={{ color: INTEGRATION_BRAND_COLORS.linear }}>
+                      <LinearIcon className="h-5 w-5" />
+                    </div>
+                    <div className="integrations-row__body">
+                      <h3 className="integrations-row__name">Linear</h3>
+                      <p className="integrations-row__meta">
+                        <IntegrationStatus status={null} text="Not connected" />
+                      </p>
+                    </div>
+                    <div className="integrations-row__actions">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="integrations-btn"
+                        disabled={!orgId || !linear?.configured || starterLimitReached}
+                        onClick={() => orgId && linearService.startConnect(orgId)}
+                      >
+                        Connect
                       </Button>
                     </div>
                   </div>
-                ) : (
-                  <div className="rounded-xl border bg-card px-4 py-2.5">
-                    <p className="text-sm font-semibold">Linear</p>
-                    <Button className="mt-2" size="sm" variant="outline"
-                      onClick={() => orgId && linearService.startConnect(orgId)}
-                      disabled={!orgId || !linear?.configured || starterLimitReached}>
-                      {linear?.status === 'error' ? 'Reconnect Linear' : 'Connect Linear'}
-                    </Button>
-                    {linear && !linear.configured && (
-                      <p className="mt-2 text-xs text-muted-foreground">Linear authorization is unavailable.</p>
-                    )}
-                  </div>
-                )}
-              </div>
+                  {linear && !linear.configured && (
+                    <p className="integrations-hint">Linear authorization is unavailable.</p>
+                  )}
+                </>
+              )}
             </div>
           </section>
         </div>

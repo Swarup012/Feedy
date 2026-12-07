@@ -3,6 +3,8 @@
 import { type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import {
   Popover,
   PopoverContent,
@@ -13,34 +15,26 @@ import {
   Info,
   Loader2,
   Plug,
+  SlidersHorizontal,
   Unplug,
-  Settings2,
 } from 'lucide-react';
-import { Alert, AlertDescription } from '@/components/ui/alert';
 import { cn } from '@/lib/utils';
 import { INTERCOM_UNDER_REVIEW } from '@/components/admin/integration-brands';
 
 export function IntercomUnderReviewBadge() {
   if (!INTERCOM_UNDER_REVIEW) return null;
-  return (
-    <Badge
-      variant="outline"
-      className="shrink-0 whitespace-nowrap px-1.5 py-0 text-[10px] font-medium text-muted-foreground"
-    >
-      Under review
-    </Badge>
-  );
+  return <span className="integrations-tag">Under review</span>;
 }
 
 export function IntercomUnderReviewNotice({ className }: { className?: string }) {
   if (!INTERCOM_UNDER_REVIEW) return null;
   return (
-    <Alert className={cn('px-3 py-2 [&>svg]:left-3 [&>svg]:top-2.5', className)}>
-      <Info className="h-4 w-4" />
-      <AlertDescription className="text-xs leading-relaxed">
+    <div role="alert" className={cn('integrations-notice', className)}>
+      <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
+      <p>
         Intercom is under review. The integration is available, but Intercom has not fully approved it yet, so connecting may be limited until approval.
-      </AlertDescription>
-    </Alert>
+      </p>
+    </div>
   );
 }
 
@@ -59,23 +53,31 @@ function formatDate(iso: string | null) {
   }
 }
 
-/* ── Status Indicator ── */
+/* ── Status ── */
 
-function StatusIndicator({ status }: { status: 'active' | 'error' | null }) {
-  if (status === 'active') {
-    return (
-      <span className="relative flex h-2 w-2" aria-hidden="true">
-        <span className="animate-ping absolute h-full w-full rounded-full bg-emerald-400 opacity-75" />
-        <span className="relative rounded-full h-2 w-2 bg-emerald-500" />
-      </span>
-    );
-  }
+export function IntegrationStatus({
+  status,
+  text,
+}: {
+  status: 'active' | 'error' | null;
+  text?: string;
+}) {
+  const label =
+    text ??
+    (status === 'active' ? 'Connected' : status === 'error' ? 'Error' : 'Not connected');
 
-  if (status === 'error') {
-    return <AlertTriangle className="h-3.5 w-3.5 text-red-500" />;
-  }
-
-  return null;
+  return (
+    <span
+      className={cn(
+        'integrations-status',
+        status === 'active' && 'integrations-status--ok',
+        status === 'error' && 'integrations-status--error',
+      )}
+    >
+      <span className="integrations-status__dot" aria-hidden="true" />
+      {label}
+    </span>
+  );
 }
 
 function StatusBadge({ status }: { status: 'active' | 'error' | null }) {
@@ -102,7 +104,131 @@ function StatusBadge({ status }: { status: 'active' | 'error' | null }) {
   );
 }
 
-/* ── Connected Card ── */
+/* ── Settings popover primitives ── */
+
+export function IntegrationPopover({
+  title,
+  icon,
+  children,
+  footer,
+}: {
+  title: string;
+  icon?: ReactNode;
+  children: ReactNode;
+  footer?: ReactNode;
+}) {
+  return (
+    <>
+      <div className="integrations-popover__head">
+        <h4>
+          {icon}
+          <span>{title}</span>
+        </h4>
+      </div>
+      <div className="integrations-popover__body">{children}</div>
+      {footer ? <div className="integrations-popover__footer">{footer}</div> : null}
+    </>
+  );
+}
+
+export function IntegrationSwitchRow({
+  id,
+  label,
+  icon,
+  description,
+  checked,
+  disabled,
+  onCheckedChange,
+  error,
+}: {
+  id: string;
+  label: string;
+  icon?: ReactNode;
+  description?: ReactNode;
+  checked: boolean;
+  disabled?: boolean;
+  onCheckedChange: (checked: boolean) => void;
+  error?: ReactNode;
+}) {
+  return (
+    <div className="intg-switch-row">
+      <div className="intg-switch-row__text">
+        <Label htmlFor={id} className="intg-label">
+          {icon}
+          {label}
+        </Label>
+        {description ? <p className="intg-desc">{description}</p> : null}
+        {error ? <p className="intg-error">{error}</p> : null}
+      </div>
+      <Switch
+        id={id}
+        className="intg-switch"
+        checked={checked}
+        disabled={disabled}
+        onCheckedChange={onCheckedChange}
+      />
+    </div>
+  );
+}
+
+export function IntegrationField({
+  label,
+  children,
+  hint,
+  error,
+}: {
+  label: string;
+  children: ReactNode;
+  hint?: ReactNode;
+  error?: ReactNode;
+}) {
+  return (
+    <div className="intg-field">
+      <span className="intg-label">{label}</span>
+      {children}
+      {hint ? <p className="intg-desc">{hint}</p> : null}
+      {error ? <p className="intg-error">{error}</p> : null}
+    </div>
+  );
+}
+
+export function IntegrationHint({
+  children,
+  tone = 'muted',
+}: {
+  children: ReactNode;
+  tone?: 'muted' | 'warn';
+}) {
+  return (
+    <div className={cn('intg-hint', tone === 'warn' && 'intg-hint--warn')}>
+      {children}
+    </div>
+  );
+}
+
+export function IntegrationPopoverSection({
+  label,
+  icon,
+  children,
+}: {
+  label?: string;
+  icon?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <section className="intg-section">
+      {label ? (
+        <h5 className="intg-label intg-section__title">
+          {icon}
+          {label}
+        </h5>
+      ) : null}
+      {children}
+    </section>
+  );
+}
+
+/* ── Connected Row ── */
 
 export interface IntegrationCardConnectedProps {
   name: string;
@@ -114,6 +240,8 @@ export interface IntegrationCardConnectedProps {
   footerContent?: ReactNode;
   reconnectButton?: ReactNode;
   badge?: ReactNode;
+  tag?: ReactNode;
+  statusText?: string;
 }
 
 export function IntegrationCardConnected({
@@ -126,62 +254,54 @@ export function IntegrationCardConnected({
   footerContent,
   reconnectButton,
   badge,
+  tag,
+  statusText,
 }: IntegrationCardConnectedProps) {
   return (
     <>
-      <div className="rounded-xl border bg-card px-4 py-3 flex items-center gap-3 hover:shadow-sm transition-shadow">
-        <div
-          className="h-9 w-9 shrink-0 rounded-lg flex items-center justify-center"
-          style={{ backgroundColor: `${brandColor}10` }}
-        >
+      <div className="integrations-row">
+        <div className="integrations-row__icon" style={{ color: brandColor }}>
           {icon}
         </div>
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2">
-            <span className="font-medium text-sm">{name}</span>
+        <div className="integrations-row__body">
+          <div className="integrations-row__name">
+            <span>{name}</span>
             {badge}
-            <StatusIndicator status={status} />
-            {status === 'active' && !badge && (
-              <span className="text-emerald-600 dark:text-emerald-400 text-xs font-medium">
-                Active
-              </span>
-            )}
+            <IntegrationStatus status={status} text={statusText ?? 'Active'} />
+            {tag}
           </div>
-          <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">
-            {subtitle}
-          </p>
+          <p className="integrations-row__meta">{subtitle}</p>
         </div>
-        <Popover>
-          <PopoverTrigger asChild>
-            <Button
-              variant="outline"
-              size="sm"
-              className="shrink-0 gap-1.5 h-8"
-              aria-label={`Manage ${name} settings`}
-            >
-              <Settings2 className="h-3.5 w-3.5" /> Manage
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent
-            align="end"
-            className="w-[min(80vw,20rem)] p-0 overflow-hidden rounded-xl border bg-card shadow-lg"
-          >
-            <div className="bg-muted/50 px-4 py-3 border-b">
-              <h4 className="font-semibold text-sm flex items-center gap-2">
-                {icon} {name} Settings
-              </h4>
-            </div>
-            <div className="p-4 space-y-5">{settingsContent}</div>
-            {footerContent}
-          </PopoverContent>
-        </Popover>
+        <div className="integrations-row__actions">
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                className="integrations-btn"
+                aria-label={`Manage ${name} settings`}
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" /> Manage
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent align="end" sideOffset={6} className="integrations-popover">
+              <IntegrationPopover
+                title={`${name} settings`}
+                icon={icon}
+                footer={footerContent}
+              >
+                {settingsContent}
+              </IntegrationPopover>
+            </PopoverContent>
+          </Popover>
+        </div>
       </div>
       {reconnectButton}
     </>
   );
 }
 
-/* ── Add Integration Card ── */
+/* ── Add Integration Row ── */
 
 export interface IntegrationCardAddProps {
   name: string;
@@ -203,22 +323,28 @@ export function IntegrationCardAdd({
   badge,
 }: IntegrationCardAddProps) {
   return (
-    <div
-      className={`rounded-xl border bg-card px-4 py-2.5 flex items-center gap-3 transition-colors ${
-        disabled
-          ? 'opacity-50 cursor-not-allowed'
-          : 'cursor-pointer hover:border-primary/40 hover:bg-primary/5 group'
-      }`}
-      onClick={disabled ? undefined : onConnect}
-    >
-      <div
-        className="h-8 w-8 rounded-lg flex items-center justify-center shrink-0"
-        style={{ backgroundColor: `${brandColor}15` }}
-      >
+    <div className="integrations-row">
+      <div className="integrations-row__icon" style={{ color: brandColor }}>
         {icon}
       </div>
-      <h3 className="text-sm font-semibold flex-1 min-w-0 truncate">{name}</h3>
-      {badge}
+      <div className="integrations-row__body">
+        <h3 className="integrations-row__name">
+          <span>{name}</span>
+          {badge}
+        </h3>
+        <p className="integrations-row__meta">{description}</p>
+      </div>
+      <div className="integrations-row__actions">
+        <Button
+          variant="outline"
+          size="sm"
+          className="integrations-btn"
+          onClick={onConnect}
+          disabled={disabled}
+        >
+          Connect
+        </Button>
+      </div>
     </div>
   );
 }
@@ -237,27 +363,23 @@ export function IntegrationDisconnectButton({
   note?: string;
 }) {
   return (
-    <div className="border-t bg-red-50/50 dark:bg-red-950/20 p-4">
+    <>
       <Button
-        variant="destructive"
+        variant="ghost"
         size="sm"
-        className="w-full gap-2"
+        className="integrations-btn integrations-btn--danger"
         onClick={onClick}
         disabled={loading}
       >
         {loading ? (
-          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
         ) : (
-          <Unplug className="h-3.5 w-3.5" />
+          <Unplug className="h-3.5 w-3.5" aria-hidden="true" />
         )}
         {label}
       </Button>
-      {note && (
-        <p className="text-xs text-muted-foreground text-center mt-2">
-          {note}
-        </p>
-      )}
-    </div>
+      {note && <p className="intg-desc">{note}</p>}
+    </>
   );
 }
 
@@ -273,23 +395,19 @@ export function IntegrationReconnectBanner({
   onReconnect: () => void;
 }) {
   return (
-    <div className="rounded-xl border border-red-200 dark:border-red-900/50 bg-red-50/50 dark:bg-red-950/20 p-4 flex items-start gap-3">
-      <AlertTriangle className="h-5 w-5 text-red-500 shrink-0 mt-0.5" />
-      <div className="flex-1">
-        <p className="text-sm font-medium text-red-800 dark:text-red-300">
-          {name} connection lost
-        </p>
-        <p className="text-sm text-red-600/80 dark:text-red-400/80 mt-0.5">
-          {message}
-        </p>
+    <div className="integrations-reconnect">
+      <AlertTriangle className="h-5 w-5 text-destructive shrink-0 mt-0.5" aria-hidden="true" />
+      <div className="flex-1 min-w-0">
+        <p className="integrations-reconnect__title">{name} connection lost</p>
+        <p className="integrations-reconnect__message">{message}</p>
       </div>
       <Button
         size="sm"
         variant="outline"
-        className="border-red-300 text-red-700 hover:bg-red-100 dark:border-red-800 dark:text-red-300"
+        className="integrations-btn"
         onClick={onReconnect}
       >
-        <Plug className="h-3.5 w-3.5 mr-1.5" /> Reconnect
+        <Plug className="h-3.5 w-3.5 mr-1.5" aria-hidden="true" /> Reconnect
       </Button>
     </div>
   );

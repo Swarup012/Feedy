@@ -284,7 +284,7 @@ function setupDb(opts?: {
 async function renderPage() {
   render(<IntegrationsSettingsPage />);
   fireEvent.click(await screen.findByRole('button', { name: 'Manage Slack settings' }));
-  await screen.findByText('Automatic Mode');
+  await screen.findByText('Automatic mode');
   await waitFor(() => expect(a.listChannelMappings).toHaveBeenCalled());
 }
 
