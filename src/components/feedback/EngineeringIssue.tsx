@@ -7,15 +7,20 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { githubService, type GitHubPostIssue as IssueState, type GitHubRepository } from "@/services/githubService";
 
+import { linearService, type LinearPostIssue, type LinearTeam } from "@/services/linearService";
+
+type ProviderId = "github" | "linear";
+const providerNames = { github: "GitHub", linear: "Linear" };
+
 const closeReasons = {
   completed: "Completed",
   not_planned: "Not planned",
   duplicate: "Duplicate",
 };
 
-function message(error: unknown) {
+function message(error: unknown, provider: ProviderId = "github") {
   const response = error as { response?: { data?: { message?: string } } };
-  return response.response?.data?.message || "GitHub could not be reached. Try again.";
+  return response.response?.data?.message || `${providerNames[provider]} could not be reached. Try again.`;
 }
 
 export function seedGitHubDraft(title: string) {
@@ -35,7 +40,7 @@ export function seedGitHubDraft(title: string) {
 type IssueAction = "create" | "link";
 
 interface IssueProvider {
-  id: string;
+  id: ProviderId;
   name: string;
   chooseAction: (action: IssueAction) => void;
 }
@@ -50,7 +55,7 @@ function AddIssueChoices({ providers }: { providers: IssueProvider[] }) {
         <label className="grid gap-1 text-sm font-medium">
           Provider
           <select className="h-9 rounded-md border bg-background px-3" value={provider.id}
-            onChange={event => setProviderId(event.target.value)}>
+            onChange={event => setProviderId(event.target.value as ProviderId)}>
             {providers.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
           </select>
         </label>
@@ -83,7 +88,10 @@ export function EngineeringIssue({ orgId, postId, postTitle }: {
   postTitle: string;
 }) {
   const [state, setState] = useState<IssueState>();
-  const [enabled, setEnabled] = useState(false);
+  const [linearState, setLinearState] = useState<LinearPostIssue>();
+  const [provider, setProvider] = useState<ProviderId>("github");
+  const [teams, setTeams] = useState<LinearTeam[]>([]);
+  const [teamId, setTeamId] = useState("");
   const [mode, setMode] = useState<IssueAction | "choose" | null>(null);
   const [repos, setRepos] = useState<GitHubRepository[]>([]);
   const [canCreate, setCanCreate] = useState(false);
@@ -95,13 +103,16 @@ export function EngineeringIssue({ orgId, postId, postTitle }: {
 
   useEffect(() => {
     let active = true;
-    githubService.postIssue(orgId, postId).then(value => {
-      if (active) {
-        setState(value);
-        setEnabled(!!value.enabled);
+    void Promise.allSettled([
+      githubService.postIssue(orgId, postId),
+      linearService.postIssue(orgId, postId),
+    ]).then(([github, linear]) => {
+      if (!active) return;
+      if (github.status === "fulfilled") setState(github.value);
+      if (linear.status === "fulfilled") setLinearState(linear.value);
+      if (github.status === "rejected" && (linear.status === "rejected" || !linear.value.issue)) {
+        setError(message(github.reason));
       }
-    }).catch(error => {
-      if (active) setError(message(error));
     });
     return () => { active = false; };
   }, [orgId, postId]);
@@ -133,47 +144,73 @@ export function EngineeringIssue({ orgId, postId, postTitle }: {
     };
   }, [hasLinkedIssue, orgId, postId]);
 
-  async function openGitHubForm(next: IssueAction) {
+  async function openForm(next: IssueAction, selectedProvider: ProviderId) {
+    setProvider(selectedProvider);
     setMode(next);
     setDraft(seedGitHubDraft(postTitle));
     setError("");
     setReference("");
+    setCanCreate(false);
+    setRepos([]);
+    setRepositoryId("");
+    setTeams([]);
+    setTeamId("");
     setBusy(true);
     try {
+      if (selectedProvider === "linear") {
+        if (next === "create") {
+          const available = await linearService.teams(orgId);
+          setTeams(available);
+          setTeamId(available[0]?.id ?? "");
+          if (!available.length) setError("No Linear teams are available to this connection.");
+        }
+        return;
+      }
       const result = await githubService.repositories(orgId);
       setRepos(result.repositories);
       if (!result.repositories.length) setError("No authorized repositories with Issues enabled. Check the installation and verify access in Integrations.");
       setCanCreate(result.canCreate);
       setRepositoryId(state?.repositoryId || result.repositories[0]?.id || "");
     } catch (error) {
-      setError(message(error));
+      setError(message(error, selectedProvider));
     } finally {
       setBusy(false);
     }
   }
 
-  async function submit(action: "create" | "link" | "recover") {
+  async function submit(action: "create" | "link" | "recover", selectedProvider = provider) {
     setBusy(true);
     setError("");
     try {
+      if (selectedProvider === "linear") {
+        const result = await linearService.postIssue(orgId, postId, { action, teamId, reference, ...draft });
+        setLinearState({ ...result, enabled: linearState?.enabled });
+        if (result.issue || result.pending || action === "create") setMode(null);
+        if (!result.issue && action === "recover") setError("Linear has no confirmed match yet. Try checking again shortly.");
+        return;
+      }
       const result = await githubService.postIssue(orgId, postId, {
         action, repositoryId, reference, ...draft,
       });
-      setState(result);
+      setState({ ...result, enabled: result.enabled ?? state?.enabled });
       if (result.issue || action === "create") setMode(null);
       if (!result.issue && action === "recover") setError("GitHub has no confirmed match yet. If the issue exists, paste its URL.");
     } catch (error) {
-      setError(message(error));
+      setError(message(error, selectedProvider));
     } finally {
       setBusy(false);
     }
   }
 
+  const providers: IssueProvider[] = [];
+  if (state?.enabled) providers.push({ id: "github", name: "GitHub", chooseAction: action => openForm(action, "github") });
+  if (linearState?.enabled) providers.push({ id: "linear", name: "Linear", chooseAction: action => openForm(action, "linear") });
+  const isLinear = provider === "linear";
   const canSubmit = mode === "create"
-    ? canCreate && !!repositoryId
-    : !!reference.trim() && (!!repositoryId || /^https:\/\/github\.com\//i.test(reference.trim()));
+    ? !!draft.title.trim() && (isLinear ? !!teamId : canCreate && !!repositoryId)
+    : !!reference.trim() && (isLinear || !!repositoryId || /^https:\/\/github\.com\//i.test(reference.trim()));
 
-  if (!state?.issue && !state?.pending && !enabled && !error) return null;
+  if (!state?.issue && !state?.pending && !linearState?.issue && !linearState?.pending && !providers.length && !error) return null;
 
   return (
     <Dialog open={mode !== null} onOpenChange={open => { if (!open && !busy) setMode(null); }}>
@@ -191,17 +228,29 @@ export function EngineeringIssue({ orgId, postId, postTitle }: {
                 : "GitHub status unavailable"}
             </span>
           </div>
+        ) : linearState?.issue ? (
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="text-xs font-medium text-muted-foreground">Linear</span>
+            <a className="text-sm underline underline-offset-2 break-all" href={linearState.issue.url} target="_blank" rel="noopener noreferrer">
+              {linearState.issue.identifier}
+            </a>
+          </div>
+        ) : linearState?.pending ? (
+          <>
+            <p className="text-sm text-muted-foreground">Linear creation is awaiting confirmation.</p>
+            <Button size="sm" variant="outline" disabled={busy || !linearState.enabled} onClick={() => submit("recover", "linear")}>Check Linear</Button>
+          </>
         ) : state?.pending ? (
           <>
             <p className="text-sm text-muted-foreground">Creation is awaiting confirmation. Check GitHub or paste the issue URL to recover the link.</p>
             <div className="flex flex-wrap gap-2">
-              <Button size="sm" variant="outline" disabled={busy || !enabled} onClick={() => submit("recover")}>Check GitHub</Button>
+              <Button size="sm" variant="outline" disabled={busy || !state.enabled} onClick={() => submit("recover", "github")}>Check GitHub</Button>
               <DialogTrigger asChild>
-                <Button size="sm" variant="outline" disabled={busy || !enabled} onClick={() => openGitHubForm("link")}>Link existing issue</Button>
+                <Button size="sm" variant="outline" disabled={busy || !state.enabled} onClick={() => openForm("link", "github")}>Link existing issue</Button>
               </DialogTrigger>
             </div>
           </>
-        ) : enabled && state ? (
+        ) : providers.length ? (
           <DialogTrigger asChild>
             <Button size="sm" variant="outline" onClick={() => { setError(""); setMode("choose"); }}>Add issue</Button>
           </DialogTrigger>
@@ -211,19 +260,23 @@ export function EngineeringIssue({ orgId, postId, postTitle }: {
 
       <IssueDialogContent description={
         mode === "create"
-          ? "Review what GitHub will receive. Add only details you can share with the selected repository. Faddy adds a hidden reference for recovery."
+          ? isLinear
+            ? "Review what Linear will receive. Add only details you can share with the selected team."
+            : "Review what GitHub will receive. Add only details you can share with the selected repository. Faddy adds a hidden reference for recovery."
           : mode === "link"
-            ? "Paste a GitHub issue URL or enter an issue number in the selected repository."
+            ? isLinear
+              ? "Paste a Linear issue URL or enter an issue identifier from the connected workspace."
+              : "Paste a GitHub issue URL or enter an issue number in the selected repository."
             : "Create an engineering issue or link one that already exists."
       }>
-        {mode === "choose" && (
-          <AddIssueChoices providers={[{ id: "github", name: "GitHub", chooseAction: openGitHubForm }]} />
+        {mode === "choose" && providers.length > 0 && (
+          <AddIssueChoices providers={providers} />
         )}
         {(mode === "create" || mode === "link") && (
           <>
             <div className="flex items-center justify-between gap-2">
               <p className="text-sm font-medium">
-                GitHub · {mode === "create" ? "Create new issue" : "Link existing issue"}
+                {providerNames[provider]} · {mode === "create" ? "Create new issue" : "Link existing issue"}
               </p>
               {!state?.pending && (
                 <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => { setError(""); setMode("choose"); }}>
@@ -232,14 +285,24 @@ export function EngineeringIssue({ orgId, postId, postTitle }: {
               )}
             </div>
             <form className="space-y-3" onSubmit={event => { event.preventDefault(); if (!busy && canSubmit) void submit(mode); }}>
-              <label className="grid gap-1 text-sm font-medium">
+              {isLinear && mode === "create" && (
+                <label className="grid gap-1 text-sm font-medium">
+                  Team
+                  <select className="h-9 rounded-md border bg-background px-3" value={teamId}
+                    disabled={busy} onChange={event => setTeamId(event.target.value)}>
+                    <option value="">Select a team</option>
+                    {teams.map(team => <option key={team.id} value={team.id}>{team.name} · {team.key}</option>)}
+                  </select>
+                </label>
+              )}
+              {!isLinear && <label className="grid gap-1 text-sm font-medium">
                 Repository
                 <select className="h-9 rounded-md border bg-background px-3" value={repositoryId}
                   disabled={busy || state?.pending} onChange={event => setRepositoryId(event.target.value)}>
                   <option value="">Select a repository</option>
                   {repos.map(repo => <option key={repo.id} value={repo.id}>{repo.name} · {repo.visibility}</option>)}
                 </select>
-              </label>
+              </label>}
               {mode === "create" ? (
                 <>
                   <label className="grid gap-1 text-sm font-medium">Title
@@ -248,10 +311,10 @@ export function EngineeringIssue({ orgId, postId, postTitle }: {
                   <label className="grid gap-1 text-sm font-medium">Description
                     <Textarea rows={8} maxLength={12000} value={draft.description} onChange={event => setDraft({ ...draft, description: event.target.value })} />
                   </label>
-                  {!busy && !canCreate && !error && <p className="text-sm text-muted-foreground">Approve Issues write access in GitHub before creating an issue.</p>}
+                  {!isLinear && !busy && !canCreate && !error && <p className="text-sm text-muted-foreground">Approve Issues write access in GitHub before creating an issue.</p>}
                 </>
               ) : (
-                <label className="grid gap-1 text-sm font-medium">GitHub issue URL or number
+                <label className="grid gap-1 text-sm font-medium">{isLinear ? "Linear issue URL or identifier" : "GitHub issue URL or number"}
                   <Input required value={reference} onChange={event => setReference(event.target.value)} />
                 </label>
               )}

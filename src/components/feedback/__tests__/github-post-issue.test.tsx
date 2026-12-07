@@ -6,7 +6,7 @@ import { PostDetailSheet } from "../PostDetailSheet";
 import type { Post } from "@/services/postService";
 
 const mocks = vi.hoisted(() => ({
-  postIssue: vi.fn(), repositories: vi.fn(), role: "admin",
+  postIssue: vi.fn(), repositories: vi.fn(), linearPostIssue: vi.fn(), teams: vi.fn(), role: "admin",
 }));
 vi.mock("@/hooks/useAuth", () => {
   const user = { id: "viewer", organization_role: "admin" };
@@ -27,10 +27,15 @@ vi.mock("@/lib/api", () => ({
 }));
 vi.mock("@/services/githubService", () => ({ githubService: mocks }));
 
+vi.mock("@/services/linearService", () => ({
+  linearService: { postIssue: mocks.linearPostIssue, teams: mocks.teams },
+}));
+
 beforeEach(() => {
   vi.resetAllMocks();
   mocks.role = "admin";
   mocks.postIssue.mockResolvedValueOnce({ issue: null, pending: false, enabled: true });
+  mocks.linearPostIssue.mockResolvedValue({ issue: null, pending: false, enabled: false });
   mocks.repositories.mockResolvedValue({
     repositories: [{ id: "20", name: "acme/web", visibility: "private" }], canCreate: true,
   });
@@ -99,12 +104,64 @@ describe.each(["inline", "drawer"] as const)("Engineering issue in the %s view",
     expect(screen.getByRole("status").textContent).toBe("Closed · Not planned");
   });
 
+  it("preselects Linear and creates an issue from the reviewed draft", async () => {
+    mocks.postIssue.mockReset().mockResolvedValue({ issue: null, pending: false, enabled: false });
+    mocks.linearPostIssue.mockResolvedValueOnce({ issue: null, pending: false, enabled: true })
+      .mockResolvedValueOnce({ issue: { identifier: "ENG-7", url: "https://linear.app/acme/issue/ENG-7/invite" }, pending: false });
+    mocks.teams.mockResolvedValue([{ id: "eng", name: "Engineering", key: "ENG" }]);
+    renderView();
+    fireEvent.click(await screen.findByRole("button", { name: "Add issue" }));
+    const dialog = screen.getByRole("dialog", { name: "Add issue" });
+    expect(within(dialog).getByText("Linear")).toBeTruthy();
+    expect(within(dialog).queryByLabelText("Provider")).toBeNull();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Create new issue" }));
+    expect(await screen.findByRole("option", { name: "Engineering · ENG" })).toBeTruthy();
+    fireEvent.change(screen.getByRole("textbox", { name: "Title" }), { target: { value: "Reviewed invite bug" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Description" }), { target: { value: "Safe reproduction" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create issue" }));
+    expect(mocks.linearPostIssue).toHaveBeenLastCalledWith("org", "post", expect.objectContaining({
+      action: "create", teamId: "eng", title: "Reviewed invite bug", description: "Safe reproduction",
+    }));
+    expect((await screen.findByRole("link", { name: "ENG-7" })).getAttribute("href"))
+      .toBe("https://linear.app/acme/issue/ENG-7/invite");
+    expect(screen.queryByRole("button", { name: "Add issue" })).toBeNull();
+    expect(mocks.repositories).not.toHaveBeenCalled();
+  });
+
+  it("offers a provider picker and links a Linear identifier without a team selector", async () => {
+    mocks.linearPostIssue.mockResolvedValueOnce({ issue: null, pending: false, enabled: true })
+      .mockResolvedValueOnce({ issue: { identifier: "ENG-7", url: "https://linear.app/acme/issue/ENG-7/invite" }, pending: false });
+    renderView();
+    fireEvent.click(await screen.findByRole("button", { name: "Add issue" }));
+    fireEvent.change(screen.getByLabelText("Provider"), { target: { value: "linear" } });
+    fireEvent.click(screen.getByRole("button", { name: "Link existing issue" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Linear issue URL or identifier" }), {
+      target: { value: "ENG-7" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Link issue" }));
+    expect(await screen.findByRole("link", { name: "ENG-7" })).toBeTruthy();
+    expect(mocks.linearPostIssue).toHaveBeenLastCalledWith("org", "post", expect.objectContaining({
+      action: "link", reference: "ENG-7",
+    }));
+    expect(mocks.teams).not.toHaveBeenCalled();
+  });
+
+  it("keeps a saved Linear link visible after disconnect and hides Add issue", async () => {
+    mocks.linearPostIssue.mockResolvedValue({
+      issue: { identifier: "ENG-7", url: "https://linear.app/acme/issue/ENG-7/invite" }, pending: false, enabled: false,
+    });
+    renderView();
+    expect(await screen.findByRole("link", { name: "ENG-7" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Add issue" })).toBeNull();
+  });
+
   it("keeps the section and its requests hidden from members", async () => {
     mocks.role = "member";
     renderView();
     await screen.findByText("Invite link fails");
     expect(screen.queryByText("Engineering issue")).toBeNull();
     expect(mocks.postIssue).not.toHaveBeenCalled();
+    expect(mocks.linearPostIssue).not.toHaveBeenCalled();
     expect(mocks.repositories).not.toHaveBeenCalled();
   });
 

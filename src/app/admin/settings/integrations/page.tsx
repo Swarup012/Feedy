@@ -1,5 +1,6 @@
 'use client';
 
+import { linearService, type LinearStatus } from '@/services/linearService';
 import { zapierConnection, type ZapierHookSummary } from '@/services/zapierConnection';
 
 import { Suspense, useCallback, useEffect, useState } from 'react';
@@ -89,6 +90,9 @@ function IntegrationsPageInner() {
   const [intercomStatus, setIntercomStatus] = useState<IntercomStatus | null>(null);
   const [discordStatus, setDiscordStatus] = useState<DiscordStatus | null>(null);
   const [slackStatus, setSlackStatus] = useState<SlackStatus | null>(null);
+  const [linearStatus, setLinearStatus] = useState<{ orgId: string; data: LinearStatus } | null>(null);
+  const [disconnectingLinear, setDisconnectingLinear] = useState(false);
+  const linear = linearStatus?.orgId === orgId ? linearStatus?.data : undefined;
   const [githubStatus, setGithubStatus] = useState<GitHubStatus | null>(null);
   const [zapierStatus, setZapierStatus] = useState<{ orgId: string; count: number | null; legacyHooks?: ZapierHookSummary[] } | null>(null);
   const legacyZapierHooks = zapierStatus?.orgId === orgId ? zapierStatus?.legacyHooks ?? [] : [];
@@ -141,7 +145,7 @@ function IntegrationsPageInner() {
     if (!orgId) return;
     setLoading(true);
     try {
-      const [intercomRes, discordRes, slackRes, githubRes] = await Promise.all([
+      const [intercomRes, discordRes, slackRes, githubRes, linearRes] = await Promise.all([
         intercomService.getStatus(orgId).catch(err => {
           console.error('Failed to load Intercom status:', err);
           return null;
@@ -158,12 +162,14 @@ function IntegrationsPageInner() {
           console.error('Failed to load GitHub status:', err);
           return null;
         }),
+        linearService.getStatus(orgId).catch(() => null),
       ]);
 
       if (intercomRes) setIntercomStatus(intercomRes.data);
       if (discordRes) setDiscordStatus(discordRes.data);
       if (slackRes) setSlackStatus(slackRes.data);
       if (githubRes) setGithubStatus(githubRes.data);
+      setLinearStatus(linearRes ? { orgId, data: linearRes } : null);
 
       if (discordRes?.data?.status === 'active' && discordRes.data.provider_workspace_id) {
         discordService.listChannels(orgId).then(res => {
@@ -596,9 +602,10 @@ function IntegrationsPageInner() {
     const discordResult = searchParams.get('discord');
     const slackResult = searchParams.get('slack');
     const githubResult = searchParams.get('github');
+    const linearResult = searchParams.get('linear');
     const message = searchParams.get('message');
 
-    const hasAnyResult = intercomResult || discordResult || slackResult || githubResult;
+    const hasAnyResult = intercomResult || discordResult || slackResult || githubResult || linearResult;
 
     if (intercomResult === 'connected') {
       toast({
@@ -656,12 +663,20 @@ function IntegrationsPageInner() {
       });
     }
 
+    if (linearResult === 'connected') {
+      toast({ title: 'Linear connected' });
+      loadStatus();
+    } else if (linearResult === 'error') {
+      toast({ title: 'Linear connection failed', description: message || 'Please try again.', variant: 'destructive' });
+    }
+
     if (hasAnyResult) {
       const url = new URL(window.location.href);
       url.searchParams.delete('intercom');
       url.searchParams.delete('discord');
       url.searchParams.delete('slack');
       url.searchParams.delete('github');
+      url.searchParams.delete('linear');
       url.searchParams.delete('message');
       window.history.replaceState({}, '', url.pathname);
 
@@ -674,6 +689,20 @@ function IntegrationsPageInner() {
       };
     }
   }, [searchParams, toast, loadStatus]);
+
+  async function disconnectLinear() {
+    if (!orgId) return;
+    setDisconnectingLinear(true);
+    try {
+      await linearService.disconnect(orgId);
+      await loadStatus();
+      toast({ title: 'Linear disconnected' });
+    } catch {
+      toast({ title: 'Could not disconnect Linear', description: 'Try again.', variant: 'destructive' });
+    } finally {
+      setDisconnectingLinear(false);
+    }
+  }
 
   const handleConnectIntercom = () => {
     if (!orgId) return;
@@ -852,7 +881,7 @@ function IntegrationsPageInner() {
   const isGithubActive = githubStatus?.status === 'active';
   const needsGithubReconnect = githubStatus?.status === 'error';
 
-  const activeCount = [isDiscordActive, isIntercomActive, isSlackActive, isGithubActive, zapierActive].filter(Boolean).length;
+  const activeCount = [isDiscordActive, isIntercomActive, isSlackActive, isGithubActive, linear?.status === 'active', zapierActive].filter(Boolean).length;
   const starterLimitReached = currentPlan !== 'pro' && activeCount >= 1;
 
   return (
@@ -1447,6 +1476,36 @@ function IntegrationsPageInner() {
                   Disconnect GitHub
                 </Button>
               )}
+              <div className="grid grid-cols-1 gap-3 w-full sm:grid-cols-2">
+                {linear?.status === 'active' ? (
+                  <div className="rounded-xl border bg-card px-4 py-2.5">
+                    <p className="text-sm font-semibold">Linear</p>
+                    <p className="text-xs text-muted-foreground">Connected{linear.workspace ? ` · ${linear.workspace}` : ''}</p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      <Button size="sm" variant="outline" disabled={!orgId || !linear.configured || disconnectingLinear}
+                        onClick={() => orgId && linearService.startConnect(orgId)}>
+                        Reconnect Linear
+                      </Button>
+                      <Button className="text-destructive hover:text-destructive" size="sm" variant="outline"
+                        disabled={disconnectingLinear} onClick={() => void disconnectLinear()}>
+                        Disconnect Linear
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="rounded-xl border bg-card px-4 py-2.5">
+                    <p className="text-sm font-semibold">Linear</p>
+                    <Button className="mt-2" size="sm" variant="outline"
+                      onClick={() => orgId && linearService.startConnect(orgId)}
+                      disabled={!orgId || !linear?.configured || starterLimitReached}>
+                      {linear?.status === 'error' ? 'Reconnect Linear' : 'Connect Linear'}
+                    </Button>
+                    {linear && !linear.configured && (
+                      <p className="mt-2 text-xs text-muted-foreground">Linear authorization is unavailable.</p>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
           </section>
         </div>
