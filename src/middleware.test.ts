@@ -350,6 +350,13 @@ describe('central CSRF check (3b-2 step 6)', () => {
     expect(csrfChecks()[0]).toMatchObject({ path: '/api/auth/login', ok: false });
   });
 
+  it('forwards only the exact signed Linear webhook POST without a browser origin', async () => {
+    process.env.CSRF_MODE = 'enforce';
+    const path = '/api/integrations/linear/webhook';
+    expect((await middleware(makeReq('faddy.online', path, {}, 'POST'))).status).toBe(200);
+    expect((await middleware(makeReq('faddy.online', `${path}/other`, {}, 'POST'))).status).toBe(403);
+  });
+
   it('enforce mode: cross-site POST -> 403 no-store', async () => {
     process.env.CSRF_MODE = 'enforce';
     const res = await middleware(

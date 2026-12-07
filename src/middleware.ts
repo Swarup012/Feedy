@@ -100,7 +100,11 @@ export async function middleware(request: NextRequest) {
   // real CSRF plausible); CSRF_MODE=enforce refuses with 403. Applies to
   // first-party AND custom-host requests — custom-host browser writes are
   // same-origin to the customer hostname.
+  // This machine-to-machine endpoint authenticates a signed raw body in Express.
+  const signedLinearWebhook = request.method === "POST" &&
+    request.nextUrl.pathname === "/api/integrations/linear/webhook";
   const mutatingApi =
+    !signedLinearWebhook &&
     ["POST", "PUT", "PATCH", "DELETE"].includes(request.method) &&
     request.nextUrl.pathname.startsWith("/api");
   if (mutatingApi) {

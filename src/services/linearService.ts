@@ -13,7 +13,7 @@ export interface LinearTeam {
 }
 
 export interface LinearPostIssue {
-  issue: { identifier: string; url: string } | null;
+  issue: { identifier: string; url: string; state: string | null } | null;
   pending: boolean;
   enabled?: boolean;
 }

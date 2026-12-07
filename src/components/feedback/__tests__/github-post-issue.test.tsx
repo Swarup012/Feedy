@@ -107,7 +107,7 @@ describe.each(["inline", "drawer"] as const)("Engineering issue in the %s view",
   it("preselects Linear and creates an issue from the reviewed draft", async () => {
     mocks.postIssue.mockReset().mockResolvedValue({ issue: null, pending: false, enabled: false });
     mocks.linearPostIssue.mockResolvedValueOnce({ issue: null, pending: false, enabled: true })
-      .mockResolvedValueOnce({ issue: { identifier: "ENG-7", url: "https://linear.app/acme/issue/ENG-7/invite" }, pending: false });
+      .mockResolvedValueOnce({ issue: { identifier: "ENG-7", url: "https://linear.app/acme/issue/ENG-7/invite", state: "Ready for QA" }, pending: false });
     mocks.teams.mockResolvedValue([{ id: "eng", name: "Engineering", key: "ENG" }]);
     renderView();
     fireEvent.click(await screen.findByRole("button", { name: "Add issue" }));
@@ -126,11 +126,12 @@ describe.each(["inline", "drawer"] as const)("Engineering issue in the %s view",
       .toBe("https://linear.app/acme/issue/ENG-7/invite");
     expect(screen.queryByRole("button", { name: "Add issue" })).toBeNull();
     expect(mocks.repositories).not.toHaveBeenCalled();
+    expect(screen.getByRole("status").textContent).toBe("Ready for QA");
   });
 
   it("offers a provider picker and links a Linear identifier without a team selector", async () => {
     mocks.linearPostIssue.mockResolvedValueOnce({ issue: null, pending: false, enabled: true })
-      .mockResolvedValueOnce({ issue: { identifier: "ENG-7", url: "https://linear.app/acme/issue/ENG-7/invite" }, pending: false });
+      .mockResolvedValueOnce({ issue: { identifier: "ENG-7", url: "https://linear.app/acme/issue/ENG-7/invite", state: "Ready for QA" }, pending: false });
     renderView();
     fireEvent.click(await screen.findByRole("button", { name: "Add issue" }));
     fireEvent.change(screen.getByLabelText("Provider"), { target: { value: "linear" } });
@@ -144,15 +145,43 @@ describe.each(["inline", "drawer"] as const)("Engineering issue in the %s view",
       action: "link", reference: "ENG-7",
     }));
     expect(mocks.teams).not.toHaveBeenCalled();
+    expect(screen.getByRole("status").textContent).toBe("Ready for QA");
   });
 
   it("keeps a saved Linear link visible after disconnect and hides Add issue", async () => {
     mocks.linearPostIssue.mockResolvedValue({
-      issue: { identifier: "ENG-7", url: "https://linear.app/acme/issue/ENG-7/invite" }, pending: false, enabled: false,
+      issue: { identifier: "ENG-7", url: "https://linear.app/acme/issue/ENG-7/invite", state: null }, pending: false, enabled: false,
     });
     renderView();
     expect(await screen.findByRole("link", { name: "ENG-7" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Add issue" })).toBeNull();
+  });
+
+  it("refreshes the Linear workflow inline and keeps the issue clickable on failure", async () => {
+    const issue = { identifier: "ENG-7", url: "https://linear.app/acme/issue/ENG-7/invite" };
+    mocks.linearPostIssue.mockReset()
+      .mockResolvedValueOnce({ issue: { ...issue, state: "Ready for QA" }, pending: false })
+      .mockResolvedValueOnce({ issue: { ...issue, state: "In Progress" }, pending: false })
+      .mockResolvedValueOnce({ issue: { ...issue, state: "Customer Verification" }, pending: false })
+      .mockRejectedValueOnce(new Error("Network error"));
+    vi.useFakeTimers();
+    const visibility = vi.spyOn(document, "hidden", "get").mockReturnValue(false);
+    try {
+      await act(async () => { renderView(); });
+      expect(screen.getByRole("status").textContent).toBe("Ready for QA");
+      await act(async () => { await vi.advanceTimersByTimeAsync(30_000); });
+      expect(screen.getByRole("status").textContent).toBe("In Progress");
+      await act(async () => { await vi.advanceTimersByTimeAsync(30_000); });
+      expect(screen.getByRole("status").textContent).toBe("Customer Verification");
+      await act(async () => { await vi.advanceTimersByTimeAsync(30_000); });
+      expect(screen.getByRole("status").textContent).toBe("Linear status unavailable");
+      expect(screen.getByRole("link", { name: "ENG-7" }).getAttribute("href")).toBe(issue.url);
+      expect(mocks.postIssue).toHaveBeenCalledOnce();
+    } finally {
+      cleanup();
+      visibility.mockRestore();
+      vi.useRealTimers();
+    }
   });
 
   it("keeps the section and its requests hidden from members", async () => {

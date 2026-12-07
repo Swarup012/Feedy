@@ -117,21 +117,33 @@ export function EngineeringIssue({ orgId, postId, postTitle }: {
     return () => { active = false; };
   }, [orgId, postId]);
 
-  const hasLinkedIssue = Boolean(state?.issue);
+  const linkedProvider = state?.issue ? "github" : linearState?.issue ? "linear" : null;
   useEffect(() => {
-    if (!hasLinkedIssue) return;
+    if (!linkedProvider) return;
     let active = true;
     let timer: ReturnType<typeof setTimeout>;
 
     async function refresh() {
       if (!document.hidden) {
         try {
-          const value = await githubService.postIssue(orgId, postId);
-          if (active) setState(value);
+          if (linkedProvider === "linear") {
+            const value = await linearService.postIssue(orgId, postId);
+            if (active && value.issue) setLinearState(value);
+          } else {
+            const value = await githubService.postIssue(orgId, postId);
+            if (active) setState(value);
+          }
         } catch {
-          if (active) setState(current => current?.issue
-            ? { ...current, issue: { ...current.issue, state: null, stateReason: null } }
-            : current);
+          if (!active) return;
+          if (linkedProvider === "linear") {
+            setLinearState(current => current?.issue
+              ? { ...current, issue: { ...current.issue, state: null } }
+              : current);
+          } else {
+            setState(current => current?.issue
+              ? { ...current, issue: { ...current.issue, state: null, stateReason: null } }
+              : current);
+          }
         }
       }
       if (active) timer = setTimeout(refresh, 30_000);
@@ -142,7 +154,7 @@ export function EngineeringIssue({ orgId, postId, postTitle }: {
       active = false;
       clearTimeout(timer);
     };
-  }, [hasLinkedIssue, orgId, postId]);
+  }, [linkedProvider, orgId, postId]);
 
   async function openForm(next: IssueAction, selectedProvider: ProviderId) {
     setProvider(selectedProvider);
@@ -234,6 +246,9 @@ export function EngineeringIssue({ orgId, postId, postTitle }: {
             <a className="text-sm underline underline-offset-2 break-all" href={linearState.issue.url} target="_blank" rel="noopener noreferrer">
               {linearState.issue.identifier}
             </a>
+            <span className="text-sm text-muted-foreground" role="status">
+              {linearState.issue.state ?? "Linear status unavailable"}
+            </span>
           </div>
         ) : linearState?.pending ? (
           <>
