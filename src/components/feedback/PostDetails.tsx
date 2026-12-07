@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
-import { GitHubPostIssue } from "./GitHubPostIssue";
+import { EngineeringIssue } from "./EngineeringIssue";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -1233,7 +1233,7 @@ export function PostDetails({
           </div>
 
           {showEngineeringIssue && !isCustomHost && organization?.id && (user?.organization_role === "admin" || user?.organization_role === "owner") && (
-            <GitHubPostIssue key={`${organization.id}:${post.id}`} orgId={organization.id} postId={post.id} postTitle={post.title} />
+            <EngineeringIssue key={`${organization.id}:${post.id}`} orgId={organization.id} postId={post.id} postTitle={post.title} />
           )}
 
           {/* Status */}
