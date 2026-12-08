@@ -16,6 +16,8 @@ const h = vi.hoisted(() => ({
     slack: vi.fn(),
     github: vi.fn(),
   },
+  meetStatus: vi.fn(),
+  attach: vi.fn(),
   listSuggestions: vi.fn(),
   getAllBoards: vi.fn(),
   apiGet: vi.fn(),
@@ -23,7 +25,7 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock("next/link", () => ({
-  default: ({ children }: { children?: any }) => <span>{children}</span>,
+  default: ({ children, href }: { children?: any; href: string }) => <a href={href}>{children}</a>,
 }));
 vi.mock("@/components/ProtectedRoute", () => ({
   ProtectedRoute: ({ children }: { children?: any }) => <>{children}</>,
@@ -35,6 +37,7 @@ vi.mock("@/context/OrganizationContext", () => ({
   useOrganization: () => ({
     organization: { id: "org1", subscription_plan: "pro" },
     loading: false,
+    organizationRole: "admin",
   }),
 }));
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: h.toast }) }));
@@ -49,9 +52,13 @@ vi.mock("@/services/autopilotService", () => ({
   autopilotService: {
     listSuggestions: h.listSuggestions,
     approve: vi.fn(),
+    attach: h.attach,
     reject: vi.fn(),
     ingest: vi.fn(),
   },
+}));
+vi.mock("@/services/googleMeetService", () => ({
+  googleMeetService: { getStatus: h.meetStatus },
 }));
 vi.mock("@/services/intercomService", () => ({
   intercomService: { getStatus: h.getStatus.intercom, startConnect: vi.fn() },
@@ -93,6 +100,8 @@ function allInactive() {
 
 beforeEach(() => {
   Object.values(h.getStatus).forEach((fn) => fn.mockReset());
+  h.meetStatus.mockReset().mockResolvedValue({ available: false });
+  h.attach.mockReset().mockResolvedValue({ success: true });
   h.listSuggestions.mockReset();
   h.getAllBoards.mockReset();
   h.apiGet.mockReset();
@@ -138,6 +147,30 @@ describe("Smartflow page — loading views", () => {
     expect(screen.queryByText("Get Started with Smartflow")).toBeNull();
     expect(screen.queryByTestId("smartflow-loading")).toBeNull();
     expect(screen.getByText("Add CSV export")).toBeTruthy();
+  });
+
+  it("shows a Meet-only workspace and attaches feedback only after admin review", async () => {
+    allInactive();
+    h.meetStatus.mockResolvedValue({
+      available: true, extraction_ready: true, enabled: true, account_email: "host@example.test",
+    });
+    h.listSuggestions.mockResolvedValue({
+      data: { suggestions: [{
+        ...SUGGESTION,
+        source_platform: "google_meet",
+        possible_duplicate_post_id: "post-1",
+        meet_reference: { url: "https://meet.google.com/abc-defg-hij", started_at: SUGGESTION.created_at },
+      }, {
+        ...SUGGESTION, id: "s2", organization_id: "org2", suggested_title: "Private to another organization",
+      }] },
+    });
+    render(<AutopilotPage />);
+    expect(await screen.findByText(/please add csv export/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Meeting/ }).getAttribute("href")).toBe("https://meet.google.com/abc-defg-hij");
+    expect(screen.queryByText("Private to another organization")).toBeNull();
+    expect(h.attach).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText("Approve and attach"));
+    await waitFor(() => expect(h.attach).toHaveBeenCalledWith("org1", "s1", "post-1"));
   });
 
   it("shows the connect-apps view after resolve when nothing is connected", async () => {

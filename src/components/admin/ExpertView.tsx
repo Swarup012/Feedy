@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
+import { GoogleMeetFeedback } from './GoogleMeetFeedback';
 import { useOrganization } from '@/context/OrganizationContext';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -409,7 +410,7 @@ export function ExpertView({
   range: rangeProp,
   onRangeChange,
 }: ExpertViewProps) {
-  const { organization } = useOrganization();
+  const { organization, organizationRole } = useOrganization();
   const router = useRouter();
   const [internalRange, setInternalRange] = useState<ExpertRange>('30d');
   const controlled = rangeProp !== undefined;
@@ -529,6 +530,9 @@ export function ExpertView({
                 View all feedback
               </button>
             </div>
+            {organization?.id && ['admin', 'owner'].includes(organizationRole || '') && (
+              <GoogleMeetFeedback key={organization.id} orgId={organization.id} />
+            )}
             {loadFailed ? (
               <LoadFailedNote />
             ) : (

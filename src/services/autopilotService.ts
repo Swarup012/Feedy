@@ -1,4 +1,5 @@
 import api from '@/lib/api';
+import type { MeetingReference } from './googleMeetService';
 
 export type AutopilotSuggestionStatus = 'pending' | 'approved' | 'rejected';
 
@@ -6,6 +7,10 @@ export interface AutopilotSuggestion {
   id: string;
   organization_id: string;
   source_text: string;
+  source_platform?: string | null;
+  source?: string | null;
+  meet_reference?: MeetingReference | null;
+  meet_reviewed_post_id?: string | null;
   suggested_title: string | null;
   suggested_body: string | null;
   possible_duplicate_post_id: string | null;
@@ -72,6 +77,14 @@ export const autopilotService = {
     const response = await api.post(
       `/api/organizations/${orgId}/autopilot/suggestions/${suggestionId}/approve`,
       { board_id: boardId }
+    );
+    return response.data;
+  },
+
+  async attach(orgId: string, suggestionId: string, postId: string) {
+    const response = await api.post(
+      `/api/organizations/${orgId}/autopilot/suggestions/${suggestionId}/approve`,
+      { post_id: postId }
     );
     return response.data;
   },

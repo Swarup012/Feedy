@@ -39,6 +39,8 @@ import {
 import { WIDE_CONTAINER } from '@/lib/layout-constants';
 import { INTEGRATION_BRAND_COLORS, type IntegrationProvider } from '@/components/admin/integration-brands';
 import { IntercomUnderReviewNotice } from '@/components/admin/IntegrationCard';
+import { GoogleMeetPilot, finishGoogleMeetConnection } from '@/components/admin/GoogleMeetPilot';
+import { googleMeetService, type GoogleMeetStatus } from '@/services/googleMeetService';
 import { Skeleton } from '@/components/ui/skeleton';
 
 type StatusFilter = AutopilotSuggestionStatus | 'all';
@@ -181,12 +183,17 @@ function SmartflowSkeleton() {
 }
 
 function AutopilotPageInner() {
-  const { organization, loading: orgLoading } = useOrganization();
+  const { organization, organizationRole, loading: orgLoading } = useOrganization();
   const { toast } = useToast();
   const orgId = organization?.id;
 
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('pending');
-  const [suggestions, setSuggestions] = useState<AutopilotSuggestion[]>([]);
+  const [loadedSuggestions, setSuggestions] = useState<AutopilotSuggestion[]>([]);
+  const suggestions = loadedSuggestions.filter(suggestion => suggestion.organization_id === orgId);
+  const [meet, setMeet] = useState<{ orgId: string; status: GoogleMeetStatus } | null>(null);
+  const meetStatus = meet?.orgId === orgId ? meet?.status : undefined;
+  const [meetError, setMeetError] = useState('');
+  const [meetLoading, setMeetLoading] = useState(false);
   const [loadingList, setLoadingList] = useState(true);
 
   const [boards, setBoards] = useState<Board[]>([]);
@@ -275,6 +282,34 @@ function AutopilotPageInner() {
     checkIntegrations();
   }, [checkIntegrations]);
 
+  useEffect(() => {
+    if (!orgId || !['admin', 'owner'].includes(organizationRole || '')) {
+      setMeetLoading(false);
+      return;
+    }
+    let active = true;
+    setMeetError('');
+    setMeetLoading(true);
+    async function load(id: string) {
+      try {
+        const status = await googleMeetService.getStatus(id);
+        if (!active) return;
+        setMeet({ orgId: id, status });
+        const connected = await finishGoogleMeetConnection(id);
+        if (active && connected) setMeet({ orgId: id, status: connected });
+      } catch (error) {
+        if (active && window.location.hash.includes('meet_state')) {
+          window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+        }
+        if (active) setMeetError(error instanceof Error ? error.message : 'Google Meet connection failed.');
+      } finally {
+        if (active) setMeetLoading(false);
+      }
+    }
+    void load(orgId);
+    return () => { active = false; };
+  }, [orgId, organizationRole]);
+
   // Fetch tracked users for the username dropdown
   useEffect(() => {
     if (!orgId) return;
@@ -292,10 +327,10 @@ function AutopilotPageInner() {
     })();
   }, [orgId]);
 
-  const handleApprove = async (suggestion: AutopilotSuggestion) => {
+  const handleApprove = async (suggestion: AutopilotSuggestion, attach = false) => {
     if (!orgId) return;
     const boardId = approveBoardById[suggestion.id];
-    if (!boardId) {
+    if (!attach && !boardId) {
       toast({
         title: 'Select a board',
         description: 'Choose which board to publish this suggestion to.',
@@ -305,8 +340,12 @@ function AutopilotPageInner() {
     }
     setActionId(suggestion.id);
     try {
-      await autopilotService.approve(orgId, suggestion.id, boardId);
-      toast({ title: 'Approved', description: 'Post created on the selected board.' });
+      if (attach && suggestion.possible_duplicate_post_id) {
+        await autopilotService.attach(orgId, suggestion.id, suggestion.possible_duplicate_post_id);
+      } else {
+        await autopilotService.approve(orgId, suggestion.id, boardId);
+      }
+      toast({ title: 'Approved', description: attach ? 'Feedback attached to the existing post.' : 'Post created on the selected board.' });
       await loadSuggestions();
     } catch (err: any) {
       toast({
@@ -388,11 +427,11 @@ function AutopilotPageInner() {
 
   // Connection check unresolved — decide the view only after it resolves,
   // so users never flash the wrong screen.
-  if (loadingIntegrations) {
+  if (loadingIntegrations || meetLoading) {
     return <SmartflowSkeleton />;
   }
 
-  if (integrationsError) {
+  if (integrationsError && !meetStatus?.available && !suggestions.some(s => s.meet_reference)) {
     return (
       <div className={`${WIDE_CONTAINER} h-full flex items-center justify-center py-6 bg-background`}>
         <div className="flex max-w-sm flex-col items-center gap-3 text-center">
@@ -406,7 +445,12 @@ function AutopilotPageInner() {
     );
   }
 
-  const hasConnectedIntegrations = connectedProviders.size > 0;
+  const meetControl = meetStatus && ['admin', 'owner'].includes(organizationRole || '') && (
+    <GoogleMeetPilot key={orgId} orgId={orgId} status={meetStatus} connectionError={meetError}
+      onChange={status => setMeet({ orgId, status })} />
+  );
+  const hasConnectedIntegrations = connectedProviders.size > 0 || Boolean(meetStatus?.account_email) ||
+    suggestions.some(suggestion => suggestion.source_platform === 'google_meet');
   const starterLimitReached = currentPlan !== 'pro' && connectedProviders.size >= 1;
 
   if (!loadingIntegrations && !hasConnectedIntegrations) {
@@ -445,6 +489,7 @@ function AutopilotPageInner() {
             })}
           </div>
           <IntercomUnderReviewNotice className="mt-3 max-w-lg" />
+          {meetControl}
         </PaidFeatureGate>
       </div>
     );
@@ -473,6 +518,7 @@ function AutopilotPageInner() {
       </header>
 
       <PaidFeatureGate featureName="Smartflow" feature="autopilot_manual">
+      {meetControl}
       <div className="flex-1 min-h-0 grid grid-cols-[1.5fr_1fr] gap-6 items-start overflow-hidden">
         {/* Left: Queue (scrollable) */}
         <section className="overflow-y-auto max-h-[calc(100vh-10rem)]">
@@ -523,7 +569,7 @@ function AutopilotPageInner() {
                 {filteredSuggestions.map((s) => {
                   const busy = actionId === s.id;
                   const isPending = s.status === 'pending';
-                  const dotColor = SOURCE_DOT[s.source || ''] || 'bg-slate-400';
+                  const dotColor = SOURCE_DOT[s.source_platform || s.source || ''] || 'bg-slate-400';
                   return (
                     <li key={s.id} className="group py-4">
                       <div className="flex items-start gap-3">
@@ -533,9 +579,9 @@ function AutopilotPageInner() {
                         {/* Content */}
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
-                            {s.source && (
+                            {(s.source_platform || s.source) && (
                               <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                                {s.source}
+                                {s.meet_reference ? 'Google Meet' : s.source || s.source_platform}
                               </span>
                             )}
                           </div>
@@ -543,9 +589,22 @@ function AutopilotPageInner() {
                             {s.suggested_title || 'Untitled suggestion'}
                           </h3>
                           {s.suggested_body && (
-                            <p className="mt-1 text-xs leading-relaxed text-muted-foreground line-clamp-1">
+                            <p className={`mt-1 break-words text-xs leading-relaxed text-muted-foreground ${s.meet_reference ? '' : 'line-clamp-1'}`}>
                               {s.suggested_body}
                             </p>
+                          )}
+                          {s.meet_reference && (
+                            <div className="mt-2 space-y-1 text-xs text-muted-foreground">
+                              <blockquote className="break-words border-l-2 pl-2">“{s.source_text}”</blockquote>
+                              <a className="font-medium text-primary hover:underline" href={s.meet_reference.url}
+                                target="_blank" rel="noreferrer">
+                                Meeting · {formatDate(s.meet_reference.started_at)}
+                              </a>
+                              {s.meet_reviewed_post_id && (
+                                <Link className="ml-3 text-primary hover:underline"
+                                  href={`/admin/feedback?post=${s.meet_reviewed_post_id}`}>View reviewed post</Link>
+                              )}
+                            </div>
                           )}
                           {s.possible_duplicate_post_id && (
                             <Link
@@ -558,14 +617,14 @@ function AutopilotPageInner() {
                           )}
 
                           {/* Source text expandable */}
-                          <details className="mt-2 text-xs text-muted-foreground">
+                          {!s.meet_reference && <details className="mt-2 text-xs text-muted-foreground">
                             <summary className="cursor-pointer select-none hover:text-foreground transition-colors">
                               View source text
                             </summary>
                             <pre className="mt-2 max-h-36 overflow-auto whitespace-pre-wrap rounded-lg bg-muted/50 border p-3 font-mono text-[11px] leading-relaxed">
                               {s.source_text}
                             </pre>
-                          </details>
+                          </details>}
 
                           {/* Board select + actions (pending only) */}
                           {isPending && (
@@ -590,6 +649,11 @@ function AutopilotPageInner() {
                                   ))}
                                 </SelectContent>
                               </Select>
+                              {s.meet_reference && s.possible_duplicate_post_id && (
+                                <Button size="sm" variant="outline" disabled={busy} onClick={() => void handleApprove(s, true)}>
+                                  Approve and attach
+                                </Button>
+                              )}
                             </div>
                           )}
                         </div>
@@ -617,7 +681,7 @@ function AutopilotPageInner() {
                                   {busy ? (
                                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
                                   ) : (
-                                    'Approve'
+                                    s.meet_reference ? 'Approve and create post' : 'Approve'
                                   )}
                                 </button>
                               </>

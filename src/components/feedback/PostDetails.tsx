@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import { GoogleMeetFeedback } from "@/components/admin/GoogleMeetFeedback";
 import { EngineeringIssue } from "./EngineeringIssue";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -1234,6 +1235,10 @@ export function PostDetails({
 
           {showEngineeringIssue && !isCustomHost && organization?.id && (user?.organization_role === "admin" || user?.organization_role === "owner") && (
             <EngineeringIssue key={`${organization.id}:${post.id}`} orgId={organization.id} postId={post.id} postTitle={post.title} />
+          )}
+
+          {showEngineeringIssue && !isCustomHost && organization?.id && ['admin', 'owner'].includes(user?.organization_role || '') && (
+            <GoogleMeetFeedback key={`meet:${organization.id}:${post.id}`} orgId={organization.id} postId={post.id} />
           )}
 
           {/* Status */}
