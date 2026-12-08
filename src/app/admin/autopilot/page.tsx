@@ -38,7 +38,7 @@ import {
 } from 'lucide-react';
 import { WIDE_CONTAINER } from '@/lib/layout-constants';
 import { INTEGRATION_BRAND_COLORS, type IntegrationProvider } from '@/components/admin/integration-brands';
-import { IntercomUnderReviewNotice } from '@/components/admin/IntegrationCard';
+import { IntercomUnderReviewNotice, SmartFlowSourceTile } from '@/components/admin/IntegrationCard';
 import { GoogleMeetPilot, useGoogleMeetConnection } from '@/components/admin/GoogleMeetPilot';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -436,29 +436,14 @@ function AutopilotPageInner() {
             {INTEGRATION_PROVIDERS.map((provider) => {
               const Icon = provider.icon;
               return (
-                <button
-                  key={provider.key}
-                  type="button"
-                  onClick={() => provider.startConnect(orgId)}
-                  className="group flex items-center gap-3 rounded-xl border bg-card px-4 py-2.5 text-left transition-colors hover:border-primary/40 hover:bg-primary/5 cursor-pointer"
-                >
-                  <div
-                    className="h-8 w-8 rounded-lg flex items-center justify-center shrink-0"
-                    style={{ backgroundColor: `${INTEGRATION_BRAND_COLORS[provider.key]}15` }}
-                  >
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-sm font-semibold group-hover:text-primary transition-colors">
-                      {provider.name}
-                    </div>
-                  </div>
-                </button>
+                <SmartFlowSourceTile key={provider.key} name={provider.name}
+                  icon={<Icon className="h-5 w-5" />} brandColor={INTEGRATION_BRAND_COLORS[provider.key]}
+                  onConnect={() => provider.startConnect(orgId)} />
               );
             })}
+            {meetControl}
           </div>
           <IntercomUnderReviewNotice className="mt-3 max-w-lg" />
-          {meetControl}
         </PaidFeatureGate>
       </div>
     );
@@ -487,7 +472,8 @@ function AutopilotPageInner() {
       </header>
 
       <PaidFeatureGate featureName="Smartflow" feature="autopilot_manual">
-      {meetControl}
+      {meetStatus?.account_email && <div className="mb-4">{meetControl}</div>}
+      {!meetStatus?.account_email && meetError && <p role="alert" className="mb-4 text-xs text-destructive">{meetError}</p>}
       <div className="flex-1 min-h-0 grid grid-cols-[1.5fr_1fr] gap-6 items-start overflow-hidden">
         {/* Left: Queue (scrollable) */}
         <section className="overflow-y-auto max-h-[calc(100vh-10rem)]">

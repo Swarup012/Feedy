@@ -173,6 +173,15 @@ describe("Smartflow page — loading views", () => {
     await waitFor(() => expect(h.attach).toHaveBeenCalledWith("org1", "s1", "post-1"));
   });
 
+  it("lists Google Meet alongside the other source tiles when the pilot is available", async () => {
+    allInactive();
+    h.meetStatus.mockResolvedValue({ available: true, account_email: null });
+    render(<AutopilotPage />);
+    const meetTile = await screen.findByRole("button", { name: "Google Meet" });
+    const slackTile = screen.getByRole("button", { name: /Slack/ });
+    expect(meetTile.className).toBe(slackTile.className);
+  });
+
   it("shows the connect-apps view after resolve when nothing is connected", async () => {
     allInactive();
 

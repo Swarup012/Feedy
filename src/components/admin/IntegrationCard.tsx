@@ -301,6 +301,24 @@ export function IntegrationCardConnected({
   );
 }
 
+export function SmartFlowSourceTile({ name, icon, brandColor, onConnect, disabled }: {
+  name: string;
+  icon: ReactNode;
+  brandColor: string;
+  onConnect: () => void;
+  disabled?: boolean;
+}) {
+  return (
+    <button type="button" onClick={onConnect} disabled={disabled}
+      className="group flex items-center gap-3 rounded-xl border bg-card px-4 py-2.5 text-left transition-colors hover:border-primary/40 hover:bg-primary/5 cursor-pointer disabled:opacity-50">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg" style={{ backgroundColor: `${brandColor}15` }}>
+        {icon}
+      </span>
+      <span className="min-w-0 text-sm font-semibold transition-colors group-hover:text-primary">{name}</span>
+    </button>
+  );
+}
+
 /* ── Add Integration Row ── */
 
 export interface IntegrationCardAddProps {

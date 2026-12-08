@@ -4,6 +4,10 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Video } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import {
+  IntegrationCardAdd, IntegrationCardConnected, IntegrationDisconnectButton,
+  IntegrationPopoverSection, SmartFlowSourceTile,
+} from '@/components/admin/IntegrationCard';
 import { googleMeetService, type GoogleMeetStatus, type GoogleMeetSurface } from '@/services/googleMeetService';
 
 const proofKey = (orgId: string) => `google-meet-oauth:${orgId}`;
@@ -105,37 +109,34 @@ export function GoogleMeetPilot({ orgId, status, onChange, connectionError, surf
     });
   }
 
-  return (
-    <section className="my-3 rounded-xl border bg-card px-4 py-3" aria-label="Google Meet pilot">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="shrink-0 rounded-lg bg-muted p-2 text-muted-foreground"><Video className="size-4" aria-hidden="true" /></div>
-          <div className="min-w-0">
-            <h2 className="text-sm font-semibold">Google Meet</h2>
-            <p className="break-words text-xs text-muted-foreground" role="status">
-              {status.account_email
-                ? `${status.account_email} · ${status.reconnect_required ? 'Reconnect required' : status.enabled && status.available && status.extraction_ready ? 'Capture on' : 'Capture paused'}`
-                : 'Capture requests from new transcripts of customer calls you host.'}
-            </p>
-          </div>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {status.available && (!status.account_email || status.reconnect_required) && (
-            <Button size="sm" variant="outline" disabled={busy} onClick={connect}>
-              {status.reconnect_required ? 'Reconnect' : 'Connect Google account'}
-            </Button>
-          )}
-          {status.enabled && (
-            <Button size="sm" variant="outline" disabled={busy}
-              onClick={() => void update(() => googleMeetService.setCapture(orgId, false, []))}>Pause capture</Button>
-          )}
-          {status.account_email && (
-            <Button size="sm" variant="ghost" disabled={busy}
-              onClick={() => void update(() => googleMeetService.disconnect(orgId))}>Disconnect</Button>
-          )}
-        </div>
+  const brandColor = '#00897B';
+  const icon = <Video className="h-5 w-5" style={{ color: brandColor }} aria-hidden="true" />;
+  const feedback = error || connectionError;
+  if (!status.account_email) {
+    return (
+      <div className={surface === 'smart-flow' ? 'grid' : undefined} aria-label="Google Meet pilot" role="region">
+        {surface === 'smart-flow' ? (
+          <SmartFlowSourceTile name="Google Meet" icon={icon} brandColor={brandColor} onConnect={connect} disabled={busy} />
+        ) : (
+          <IntegrationCardAdd name="Google Meet" icon={icon} brandColor={brandColor} onConnect={connect} disabled={busy}
+            description="Capture requests from new transcripts of customer calls you host." />
+        )}
+        {feedback && <p role="alert" className="text-xs text-destructive">{feedback}</p>}
       </div>
+    );
+  }
 
+  const capturing = status.enabled && status.available && status.extraction_ready;
+  const settings = (
+    <IntegrationPopoverSection label="Transcript capture">
+      <p className="intg-desc">Google Meet creates drafts for manual review in Smart Flow.</p>
+      {status.enabled && (
+        <Button size="sm" variant="outline" disabled={busy}
+          onClick={() => void update(() => googleMeetService.setCapture(orgId, false, []))}>Pause capture</Button>
+      )}
+      {status.available && status.reconnect_required && (
+        <Button size="sm" variant="outline" disabled={busy} onClick={connect}>Reconnect</Button>
+      )}
       {status.account_email && !status.enabled && !status.reconnect_required && (
         status.available && status.extraction_ready ? (
           <form className="mt-3 space-y-2 border-t pt-3 text-xs" onSubmit={(event) => {
@@ -162,7 +163,20 @@ export function GoogleMeetPilot({ orgId, status, onChange, connectionError, surf
         Faddy uses Google Workspace data in accordance with Google’s Limited Use requirements.{' '}
         <Link href="/policy/privacy" className="underline">Privacy policy</Link>
       </p>
-      {(error || connectionError) && <p role="alert" className="mt-2 text-xs text-destructive">{error || connectionError}</p>}
+      {error && <p role="alert" className="mt-2 text-xs text-destructive">{error}</p>}
+    </IntegrationPopoverSection>
+  );
+
+  return (
+    <section aria-label="Google Meet pilot">
+      <IntegrationCardConnected name="Google Meet" icon={icon} brandColor={brandColor}
+        status={status.reconnect_required ? 'error' : capturing ? 'active' : null}
+        statusText={status.reconnect_required ? 'Reconnect required' : capturing ? 'Capture on' : 'Capture paused'}
+        subtitle={status.account_email} settingsContent={settings}
+        tag={<span className="integrations-tag">Source</span>}
+        footerContent={<IntegrationDisconnectButton onClick={() => void update(() => googleMeetService.disconnect(orgId))}
+          loading={busy} />} />
+      {connectionError && <p role="alert" className="text-xs text-destructive">{connectionError}</p>}
     </section>
   );
 }

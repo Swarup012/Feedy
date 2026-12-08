@@ -315,7 +315,12 @@ describe('Google Meet source', () => {
     const card = await screen.findByRole('region', { name: 'Google Meet pilot' });
     const section = screen.getByRole('heading', { name: account ? 'Connected' : 'Sources' }).closest('section');
     expect(section?.contains(card)).toBe(true);
-    expect(within(card).getByRole('button', { name: account ? 'Pause capture' : 'Connect Google account' })).toBeTruthy();
+    if (account) {
+      fireEvent.click(within(card).getByRole('button', { name: 'Manage Google Meet settings' }));
+      expect(screen.getByRole('button', { name: 'Pause capture' })).toBeTruthy();
+    } else {
+      expect(within(card).getByRole('button', { name: 'Connect' })).toBeTruthy();
+    }
   });
 });
 
