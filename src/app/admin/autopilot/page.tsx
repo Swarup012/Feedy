@@ -227,6 +227,12 @@ function AutopilotPageInner() {
     }
   }, [orgId, toast]);
 
+  useEffect(() => {
+    if (meetStatus?.history_import_status === 'completed' || meetStatus?.history_import_status === 'failed') {
+      void loadSuggestions();
+    }
+  }, [meetStatus?.history_import_status, loadSuggestions]);
+
   const filteredSuggestions = statusFilter === 'all'
     ? suggestions
     : suggestions.filter((s) => s.status === statusFilter);

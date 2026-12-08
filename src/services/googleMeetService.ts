@@ -9,6 +9,7 @@ export interface GoogleMeetStatus {
   enabled: boolean;
   reconnect_required: boolean;
   internal_domains: string[];
+  history_import_status?: 'queued' | 'running' | 'completed' | 'failed' | null;
 }
 
 export interface MeetingReference {
@@ -37,6 +38,9 @@ export const googleMeetService = {
   },
   async setCapture(orgId: string, enabled: boolean, domains: string[]) {
     return (await api.patch<GoogleMeetStatus>(path(orgId), { enabled, consent: enabled, internal_domains: domains })).data;
+  },
+  async importHistory(orgId: string) {
+    return (await api.post<GoogleMeetStatus>(`${path(orgId)}/history-import`, { consent: true })).data;
   },
   async disconnect(orgId: string) {
     return (await api.delete<GoogleMeetStatus>(path(orgId))).data;

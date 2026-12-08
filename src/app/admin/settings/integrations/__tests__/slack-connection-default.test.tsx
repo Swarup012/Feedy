@@ -19,13 +19,14 @@ import { Children } from 'react';
 const h = vi.hoisted(() => ({
   toast: vi.fn(),
   meetStatus: vi.fn(),
+  importHistory: vi.fn(),
 }));
 
 // ── module mocks (hoisted before page import) ─────────────────────────
 vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: h.toast }) }));
 vi.mock('@/config/plans', () => ({ resolvePlan: () => 'pro' }));
 vi.mock('@/lib/api', () => ({ isPlanUpgradeRequired: () => false }));
-vi.mock('@/services/googleMeetService', () => ({ googleMeetService: { getStatus: h.meetStatus } }));
+vi.mock('@/services/googleMeetService', () => ({ googleMeetService: { getStatus: h.meetStatus, importHistory: h.importHistory } }));
 vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams() }));
 vi.mock('@/context/OrganizationContext', () => ({
   useOrganization: () => ({ organization: { id: 'org-1' }, organizationRole: 'admin', loading: false }),
@@ -307,6 +308,21 @@ beforeEach(() => {
 
 // ── 1 + 3: fan-out confirmation, confirm/cancel, list reflects DB ─────
 describe('Google Meet source', () => {
+  it('queues a 10-day import only after the admin confirms permission', async () => {
+    const status = { available: true, extraction_ready: true, account_email: 'host@example.test', enabled: true };
+    h.meetStatus.mockResolvedValue(status);
+    h.importHistory.mockResolvedValue({ ...status, history_import_status: 'queued' });
+    render(<IntegrationsSettingsPage />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Manage Google Meet settings' }));
+    const button = screen.getByRole('button', { name: 'Import past 10 days' }) as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    fireEvent.click(screen.getByLabelText(/permission to process eligible calls from the past 10 days/));
+    fireEvent.click(button);
+    expect(await screen.findByText(/Import queued/)).toBeTruthy();
+    expect(h.importHistory).toHaveBeenCalledWith('org-1');
+    expect(button.disabled).toBe(true);
+  });
+
   it.each([null, 'host@example.test'])('places the card in the section for account %s', async (account) => {
     h.meetStatus.mockResolvedValue({
       available: true, extraction_ready: true, account_email: account, enabled: Boolean(account), internal_domains: [],

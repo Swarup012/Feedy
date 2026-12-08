@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import {
@@ -60,11 +60,15 @@ export function useGoogleMeetConnection(orgId?: string) {
     return () => { active = false; };
   }, [orgId]);
 
+  const onChange = useCallback((status: GoogleMeetStatus) => {
+    if (orgId) setRecord({ orgId, status });
+  }, [orgId]);
+
   return {
     status: orgId && record?.orgId === orgId ? record.status : undefined,
     connectionError,
     loading,
-    onChange: (status: GoogleMeetStatus) => { if (orgId) setRecord({ orgId, status }); },
+    onChange,
   };
 }
 
@@ -77,8 +81,32 @@ export function GoogleMeetPilot({ orgId, status, onChange, connectionError, surf
 }) {
   const [domains, setDomains] = useState('');
   const [consent, setConsent] = useState(false);
+  const [historyConsent, setHistoryConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const historyStatus = status.history_import_status;
+  const historyPending = historyStatus === 'queued' || historyStatus === 'running';
+
+  useEffect(() => {
+    if (!historyPending || busy) return;
+    let active = true;
+    let timer: ReturnType<typeof setTimeout>;
+    async function refresh() {
+      try {
+        const next = await googleMeetService.getStatus(orgId);
+        if (active) {
+          setError('');
+          onChange(next);
+        }
+      } catch {
+        if (active) setError('Could not refresh import status. Trying again…');
+      }
+      if (active) timer = setTimeout(refresh, 5000);
+    }
+    timer = setTimeout(refresh, 5000);
+    return () => { active = false; clearTimeout(timer); };
+  }, [busy, historyPending, orgId, onChange]);
+
   if (!status.available && !status.account_email) return null;
 
   async function update(operation: () => Promise<GoogleMeetStatus | void>) {
@@ -89,6 +117,7 @@ export function GoogleMeetPilot({ orgId, status, onChange, connectionError, surf
       if (nextStatus) {
         onChange(nextStatus);
         setConsent(false);
+        setHistoryConsent(false);
         setDomains('');
       }
     } catch (err) {
@@ -160,6 +189,31 @@ export function GoogleMeetPilot({ orgId, status, onChange, connectionError, surf
             <Button size="sm" type="submit" disabled={!consent || busy}>{busy ? 'Saving…' : 'Enable capture'}</Button>
           </form>
         ) : <p className="mt-2 text-xs text-muted-foreground">Transcript capture is awaiting approval for this deployment.</p>
+      )}
+      {capturing && (
+        <form className="mt-3 space-y-2 border-t pt-3 text-xs" onSubmit={event => {
+          event.preventDefault();
+          if (historyConsent && !historyPending) void update(() => googleMeetService.importHistory(orgId));
+        }}>
+          {historyStatus && (
+            <p role="status">
+              {historyStatus === 'queued' && 'Import queued for the next scheduled check.'}
+              {historyStatus === 'running' && 'Checking the past 10 days for eligible transcripts…'}
+              {historyStatus === 'completed' && 'Import complete. Review any new drafts in Smart Flow.'}
+              {historyStatus === 'failed' && 'Import could not finish. You can retry without duplicating completed drafts.'}
+            </p>
+          )}
+          {!historyPending && (
+            <label className="flex items-start gap-2">
+              <input type="checkbox" checked={historyConsent} onChange={event => setHistoryConsent(event.target.checked)} disabled={busy} />
+              <span>I have permission to process eligible calls from the past 10 days.</span>
+            </label>
+          )}
+          <Button size="sm" variant="outline" type="submit" disabled={!historyConsent || historyPending || busy}>
+            Import past 10 days
+          </Button>
+          <div><Link className="underline" href="/admin/autopilot">Review drafts in Smart Flow</Link></div>
+        </form>
       )}
       <p className="mt-2 text-xs text-muted-foreground">
         Faddy uses Google Workspace data in accordance with Google’s Limited Use requirements.{' '}
