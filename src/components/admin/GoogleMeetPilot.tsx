@@ -1,15 +1,15 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Video } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { googleMeetService, type GoogleMeetStatus } from '@/services/googleMeetService';
+import { googleMeetService, type GoogleMeetStatus, type GoogleMeetSurface } from '@/services/googleMeetService';
 
 const proofKey = (orgId: string) => `google-meet-oauth:${orgId}`;
 const base64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
-export async function finishGoogleMeetConnection(orgId: string) {
+async function finishGoogleMeetConnection(orgId: string) {
   const payload = new URLSearchParams(window.location.hash.slice(1));
   const state = payload.get('meet_state');
   if (!state) return null;
@@ -26,11 +26,51 @@ function message(error: unknown) {
   return response.response?.data?.message || (error instanceof Error ? error.message : 'Google Meet request failed.');
 }
 
-export function GoogleMeetPilot({ orgId, status, onChange, connectionError }: {
+export function useGoogleMeetConnection(orgId?: string) {
+  const [record, setRecord] = useState<{ orgId: string; status: GoogleMeetStatus } | null>(null);
+  const [connectionError, setConnectionError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!orgId) {
+      setLoading(false);
+      return;
+    }
+    const id = orgId;
+    let active = true;
+    setConnectionError('');
+    setLoading(true);
+    async function load() {
+      try {
+        const status = await googleMeetService.getStatus(id);
+        if (!active) return;
+        setRecord({ orgId: id, status });
+        const connected = await finishGoogleMeetConnection(id);
+        if (active && connected) setRecord({ orgId: id, status: connected });
+      } catch (error) {
+        if (active) setConnectionError(message(error));
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    void load();
+    return () => { active = false; };
+  }, [orgId]);
+
+  return {
+    status: orgId && record?.orgId === orgId ? record.status : undefined,
+    connectionError,
+    loading,
+    onChange: (status: GoogleMeetStatus) => { if (orgId) setRecord({ orgId, status }); },
+  };
+}
+
+export function GoogleMeetPilot({ orgId, status, onChange, connectionError, surface = 'smart-flow' }: {
   orgId: string;
   status: GoogleMeetStatus;
   onChange: (status: GoogleMeetStatus) => void;
   connectionError?: string;
+  surface?: GoogleMeetSurface;
 }) {
   const [domains, setDomains] = useState('');
   const [consent, setConsent] = useState(false);
@@ -59,7 +99,7 @@ export function GoogleMeetPilot({ orgId, status, onChange, connectionError }: {
     void update(async () => {
       const proof = base64url(crypto.getRandomValues(new Uint8Array(32)));
       const hashed = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(proof));
-      const { url } = await googleMeetService.connect(orgId, base64url(new Uint8Array(hashed)));
+      const { url } = await googleMeetService.connect(orgId, base64url(new Uint8Array(hashed)), surface);
       sessionStorage.setItem(proofKey(orgId), proof);
       window.location.assign(url);
     });

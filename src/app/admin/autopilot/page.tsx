@@ -39,8 +39,7 @@ import {
 import { WIDE_CONTAINER } from '@/lib/layout-constants';
 import { INTEGRATION_BRAND_COLORS, type IntegrationProvider } from '@/components/admin/integration-brands';
 import { IntercomUnderReviewNotice } from '@/components/admin/IntegrationCard';
-import { GoogleMeetPilot, finishGoogleMeetConnection } from '@/components/admin/GoogleMeetPilot';
-import { googleMeetService, type GoogleMeetStatus } from '@/services/googleMeetService';
+import { GoogleMeetPilot, useGoogleMeetConnection } from '@/components/admin/GoogleMeetPilot';
 import { Skeleton } from '@/components/ui/skeleton';
 
 type StatusFilter = AutopilotSuggestionStatus | 'all';
@@ -190,10 +189,8 @@ function AutopilotPageInner() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('pending');
   const [loadedSuggestions, setSuggestions] = useState<AutopilotSuggestion[]>([]);
   const suggestions = loadedSuggestions.filter(suggestion => suggestion.organization_id === orgId);
-  const [meet, setMeet] = useState<{ orgId: string; status: GoogleMeetStatus } | null>(null);
-  const meetStatus = meet?.orgId === orgId ? meet?.status : undefined;
-  const [meetError, setMeetError] = useState('');
-  const [meetLoading, setMeetLoading] = useState(false);
+  const { status: meetStatus, loading: meetLoading, connectionError: meetError, onChange: updateMeetStatus } =
+    useGoogleMeetConnection(['admin', 'owner'].includes(organizationRole || '') ? orgId : undefined);
   const [loadingList, setLoadingList] = useState(true);
 
   const [boards, setBoards] = useState<Board[]>([]);
@@ -281,34 +278,6 @@ function AutopilotPageInner() {
   useEffect(() => {
     checkIntegrations();
   }, [checkIntegrations]);
-
-  useEffect(() => {
-    if (!orgId || !['admin', 'owner'].includes(organizationRole || '')) {
-      setMeetLoading(false);
-      return;
-    }
-    let active = true;
-    setMeetError('');
-    setMeetLoading(true);
-    async function load(id: string) {
-      try {
-        const status = await googleMeetService.getStatus(id);
-        if (!active) return;
-        setMeet({ orgId: id, status });
-        const connected = await finishGoogleMeetConnection(id);
-        if (active && connected) setMeet({ orgId: id, status: connected });
-      } catch (error) {
-        if (active && window.location.hash.includes('meet_state')) {
-          window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
-        }
-        if (active) setMeetError(error instanceof Error ? error.message : 'Google Meet connection failed.');
-      } finally {
-        if (active) setMeetLoading(false);
-      }
-    }
-    void load(orgId);
-    return () => { active = false; };
-  }, [orgId, organizationRole]);
 
   // Fetch tracked users for the username dropdown
   useEffect(() => {
@@ -447,7 +416,7 @@ function AutopilotPageInner() {
 
   const meetControl = meetStatus && ['admin', 'owner'].includes(organizationRole || '') && (
     <GoogleMeetPilot key={orgId} orgId={orgId} status={meetStatus} connectionError={meetError}
-      onChange={status => setMeet({ orgId, status })} />
+      onChange={updateMeetStatus} />
   );
   const hasConnectedIntegrations = connectedProviders.size > 0 || Boolean(meetStatus?.account_email) ||
     suggestions.some(suggestion => suggestion.source_platform === 'google_meet');

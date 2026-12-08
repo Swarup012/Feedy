@@ -18,15 +18,17 @@ import { Children } from 'react';
 // ── hoisted spies ─────────────────────────────────────────────────────
 const h = vi.hoisted(() => ({
   toast: vi.fn(),
+  meetStatus: vi.fn(),
 }));
 
 // ── module mocks (hoisted before page import) ─────────────────────────
 vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: h.toast }) }));
 vi.mock('@/config/plans', () => ({ resolvePlan: () => 'pro' }));
 vi.mock('@/lib/api', () => ({ isPlanUpgradeRequired: () => false }));
+vi.mock('@/services/googleMeetService', () => ({ googleMeetService: { getStatus: h.meetStatus } }));
 vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams() }));
 vi.mock('@/context/OrganizationContext', () => ({
-  useOrganization: () => ({ organization: { id: 'org-1' }, loading: false }),
+  useOrganization: () => ({ organization: { id: 'org-1' }, organizationRole: 'admin', loading: false }),
 }));
 vi.mock('@/components/ProtectedRoute', () => ({
   ProtectedRoute: ({ children }: any) => <>{children}</>,
@@ -297,12 +299,26 @@ function boardSelects() {
 }
 
 beforeEach(() => {
+  h.meetStatus.mockReset().mockResolvedValue({ available: false });
   cleanup();
   vi.clearAllMocks();
   setupDb();
 });
 
 // ── 1 + 3: fan-out confirmation, confirm/cancel, list reflects DB ─────
+describe('Google Meet source', () => {
+  it.each([null, 'host@example.test'])('places the card in the section for account %s', async (account) => {
+    h.meetStatus.mockResolvedValue({
+      available: true, extraction_ready: true, account_email: account, enabled: Boolean(account), internal_domains: [],
+    });
+    render(<IntegrationsSettingsPage />);
+    const card = await screen.findByRole('region', { name: 'Google Meet pilot' });
+    const section = screen.getByRole('heading', { name: account ? 'Connected' : 'Sources' }).closest('section');
+    expect(section?.contains(card)).toBe(true);
+    expect(within(card).getByRole('button', { name: account ? 'Pause capture' : 'Connect Google account' })).toBeTruthy();
+  });
+});
+
 describe('connection-level Automatic Mode + Board fan-out', () => {
   it('shows the confirmation dialog, cancel leaves all mappings untouched', async () => {
     await renderPage();

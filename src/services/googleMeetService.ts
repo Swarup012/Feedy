@@ -1,5 +1,7 @@
 import api from '@/lib/api';
 
+export type GoogleMeetSurface = 'smart-flow' | 'integrations';
+
 export interface GoogleMeetStatus {
   available: boolean;
   extraction_ready: boolean;
@@ -27,8 +29,8 @@ export const googleMeetService = {
   async getStatus(orgId: string) {
     return (await api.get<GoogleMeetStatus>(path(orgId))).data;
   },
-  async connect(orgId: string, challenge: string) {
-    return (await api.post<{ url: string }>(`${path(orgId)}/connect`, { challenge, origin: window.location.origin })).data;
+  async connect(orgId: string, challenge: string, surface: GoogleMeetSurface) {
+    return (await api.post<{ url: string }>(`${path(orgId)}/connect`, { challenge, origin: window.location.origin, surface })).data;
   },
   async complete(orgId: string, code: string, state: string, proof: string) {
     return (await api.post<GoogleMeetStatus>(`${path(orgId)}/complete`, { code, state, proof })).data;

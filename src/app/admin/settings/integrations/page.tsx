@@ -1,5 +1,6 @@
 'use client';
 
+import { GoogleMeetPilot, useGoogleMeetConnection } from '@/components/admin/GoogleMeetPilot';
 import { linearService, type LinearStatus } from '@/services/linearService';
 import { zapierConnection, type ZapierHookSummary } from '@/services/zapierConnection';
 
@@ -91,10 +92,11 @@ const LinearIcon = ({ className }: { className?: string }) => (
 );
 
 function IntegrationsPageInner() {
-  const { organization, loading: orgLoading } = useOrganization();
+  const { organization, organizationRole, loading: orgLoading } = useOrganization();
   const { toast } = useToast();
   const searchParams = useSearchParams();
   const orgId = organization?.id;
+  const meet = useGoogleMeetConnection(['admin', 'owner'].includes(organizationRole || '') ? orgId : undefined);
   const currentPlan = resolvePlan(organization);
 
   const [intercomStatus, setIntercomStatus] = useState<IntercomStatus | null>(null);
@@ -893,7 +895,12 @@ function IntegrationsPageInner() {
 
   const activeCount = [isDiscordActive, isIntercomActive, isSlackActive, isGithubActive, linear?.status === 'active', zapierActive].filter(Boolean).length;
   const starterLimitReached = currentPlan !== 'pro' && activeCount >= 1;
-  const hasConnectedSources = [isDiscordActive, isIntercomActive, isSlackActive, isGithubActive, zapierActive].some(Boolean);
+  const hasConnectedSources = [isDiscordActive, isIntercomActive, isSlackActive, isGithubActive, zapierActive, meet.status?.account_email].some(Boolean);
+
+  const meetCard = meet.status && (
+    <GoogleMeetPilot key={orgId} orgId={orgId} status={meet.status}
+      connectionError={meet.connectionError} onChange={meet.onChange} surface="integrations" />
+  );
 
   return (
     <div className="integrations-layout integrations-page space-y-6">
@@ -1341,7 +1348,8 @@ function IntegrationsPageInner() {
                     }
                   />
                 )}
-              {!hasConnectedSources && (
+              {meet.status?.account_email && meetCard}
+              {!hasConnectedSources && !meet.loading && (
                 <p className="integrations-empty">Nothing connected yet.</p>
               )}
             </div>
@@ -1358,6 +1366,7 @@ function IntegrationsPageInner() {
             )}
 
             <div className="integrations-list">
+              {!meet.status?.account_email && meetCard}
               {!isDiscordActive && (
                 <IntegrationCardAdd
                   name="Discord"
