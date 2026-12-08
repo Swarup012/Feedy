@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Video } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   IntegrationCardAdd, IntegrationCardConnected, IntegrationDisconnectButton,
@@ -109,8 +108,11 @@ export function GoogleMeetPilot({ orgId, status, onChange, connectionError, surf
     });
   }
 
-  const brandColor = '#00897B';
-  const icon = <Video className="h-5 w-5" style={{ color: brandColor }} aria-hidden="true" />;
+  const brandColor = '#F9AB00';
+  const icon = (
+    <img src="https://knowledge.workspace.google.com/static/images/icons/product/meet.svg"
+      alt="" width={20} height={20} referrerPolicy="no-referrer" className="h-5 w-5 object-contain" />
+  );
   const feedback = error || connectionError;
   if (!status.account_email) {
     return (
