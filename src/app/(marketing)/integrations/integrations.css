@@ -167,6 +167,21 @@
 .in-logo--lg { width: 32px; height: 32px; }
 .in-logo--lg img { width: 32px; height: 32px; }
 
+.in-tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 var(--space-xs);
+  border: 1px solid var(--color-rule-2);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--color-ink-2);
+  white-space: nowrap;
+}
+
 /* ── Index rows ─────────────────────────────────────────────────────────── */
 .in-index {
   padding-block: var(--section-gap);
@@ -208,6 +223,11 @@
 }
 .in-tool__features li {
   padding-block: var(--space-2xs);
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+.in-dev-note {
+  margin-top: var(--space-lg);
   font-size: var(--text-sm);
   color: var(--color-muted);
 }

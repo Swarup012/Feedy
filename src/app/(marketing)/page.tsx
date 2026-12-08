@@ -10,7 +10,7 @@ import {
   RotatingPhrase,
   type RotatingPhraseItem,
 } from "@/components/ui/rotating-phrase";
-import { Zap, Webhook, Braces, Puzzle, CheckCircle } from "lucide-react";
+import { Zap, Webhook, Braces, CheckCircle } from "lucide-react";
 import "./landing.css";
 
 const icon = (src: string) => (
@@ -33,11 +33,26 @@ const GITHUB_ICON = (
   </svg>
 );
 
+const LINEAR_ICON = (
+  <svg
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    aria-hidden="true"
+  >
+    <path d="M2.886 4.18A11.982 11.982 0 0 1 11.99 0C18.624 0 24 5.376 24 12.009c0 3.64-1.62 6.903-4.18 9.105L2.887 4.18ZM1.817 5.626l16.556 16.556c-.524.33-1.075.62-1.65.866L.951 7.277c.247-.575.537-1.126.866-1.65ZM.322 9.163l14.515 14.515c-.71.172-1.443.282-2.195.322L0 11.358a12 12 0 0 1 .322-2.195Zm-.17 4.862 9.823 9.824a12.02 12.02 0 0 1-9.824-9.824Z" />
+  </svg>
+);
+
+const ZAPIER_ICON = (
+  <Zap className="lp-hero__phrase-icon" aria-hidden="true" />
+);
+
 const INTEGRATIONS: RotatingPhraseItem[] = [
   { label: "Slack", icon: icon("/images/icons/slack-new.svg") },
   { label: "Intercom", icon: icon("/images/icons/intercom.svg") },
   { label: "GitHub", icon: GITHUB_ICON },
   { label: "Discord", icon: icon("/images/icons/discord.svg") },
+  { label: "Zapier", icon: ZAPIER_ICON },
 ];
 
 const INSIGHTS: RotatingPhraseItem[] = [
@@ -227,124 +242,110 @@ export default function LandingPage() {
           <FeatureTabSection />
         </section>
 
-        {/* Integrations · Rows: eight ways feedback arrives */}
         <section className="lp-integrations lp-wrap">
           <div className="lp-head">
             <h2>Automate with your favorite apps</h2>
             <p className="lead">
-              Connect Faddy to the tools your team already uses, plus
-              everything else through Zapier, webhooks and our API. Feedback
-              flows in automatically.
+              Capture feedback from the tools your customers use, then send it
+              to the tools your team builds in. Zapier, webhooks and the API
+              cover everything else.
             </p>
           </div>
-          <div className="lp-rows">
-            <div className="lp-row">
-              <span className="lp-row__icon">
-                <img
-                  src="/images/icons/intercom.svg"
-                  alt=""
-                  width={24}
-                  height={24}
-                />
-              </span>
-              <div>
-                <h3>Intercom</h3>
-                <p>Turn conversations into actionable product feedback.</p>
-              </div>
-            </div>
-            <div className="lp-row">
-              <span className="lp-row__icon">
-                <img
-                  src="/images/icons/slack-new.svg"
-                  alt=""
-                  width={24}
-                  height={24}
-                />
-              </span>
-              <div>
-                <h3>Slack</h3>
+          <div className="lp-cards">
+            <article className="lp-card">
+              <div className="lp-card__head">
+                <h3>Smart Flow</h3>
                 <p>
-                  Monitor a Slack channel and convert messages into actionable
-                  feedback.
+                  Capture feedback from Slack, Discord, Intercom (under
+                  review), GitHub, and Zapier automatically.
                 </p>
               </div>
-            </div>
-            <div className="lp-row">
-              <span className="lp-row__icon">
-                <img
-                  src="/images/icons/discord.svg"
-                  alt=""
-                  width={24}
-                  height={24}
-                />
-              </span>
-              <div>
-                <h3>Discord</h3>
-                <p>Capture community conversations as structured feedback.</p>
-              </div>
-            </div>
-            <div className="lp-row">
-              <span className="lp-row__icon">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                  width={24}
-                  height={24}
-                  aria-hidden="true"
-                >
-                  <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
-                </svg>
-              </span>
-              <div>
-                <h3>GitHub</h3>
+              <ul className="lp-card__logos" aria-label="Smart Flow integrations">
+                <li className="lp-logo" title="Slack">
+                  <img
+                    src="/images/icons/slack-new.svg"
+                    alt=""
+                    width={20}
+                    height={20}
+                  />
+                  <span className="visually-hidden">Slack</span>
+                </li>
+                <li className="lp-logo" title="Discord">
+                  <img
+                    src="/images/icons/discord.svg"
+                    alt=""
+                    width={20}
+                    height={20}
+                  />
+                  <span className="visually-hidden">Discord</span>
+                </li>
+                <li className="lp-logo" title="Intercom (under review)">
+                  <img
+                    src="/images/icons/intercom.svg"
+                    alt=""
+                    width={20}
+                    height={20}
+                  />
+                  <span className="visually-hidden">
+                    Intercom, under review
+                  </span>
+                </li>
+                <li className="lp-logo" title="GitHub">
+                  {GITHUB_ICON}
+                  <span className="visually-hidden">GitHub</span>
+                </li>
+                <li className="lp-logo" title="Zapier">
+                  <Zap size={20} strokeWidth={1.5} aria-hidden="true" />
+                  <span className="visually-hidden">Zapier</span>
+                </li>
+              </ul>
+            </article>
+
+            <article className="lp-card">
+              <div className="lp-card__head">
+                <h3>Project management</h3>
                 <p>
-                  Track issues and pull requests as feedback via GitHub App
-                  webhooks.
+                  Send feedback to GitHub and Linear as issues so engineering
+                  stays close to the customer.
                 </p>
               </div>
-            </div>
-            <div className="lp-row">
-              <span className="lp-row__icon">
-                <Zap size={24} strokeWidth={1.5} aria-hidden="true" />
-              </span>
-              <div>
-                <h3>Zapier</h3>
+              <ul
+                className="lp-card__logos"
+                aria-label="Project management integrations"
+              >
+                <li className="lp-logo" title="GitHub">
+                  {GITHUB_ICON}
+                  <span className="visually-hidden">GitHub</span>
+                </li>
+                <li className="lp-logo" title="Linear">
+                  {LINEAR_ICON}
+                  <span className="visually-hidden">Linear</span>
+                </li>
+              </ul>
+            </article>
+
+            <article className="lp-card">
+              <div className="lp-card__head">
+                <h3>Developer tools</h3>
                 <p>
-                  Trigger Faddy from thousands of other apps, no code
-                  required.
+                  Build your own capture and delivery flow with webhooks and
+                  the REST API.
                 </p>
               </div>
-            </div>
-            <div className="lp-row">
-              <span className="lp-row__icon">
-                <Webhook size={24} strokeWidth={1.5} aria-hidden="true" />
-              </span>
-              <div>
-                <h3>Webhooks</h3>
-                <p>Send new feedback to any URL the moment it lands.</p>
-              </div>
-            </div>
-            <div className="lp-row">
-              <span className="lp-row__icon">
-                <Braces size={24} strokeWidth={1.5} aria-hidden="true" />
-              </span>
-              <div>
-                <h3>REST API</h3>
-                <p>Full read/write API and scoped keys for your own stack.</p>
-              </div>
-            </div>
-            <div className="lp-row">
-              <span className="lp-row__icon">
-                <Puzzle size={24} strokeWidth={1.5} aria-hidden="true" />
-              </span>
-              <div>
-                <h3>Any other tool</h3>
-                <p>
-                  Missing something? Route it in and out via Zapier, webhooks
-                  or the API.
-                </p>
-              </div>
-            </div>
+              <ul
+                className="lp-card__logos"
+                aria-label="Developer integrations"
+              >
+                <li className="lp-logo" title="Webhooks">
+                  <Webhook size={20} strokeWidth={1.5} aria-hidden="true" />
+                  <span className="visually-hidden">Webhooks</span>
+                </li>
+                <li className="lp-logo" title="REST API">
+                  <Braces size={20} strokeWidth={1.5} aria-hidden="true" />
+                  <span className="visually-hidden">REST API</span>
+                </li>
+              </ul>
+            </article>
           </div>
           <a href="/integrations" className="lp-more">
             Browse all integrations

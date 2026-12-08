@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import type { ReactNode } from "react";
 import { Zap } from "lucide-react";
 import { LandingFooter } from "@/components/ui/landing-footer";
 import "./integrations.css";
@@ -12,14 +13,29 @@ const GITHUB_MARK = (
   </svg>
 );
 
-const TOOLS = [
+const LINEAR_MARK = (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M2.886 4.18A11.982 11.982 0 0 1 11.99 0C18.624 0 24 5.376 24 12.009c0 3.64-1.62 6.903-4.18 9.105L2.887 4.18ZM1.817 5.626l16.556 16.556c-.524.33-1.075.62-1.65.866L.951 7.277c.247-.575.537-1.126.866-1.65ZM.322 9.163l14.515 14.515c-.71.172-1.443.282-2.195.322L0 11.358a12 12 0 0 1 .322-2.195Zm-.17 4.862 9.823 9.824a12.02 12.02 0 0 1-9.824-9.824Z" />
+  </svg>
+);
+
+interface Tool {
+  name: string;
+  logo: ReactNode;
+  description: string;
+  features: string[];
+  badge?: string;
+}
+
+const TOOLS: Tool[] = [
   {
     name: "Intercom",
     logo: (
       <Image src="/images/icons/intercom.svg" alt="" width={28} height={28} />
     ),
+    badge: "Under review",
     description:
-      "Turn conversations into actionable product feedback. Smartflow reads Intercom messages and creates feedback posts automatically.",
+      "Turn conversations into actionable product feedback. Smart Flow reads Intercom messages and creates feedback posts automatically.",
     features: [
       "Auto-capture feedback from conversations",
       "Tag and categorize incoming requests",
@@ -56,11 +72,22 @@ const TOOLS = [
     name: "GitHub",
     logo: GITHUB_MARK,
     description:
-      "Track issues and pull requests as product feedback via GitHub App webhooks. Link code changes to user requests.",
+      "Bring issues and pull requests into Smart Flow, and create issues from feedback so work stays linked to what customers asked for.",
     features: [
-      "Sync issues as feedback items",
-      "Link PRs to feature requests",
+      "Capture issues and PRs as feedback",
+      "Create linked issues from feedback",
       "Track implementation status",
+    ],
+  },
+  {
+    name: "Linear",
+    logo: LINEAR_MARK,
+    description:
+      "Send feedback to Linear as issues so engineering stays close to what customers asked for.",
+    features: [
+      "Create Linear issues from feedback",
+      "Link issues back to the original post",
+      "Keep customer context attached to the work",
     ],
   },
   {
@@ -75,6 +102,8 @@ const TOOLS = [
     ],
   },
 ];
+
+const HUB_TOOLS = TOOLS.filter((tool) => tool.name !== "Linear");
 
 const STEPS = [
   {
@@ -103,7 +132,8 @@ export default function IntegrationsPage() {
             <div className="in-hero__text">
               <h1>Connect your favorite tools.</h1>
               <p className="lead">
-                Feedback flows in from the tools your team already uses.
+                Feedback flows in from the tools your team uses, then out to
+                where engineering builds.
               </p>
               <div className="in-hero__actions">
                 <Link href="/signup" className="in-btn">
@@ -117,10 +147,10 @@ export default function IntegrationsPage() {
             <figure
               className="in-hub"
               data-slot="integration-hub"
-              data-alt="Diagram: the five connected tools feeding one Faddy feedback board holding the product's sample posts"
+              data-alt="Diagram: the connected sources feeding one Faddy feedback board holding the product's sample posts"
             >
               <div className="in-hub__tools">
-                {TOOLS.map((t) => (
+                {HUB_TOOLS.map((t) => (
                   <div className="in-hub__tool" key={t.name}>
                     <span className="in-logo">{t.logo}</span>
                     {t.name}
@@ -146,7 +176,7 @@ export default function IntegrationsPage() {
                 </ul>
               </div>
               <figcaption className="in-hub__cap">
-                Every connected tool writes into one board.
+                Every connected source writes into one board.
               </figcaption>
             </figure>
           </div>
@@ -156,9 +186,7 @@ export default function IntegrationsPage() {
           <div className="container">
             <div className="in-index__head">
               <h2>The integrations, one by one</h2>
-              <p className="lead">
-                Five ways feedback reaches your board today.
-              </p>
+              <p className="lead">Six integrations, one board.</p>
             </div>
             <dl className="in-index__rows">
               {TOOLS.map((t) => (
@@ -166,6 +194,7 @@ export default function IntegrationsPage() {
                   <dt>
                     <span className="in-logo in-logo--lg">{t.logo}</span>
                     {t.name}
+                    {t.badge && <span className="in-tag">{t.badge}</span>}
                   </dt>
                   <dd>
                     <p className="in-tool__desc">{t.description}</p>
@@ -178,6 +207,10 @@ export default function IntegrationsPage() {
                 </div>
               ))}
             </dl>
+            <p className="in-dev-note">
+              Need a custom flow? Webhooks and the REST API cover everything
+              else.
+            </p>
           </div>
         </section>
 
