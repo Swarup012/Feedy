@@ -82,6 +82,7 @@ export function GoogleMeetPilot({ orgId, status, onChange, connectionError, surf
   const [domains, setDomains] = useState('');
   const [consent, setConsent] = useState(false);
   const [historyConsent, setHistoryConsent] = useState(false);
+  const [fallbackConsent, setFallbackConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const historyStatus = status.history_import_status;
@@ -118,6 +119,7 @@ export function GoogleMeetPilot({ orgId, status, onChange, connectionError, surf
         onChange(nextStatus);
         setConsent(false);
         setHistoryConsent(false);
+        setFallbackConsent(false);
         setDomains('');
       }
     } catch (err) {
@@ -189,6 +191,32 @@ export function GoogleMeetPilot({ orgId, status, onChange, connectionError, surf
             <Button size="sm" type="submit" disabled={!consent || busy}>{busy ? 'Saving…' : 'Enable capture'}</Button>
           </form>
         ) : <p className="mt-2 text-xs text-muted-foreground">Transcript capture is awaiting approval for this deployment.</p>
+      )}
+      {(capturing || status.include_unverified_speakers) && (
+        <div className="mt-3 space-y-2 border-t pt-3 text-xs">
+          <p className="font-medium">Meetings without a Calendar event</p>
+          {status.include_unverified_speakers ? (
+            <>
+              <p>Drafts already captured stay reviewable after you turn this off.</p>
+              <Button size="sm" variant="outline" disabled={busy}
+                onClick={() => void update(() => googleMeetService.setUnverifiedSpeakers(orgId, false))}>
+                Stop including unverified speakers
+              </Button>
+            </>
+          ) : (
+            <>
+              <label className="flex items-start gap-2">
+                <input type="checkbox" checked={fallbackConsent} disabled={busy}
+                  onChange={event => setFallbackConsent(event.target.checked)} />
+                <span>I have permission for Faddy to send speech from attendees whose affiliation is unknown to Gemini. This applies to automatic capture and 10-day imports. Drafts require admin review.</span>
+              </label>
+              <Button size="sm" variant="outline" disabled={!fallbackConsent || busy}
+                onClick={() => void update(() => googleMeetService.setUnverifiedSpeakers(orgId, true))}>
+                Include unverified speakers
+              </Button>
+            </>
+          )}
+        </div>
       )}
       {capturing && (
         <form className="mt-3 space-y-2 border-t pt-3 text-xs" onSubmit={event => {

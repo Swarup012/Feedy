@@ -39,6 +39,7 @@ import {
 import { WIDE_CONTAINER } from '@/lib/layout-constants';
 import { INTEGRATION_BRAND_COLORS, type IntegrationProvider } from '@/components/admin/integration-brands';
 import { IntercomUnderReviewNotice, SmartFlowSourceTile } from '@/components/admin/IntegrationCard';
+import { GoogleMeetSpeakerReview } from '@/components/admin/GoogleMeetSpeakerReview';
 import { GoogleMeetPilot, useGoogleMeetConnection } from '@/components/admin/GoogleMeetPilot';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -205,6 +206,7 @@ function AutopilotPageInner() {
   const [rawText, setRawText] = useState('');
   const [rawAuthor, setRawAuthor] = useState('');
   const [rawBoardId, setRawBoardId] = useState('');
+  const [meetApprovalUsers, setMeetApprovalUsers] = useState<Record<string, string>>({});
   const [trackedUsers, setTrackedUsers] = useState<{ id: string; display_name: string | null; email: string | null }[]>([]);
   const [submittingRaw, setSubmittingRaw] = useState(false);
 
@@ -316,9 +318,15 @@ function AutopilotPageInner() {
     setActionId(suggestion.id);
     try {
       if (attach && suggestion.possible_duplicate_post_id) {
-        await autopilotService.attach(orgId, suggestion.id, suggestion.possible_duplicate_post_id);
+        const args = [orgId, suggestion.id, suggestion.possible_duplicate_post_id] as const;
+        const override = meetApprovalUsers[suggestion.id];
+        if (override) await autopilotService.attach(...args, override);
+        else await autopilotService.attach(...args);
       } else {
-        await autopilotService.approve(orgId, suggestion.id, boardId);
+        const args = [orgId, suggestion.id, boardId] as const;
+        const override = meetApprovalUsers[suggestion.id];
+        if (override) await autopilotService.approve(...args, override);
+        else await autopilotService.approve(...args);
       }
       toast({ title: 'Approved', description: attach ? 'Feedback attached to the existing post.' : 'Post created on the selected board.' });
       await loadSuggestions();
@@ -556,6 +564,13 @@ function AutopilotPageInner() {
                           )}
                           {s.meet_reference && (
                             <div className="mt-2 space-y-1 text-xs text-muted-foreground">
+                              {s.meet_reference.speaker && (
+                                <GoogleMeetSpeakerReview key={s.id} orgId={orgId} suggestionId={s.id}
+                                  speaker={s.meet_reference.speaker} trackedUsers={trackedUsers}
+                                  approvalUser={meetApprovalUsers[s.id] || ''}
+                                  onApproveAs={s.status === 'pending' ? id => setMeetApprovalUsers(previous =>
+                                    ({ ...previous, [s.id]: id })) : undefined} />
+                              )}
                               <blockquote className="break-words border-l-2 pl-2">“{s.source_text}”</blockquote>
                               <a className="font-medium text-primary hover:underline" href={s.meet_reference.url}
                                 target="_blank" rel="noreferrer">

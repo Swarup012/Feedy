@@ -73,18 +73,18 @@ export const autopilotService = {
     };
   },
 
-  async approve(orgId: string, suggestionId: string, boardId: string) {
+  async approve(orgId: string, suggestionId: string, boardId: string, trackedUserId?: string) {
     const response = await api.post(
       `/api/organizations/${orgId}/autopilot/suggestions/${suggestionId}/approve`,
-      { board_id: boardId }
+      { board_id: boardId, ...(trackedUserId ? { tracked_user_id: trackedUserId } : {}) }
     );
     return response.data;
   },
 
-  async attach(orgId: string, suggestionId: string, postId: string) {
+  async attach(orgId: string, suggestionId: string, postId: string, trackedUserId?: string) {
     const response = await api.post(
       `/api/organizations/${orgId}/autopilot/suggestions/${suggestionId}/approve`,
-      { post_id: postId }
+      { post_id: postId, ...(trackedUserId ? { tracked_user_id: trackedUserId } : {}) }
     );
     return response.data;
   },
