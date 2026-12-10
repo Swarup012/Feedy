@@ -262,53 +262,51 @@ export default function LandingPage() {
                 </p>
               </div>
               <ul className="lp-card__logos" aria-label="Smart Flow integrations">
-                <li className="lp-logo" title="Slack">
+                <li className="lp-logo" title="Slack" aria-label="Slack">
                   <img
                     src="/images/icons/slack-new.svg"
                     alt=""
                     width={20}
                     height={20}
                   />
-                  <span className="visually-hidden">Slack</span>
                 </li>
-                <li className="lp-logo" title="Discord">
+                <li className="lp-logo" title="Discord" aria-label="Discord">
                   <img
                     src="/images/icons/discord.svg"
                     alt=""
                     width={20}
                     height={20}
                   />
-                  <span className="visually-hidden">Discord</span>
                 </li>
-                <li className="lp-logo" title="Intercom (under review)">
+                <li
+                  className="lp-logo"
+                  title="Intercom (under review)"
+                  aria-label="Intercom (under review)"
+                >
                   <img
                     src="/images/icons/intercom.svg"
                     alt=""
                     width={20}
                     height={20}
                   />
-                  <span className="visually-hidden">
-                    Intercom, under review
-                  </span>
                 </li>
-                <li className="lp-logo" title="Google Meet (pilot)">
+                <li
+                  className="lp-logo"
+                  title="Google Meet (pilot)"
+                  aria-label="Google Meet (pilot)"
+                >
                   <img
                     src="/images/icons/google-meet.svg"
                     alt=""
                     width={20}
                     height={20}
                   />
-                  <span className="visually-hidden">
-                    Google Meet, pilot
-                  </span>
                 </li>
-                <li className="lp-logo" title="GitHub">
+                <li className="lp-logo" title="GitHub" aria-label="GitHub">
                   {GITHUB_ICON}
-                  <span className="visually-hidden">GitHub</span>
                 </li>
-                <li className="lp-logo" title="Zapier">
+                <li className="lp-logo" title="Zapier" aria-label="Zapier">
                   <Zap size={20} strokeWidth={1.5} aria-hidden="true" />
-                  <span className="visually-hidden">Zapier</span>
                 </li>
               </ul>
             </article>
@@ -325,13 +323,11 @@ export default function LandingPage() {
                 className="lp-card__logos"
                 aria-label="Project management integrations"
               >
-                <li className="lp-logo" title="GitHub">
+                <li className="lp-logo" title="GitHub" aria-label="GitHub">
                   {GITHUB_ICON}
-                  <span className="visually-hidden">GitHub</span>
                 </li>
-                <li className="lp-logo" title="Linear">
+                <li className="lp-logo" title="Linear" aria-label="Linear">
                   {LINEAR_ICON}
-                  <span className="visually-hidden">Linear</span>
                 </li>
               </ul>
             </article>
@@ -348,13 +344,11 @@ export default function LandingPage() {
                 className="lp-card__logos"
                 aria-label="Developer integrations"
               >
-                <li className="lp-logo" title="Webhooks">
+                <li className="lp-logo" title="Webhooks" aria-label="Webhooks">
                   <Webhook size={20} strokeWidth={1.5} aria-hidden="true" />
-                  <span className="visually-hidden">Webhooks</span>
                 </li>
-                <li className="lp-logo" title="REST API">
+                <li className="lp-logo" title="REST API" aria-label="REST API">
                   <Braces size={20} strokeWidth={1.5} aria-hidden="true" />
-                  <span className="visually-hidden">REST API</span>
                 </li>
               </ul>
             </article>

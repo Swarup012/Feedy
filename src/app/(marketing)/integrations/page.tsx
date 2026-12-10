@@ -43,25 +43,6 @@ const TOOLS: Tool[] = [
     ],
   },
   {
-    name: "Google Meet",
-    logo: (
-      <Image
-        src="/images/icons/google-meet.svg"
-        alt=""
-        width={28}
-        height={28}
-      />
-    ),
-    badge: "Pilot",
-    description:
-      "Capture feedback from eligible customer calls you host. Google Meet creates drafts for manual review in Smart Flow.",
-    features: [
-      "Capture from customer calls in Google Meet",
-      "Create reviewable Smart Flow drafts",
-      "Connect with a Google Workspace account",
-    ],
-  },
-  {
     name: "Slack",
     logo: (
       <Image src="/images/icons/slack-new.svg" alt="" width={28} height={28} />
@@ -85,6 +66,25 @@ const TOOLS: Tool[] = [
       "Track feature requests from discussions",
       "Monitor multiple servers and channels",
       "Automatic prioritization based on votes",
+    ],
+  },
+  {
+    name: "Google Meet",
+    logo: (
+      <Image
+        src="/images/icons/google-meet.svg"
+        alt=""
+        width={28}
+        height={28}
+      />
+    ),
+    badge: "Pilot",
+    description:
+      "Capture feedback from eligible customer calls you host. Google Meet creates drafts for manual review in Smart Flow.",
+    features: [
+      "Capture from customer calls in Google Meet",
+      "Create reviewable Smart Flow drafts",
+      "Connect with a Google Workspace account",
     ],
   },
   {
