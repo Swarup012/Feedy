@@ -2,14 +2,16 @@
 
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import type { AutopilotSuggestionStatus } from '@/services/autopilotService';
 import { googleMeetService, type MeetSpeaker, type MeetTrackedUser } from '@/services/googleMeetService';
 
 type Mapping = Awaited<ReturnType<typeof googleMeetService.getSpeakerMapping>>;
 const nameOf = (user: MeetTrackedUser) => user.display_name || user.email || user.id;
 
-export function GoogleMeetSpeakerReview({ orgId, suggestionId, speaker, trackedUsers, approvalUser, onApproveAs }: {
+export function GoogleMeetSpeakerReview({ orgId, suggestionId, status, speaker, trackedUsers, approvalUser, onApproveAs }: {
   orgId: string;
   suggestionId: string;
+  status: AutopilotSuggestionStatus;
   speaker: MeetSpeaker;
   trackedUsers: MeetTrackedUser[];
   approvalUser: string;
@@ -57,16 +59,18 @@ export function GoogleMeetSpeakerReview({ orgId, suggestionId, speaker, trackedU
   const options = found && !trackedUsers.some(user => user.id === found.id) ? [...trackedUsers, found] : trackedUsers;
   const override = options.find(user => user.id === approvalUser);
   const classification = mapping?.classification;
+  const isPending = status === 'pending';
+  const label = classification === 'internal' ? 'Teammate'
+    : classification === 'customer' ? 'Verified by saved mapping' : 'Unverified customer';
   return (
     <div className="space-y-2">
-      <p>{speaker.display_name} · {classification === 'internal' ? 'Teammate'
-        : classification === 'customer' ? 'Verified by saved mapping' : 'Unverified customer'}</p>
+      <p>{speaker.display_name}{status !== 'approved' && ` · ${label}`}</p>
       {mapping?.tracked_user && <p>Tracked user · {nameOf(mapping.tracked_user)}</p>}
       {mapping?.mapping && (
         <Button size="sm" variant="outline" disabled={busy} onClick={() =>
           change(() => googleMeetService.unlinkSpeaker(orgId, suggestionId))}>Unlink</Button>
       )}
-      {mapping && classification !== 'internal' && (!mapping.mapping || onApproveAs) && (
+      {isPending && mapping && classification !== 'internal' && (!mapping.mapping || onApproveAs) && (
         <div className="flex flex-wrap items-center gap-2">
           <label>Tracked user{' '}
             <select value={selected} onChange={e => setSelected(e.target.value)} disabled={busy}
@@ -97,7 +101,7 @@ export function GoogleMeetSpeakerReview({ orgId, suggestionId, speaker, trackedU
             onClick={() => onApproveAs(selected)}>Use for this approval</Button>}
         </div>
       )}
-      {approvalUser && onApproveAs && (
+      {isPending && approvalUser && onApproveAs && (
         <p>Approving as {override ? nameOf(override) : approvalUser}{' '}
           <button type="button" className="underline" onClick={() => onApproveAs('')}>Reset</button>
         </p>

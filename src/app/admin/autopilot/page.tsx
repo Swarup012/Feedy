@@ -565,7 +565,7 @@ function AutopilotPageInner() {
                           {s.meet_reference && (
                             <div className="mt-2 space-y-1 text-xs text-muted-foreground">
                               {s.meet_reference.speaker && (
-                                <GoogleMeetSpeakerReview key={s.id} orgId={orgId} suggestionId={s.id}
+                                <GoogleMeetSpeakerReview key={s.id} orgId={orgId} suggestionId={s.id} status={s.status}
                                   speaker={s.meet_reference.speaker} trackedUsers={trackedUsers}
                                   approvalUser={meetApprovalUsers[s.id] || ''}
                                   onApproveAs={s.status === 'pending' ? id => setMeetApprovalUsers(previous =>
