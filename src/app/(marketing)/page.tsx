@@ -257,7 +257,8 @@ export default function LandingPage() {
                 <h3>Smart Flow</h3>
                 <p>
                   Capture feedback from Slack, Discord, Intercom (under
-                  review), GitHub, and Zapier automatically.
+                  review), Google Meet (pilot), GitHub, and Zapier
+                  automatically.
                 </p>
               </div>
               <ul className="lp-card__logos" aria-label="Smart Flow integrations">
@@ -288,6 +289,17 @@ export default function LandingPage() {
                   />
                   <span className="visually-hidden">
                     Intercom, under review
+                  </span>
+                </li>
+                <li className="lp-logo" title="Google Meet (pilot)">
+                  <img
+                    src="/images/icons/google-meet.svg"
+                    alt=""
+                    width={20}
+                    height={20}
+                  />
+                  <span className="visually-hidden">
+                    Google Meet, pilot
                   </span>
                 </li>
                 <li className="lp-logo" title="GitHub">

@@ -43,6 +43,25 @@ const TOOLS: Tool[] = [
     ],
   },
   {
+    name: "Google Meet",
+    logo: (
+      <Image
+        src="/images/icons/google-meet.svg"
+        alt=""
+        width={28}
+        height={28}
+      />
+    ),
+    badge: "Pilot",
+    description:
+      "Capture feedback from eligible customer calls you host. Google Meet creates drafts for manual review in Smart Flow.",
+    features: [
+      "Capture from customer calls in Google Meet",
+      "Create reviewable Smart Flow drafts",
+      "Connect with a Google Workspace account",
+    ],
+  },
+  {
     name: "Slack",
     logo: (
       <Image src="/images/icons/slack-new.svg" alt="" width={28} height={28} />
@@ -186,7 +205,7 @@ export default function IntegrationsPage() {
           <div className="container">
             <div className="in-index__head">
               <h2>The integrations, one by one</h2>
-              <p className="lead">Six integrations, one board.</p>
+              <p className="lead">Seven integrations, one board.</p>
             </div>
             <dl className="in-index__rows">
               {TOOLS.map((t) => (
