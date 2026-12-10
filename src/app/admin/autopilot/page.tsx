@@ -488,9 +488,9 @@ function AutopilotPageInner() {
       <PaidFeatureGate featureName="Smartflow" feature="autopilot_manual">
       {meetStatus?.account_email && <div className="mb-4">{meetControl}</div>}
       {!meetStatus?.account_email && meetError && <p role="alert" className="mb-4 text-xs text-destructive">{meetError}</p>}
-      <div className="flex-1 min-h-0 grid grid-cols-[1.5fr_1fr] gap-6 items-start overflow-hidden">
+      <div className="flex-1 min-h-0 grid grid-cols-[1.5fr_1fr] grid-rows-[minmax(0,1fr)] gap-6 items-start overflow-hidden">
         {/* Left: Queue (scrollable) */}
-        <section className="overflow-y-auto max-h-[calc(100vh-10rem)]">
+        <section className="min-h-0 max-h-full overflow-y-auto">
           {/* Tabs */}
           <div className="sticky top-0 z-10 bg-background/95 backdrop-blur-sm border-b border-border">
             <div className="flex items-center gap-0">
@@ -684,7 +684,7 @@ function AutopilotPageInner() {
         </section>
 
         {/* Right: Raw text submission */}
-        <section className="flex flex-col gap-4 rounded-xl border bg-card p-5">
+        <section className="flex min-h-0 max-h-full flex-col gap-4 overflow-y-auto rounded-xl border bg-card p-5">
           <div>
             <h2 className="text-sm font-semibold">Submit Feedback</h2>
             <p className="text-xs text-muted-foreground mt-1">Paste raw text and submit as feedback from a tracked user.</p>
