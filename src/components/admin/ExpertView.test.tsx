@@ -20,6 +20,9 @@ vi.mock('@/context/OrganizationContext', () => ({
 }));
 // The Revenue panel fetches on its own (covered by revenue-panel.test);
 // mocked out here so expert-stats tests see exactly their own calls.
+vi.mock('@/components/admin/SentimentPanel', () => ({
+  SentimentPanel: () => <section><h2>Customer sentiment</h2></section>,
+}));
 vi.mock('@/components/admin/RevenuePanel', () => ({
   RevenuePanel: () => null,
 }));
@@ -224,7 +227,7 @@ describe('dashboard presentation', () => {
     expect(screen.getByRole('button', { name: 'Show less' }).getAttribute('aria-expanded')).toBe('true');
     expect(container.querySelector('#briefing-text')?.textContent).toBe(summary);
     expect(screen.getByText('Last 7 days, updated daily, Generated Oct 14, 09:00 UTC')).toBeTruthy();
-    expect(Array.from(container.querySelectorAll('.dash__columns > section h2')).map(el => el.textContent)).toEqual(['Needs attention', 'AI briefing', 'Customers to watch']);
+    expect(Array.from(container.querySelectorAll('.dash__columns > section h2')).map(el => el.textContent)).toEqual(['Needs attention', 'AI briefing', 'Customers to watch', 'Customer sentiment']);
     fireEvent.click(toggle);
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     expect(apiGet).toHaveBeenCalledTimes(1);
