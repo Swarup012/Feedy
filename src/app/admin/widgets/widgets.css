@@ -34,9 +34,9 @@
 
 .wdg__title {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 22px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: -0.01em;
   line-height: 1.25;
   overflow-wrap: break-word;
@@ -58,7 +58,7 @@
 
 .wdg__table th {
   font-size: var(--text-sm);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: var(--wdg-secondary);
   letter-spacing: 0;
   text-transform: none;
@@ -78,7 +78,7 @@
 .wdg__name {
   margin: 0;
   font-size: var(--text-md);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: var(--color-ink);
   overflow-wrap: break-word;
   min-width: 0;
@@ -163,7 +163,7 @@
   align-items: center;
   gap: var(--space-2xs);
   font-size: var(--text-xs);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   border-radius: var(--radius-pill);
   border: var(--rule-hair) solid var(--color-rule-2);
   padding: var(--space-3xs) var(--space-xs);
@@ -207,7 +207,7 @@
 
 .wdg__open-domains {
   font-size: var(--text-xs);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: var(--color-warn-ink, var(--color-caution-ink));
 }
 
@@ -256,7 +256,7 @@
 .wdg__empty-title {
   margin: 0;
   font-size: var(--text-md);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 .wdg__empty-copy {
@@ -404,7 +404,7 @@ select.wdg__control {
 .wdg__caution-text {
   margin: 0;
   font-size: var(--text-xs);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: var(--color-warn-ink, var(--color-caution-ink));
   line-height: 1.5;
 }
@@ -460,7 +460,7 @@ select.wdg__control {
     content: attr(data-label);
     display: block;
     font-size: var(--text-xs);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--color-muted);
     margin-bottom: var(--space-3xs);
   }

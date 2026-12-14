@@ -19,7 +19,7 @@
    so base.css's layered rules lose to it unless restated at top level. */
 :where(.ac-wrap) :is(h1, h2, h3) {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-weight: var(--display-weight, 700);
   font-synthesis: none;
   letter-spacing: var(--tracking-display);
@@ -152,7 +152,7 @@
 }
 .ac-skill:last-child { border-bottom: 1px solid var(--color-rule); }
 .ac-skill dt {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-weight: var(--display-weight);
   font-size: var(--text-title);
   line-height: 1.2;
@@ -182,7 +182,7 @@
 .ac-role:first-child { padding-inline-start: 0; }
 .ac-role + .ac-role { border-left: 1px solid var(--color-rule-2); }
 .ac-role dt {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-weight: var(--display-weight);
   font-size: var(--text-title);
   letter-spacing: var(--tracking-display);
@@ -290,7 +290,7 @@
   background: var(--color-ink);
   color: var(--color-paper);
   font-size: 0.6875rem;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: 0;
 }
 .ac-chat__ctx { margin-inline-start: auto; color: var(--color-muted); }
@@ -329,7 +329,7 @@
 }
 .ac-msg__rec {
   color: var(--color-ink);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 @media (max-width: 60rem) {
   .ac-hero { min-height: 0; }

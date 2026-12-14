@@ -34,7 +34,7 @@
 
 .dash__title {
   font-size: 22px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: -0.01em;
   line-height: 1.25;
   color: var(--color-ink);
@@ -122,7 +122,7 @@
 .section-title {
   margin: 0;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: -0.01em;
   color: var(--color-ink);
 }
@@ -140,7 +140,7 @@
   padding: 0;
   font-family: inherit;
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   color: var(--color-accent);
   cursor: pointer;
   white-space: nowrap;
@@ -197,14 +197,14 @@
 
 .figure-cell__label {
   font-size: var(--text-xs);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   color: var(--color-muted);
   line-height: 1.3;
 }
 
 .figure-cell__value {
   font-size: 28px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
   color: var(--color-ink);
@@ -232,7 +232,7 @@
   padding: 0;
   font-family: inherit;
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   color: var(--color-accent);
   cursor: pointer;
 }
@@ -296,7 +296,7 @@
 
 .panel__title {
   font-size: var(--text-lg);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: -0.01em;
   color: var(--color-ink);
 }
@@ -354,7 +354,7 @@
 .briefing__title {
   margin: 0;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: -0.01em;
   color: var(--color-ink);
 }
@@ -382,7 +382,7 @@
 .briefing__empty-title {
   margin: 0;
   font-size: var(--text-md);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   color: var(--color-ink);
 }
 
@@ -427,7 +427,7 @@
 
 .queue__sev {
   font-size: var(--text-xs);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: 0;
   text-transform: none;
   padding: var(--space-2xs) var(--space-xs);
@@ -453,7 +453,7 @@
 
 .queue__title {
   font-size: var(--text-md);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   color: var(--color-ink);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -483,7 +483,7 @@
 
 .queue__empty-title {
   font-size: var(--text-md);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: var(--color-ink);
 }
 
@@ -530,7 +530,7 @@
 
 .pipeline__value {
   font-size: var(--text-xl);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   font-variant-numeric: tabular-nums;
   color: var(--color-ink);
   line-height: 1.15;
@@ -577,7 +577,7 @@
 
 .attention-row__title {
   font-size: var(--text-md);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   color: var(--color-ink);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -613,7 +613,7 @@
 
 .attention-empty__title {
   font-size: var(--text-md);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   color: var(--color-ink);
 }
 
@@ -628,7 +628,7 @@
   align-items: center;
   gap: 6px;
   font-size: var(--text-xs);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   color: var(--color-muted);
   white-space: nowrap;
 }
@@ -664,13 +664,13 @@
   background: color-mix(in oklab, var(--color-accent) 10%, transparent);
   color: var(--color-accent);
   font-size: 10px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   flex-shrink: 0;
 }
 
 .watch-name {
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   color: var(--color-ink);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -711,7 +711,7 @@
 .revenue__title {
   margin: 0;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: -0.01em;
   color: var(--color-ink);
 }
@@ -736,14 +736,14 @@
   align-items: center;
   gap: 4px;
   font-size: var(--text-xs);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   color: var(--color-muted);
   cursor: default;
 }
 
 .revenue__total-value {
   font-size: 28px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
   line-height: 1.1;
@@ -775,7 +775,7 @@
 
 .revenue__value {
   font-size: var(--text-xl);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: var(--color-ink);
   white-space: nowrap;
 }
@@ -801,7 +801,7 @@
 
 .revenue__fact-value {
   font-size: var(--text-lg);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: var(--color-ink);
   font-variant-numeric: tabular-nums;
 }
@@ -822,7 +822,7 @@
 .revenue__mix-title {
   margin: 0;
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   color: var(--color-muted);
 }
 
@@ -919,14 +919,14 @@
   flex-direction: column;
   gap: 2px;
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   color: var(--color-ink);
   min-width: 0;
 }
 
 .revenue__post-meta {
   font-size: var(--text-xs);
-  font-weight: 400;
+  font-weight: var(--font-weight-regular);
   color: var(--color-muted);
 }
 
@@ -945,7 +945,7 @@
 .revenue__empty-title {
   margin: 0;
   font-size: var(--text-md);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   color: var(--color-ink);
 }
 
@@ -963,7 +963,7 @@
   padding: 5px 12px;
   border-radius: 6px;
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 
 .revenue__action { margin-top: 0; align-self: flex-start; }
@@ -979,7 +979,7 @@
 
 .data-table th {
   font-size: var(--text-xs);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   color: var(--color-muted);
   text-align: left;
   padding: 8px 12px;
@@ -1031,7 +1031,7 @@
   background: transparent;
   color: var(--color-muted);
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   font-family: inherit;
   padding: var(--space-xs) var(--space-sm);
   min-height: 32px;
@@ -1048,7 +1048,7 @@
   background: var(--color-paper);
   color: var(--color-ink);
   box-shadow: inset 0 0 0 1px var(--color-ink);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 .seg__btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
 .seg__btn::before {
@@ -1070,7 +1070,7 @@
   background: var(--color-paper-2);
   color: var(--color-ink);
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   font-family: inherit;
   white-space: nowrap;
   cursor: pointer;
@@ -1101,7 +1101,7 @@
   align-items: center;
   gap: var(--space-2xs);
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   color: var(--color-ink);
   text-decoration: none;
   min-height: 32px;
@@ -1129,7 +1129,7 @@
 
 .state-empty__title {
   font-size: var(--text-md);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   color: var(--color-ink);
 }
 
@@ -1189,14 +1189,14 @@
   align-items: center;
   gap: var(--space-2xs);
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   color: var(--color-muted);
   cursor: default;
 }
 
 .rev__hero-value {
   font-size: var(--text-4xl);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   font-variant-numeric: tabular-nums;
   letter-spacing: var(--tracking-display);
   color: var(--color-ink);
@@ -1221,7 +1221,7 @@
 
 .rev__ledger-value {
   font-size: var(--text-xl);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: var(--color-ink);
   white-space: nowrap;
 }
@@ -1342,9 +1342,9 @@
 }
 
 .topbar__brand {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: var(--text-lg);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: var(--color-accent-ink);
   text-decoration: none;
   letter-spacing: -0.02em;
@@ -1375,7 +1375,7 @@
   position: relative;
   padding: var(--space-xs) var(--space-sm);
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   color: color-mix(in oklab, var(--color-accent-ink) 72%, transparent);
   text-decoration: none;
   border-radius: calc(var(--radius-card) - 2px);
@@ -1394,7 +1394,7 @@
 .topbar__link[aria-current="page"] {
   color: var(--color-accent-ink);
   background: color-mix(in oklab, var(--color-accent-ink) 16%, transparent);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 .topbar__right {
@@ -1443,7 +1443,7 @@
   background: color-mix(in oklab, var(--color-accent-ink) 12%, transparent);
   color: var(--color-accent-ink);
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   font-family: inherit;
   cursor: pointer;
   max-width: 160px;
@@ -1563,7 +1563,7 @@
 }
 
 .clog__title {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: var(--text-4xl);
   font-weight: var(--display-weight, 600);
   letter-spacing: var(--tracking-display);
@@ -1596,9 +1596,9 @@
 }
 
 .clog__register-number {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: var(--text-3xl);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   font-variant-numeric: tabular-nums;
   letter-spacing: var(--tracking-display);
   line-height: 1;
@@ -1740,7 +1740,7 @@
   color: var(--color-muted);
   font-family: inherit;
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   text-align: left;
   cursor: pointer;
   transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
@@ -1798,9 +1798,9 @@
 
 .clog__month-label {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: var(--text-xl);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: var(--tracking-display);
   line-height: 1.1;
   color: var(--color-ink);
@@ -1848,7 +1848,7 @@
   padding: 0 var(--space-xs);
   border-radius: 4px;
   font-size: var(--text-xs);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: 0;
   text-transform: none;
   white-space: nowrap;
@@ -1875,7 +1875,7 @@
   border: var(--rule-hair) solid color-mix(in oklab, var(--clog-type-improved) 35%, transparent);
   border-radius: 4px;
   font-size: var(--text-xs);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   color: var(--clog-type-improved);
   white-space: nowrap;
 }
@@ -1911,9 +1911,9 @@
 
 .clog__entry-title {
   margin: var(--space-sm) 0 0;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: var(--text-xl);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: -0.012em;
   line-height: 1.2;
   color: var(--color-ink);
@@ -1985,9 +1985,9 @@
 
 .clog__state-title {
   margin: var(--space-2xs) 0 0;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: var(--text-xl);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: -0.01em;
   color: var(--color-ink);
   max-width: none;
@@ -2047,9 +2047,9 @@
 
 .clog-editor__title {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: var(--text-xl);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: -0.01em;
   color: var(--color-ink);
   max-width: none;
@@ -2074,7 +2074,7 @@
 
 .clog-field__label {
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   color: var(--color-ink);
 }
 
@@ -2122,7 +2122,7 @@
   color: var(--color-muted);
   font-family: inherit;
   font-size: var(--text-xs);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   cursor: pointer;
   transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
 }
@@ -2435,7 +2435,7 @@
   height: 34px;
   justify-content: space-between;
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 
 .admin-org__identity {
@@ -2491,7 +2491,7 @@
   border-radius: calc(var(--radius-card) - 2px);
   color: var(--color-ink-2);
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   text-decoration: none;
 }
 
@@ -2521,7 +2521,7 @@
   min-width: 0;
   max-width: 100%;
   font-size: var(--text-sm);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: var(--color-ink);
 }
 
@@ -2538,7 +2538,7 @@
 
 .admin-org-head__badge {
   font-size: var(--text-xs);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: 0.04em;
 }
 
@@ -2568,8 +2568,8 @@
   background: transparent;
   color: var(--color-ink-2);
   font-family: inherit;
-  font-size: var(--text-sm);
-  font-weight: 500;
+  font-size: var(--font-size-nav);
+  font-weight: var(--font-weight-medium);
   text-align: left;
   text-decoration: none;
   cursor: pointer;
@@ -2586,7 +2586,7 @@
 .admin-nav__item.is-active {
   background: var(--color-paper-3);
   color: var(--color-ink);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 .admin-nav__item:focus-visible {
@@ -2612,7 +2612,7 @@
   padding: var(--space-2xs) 10px var(--space-2xs);
   color: var(--color-muted);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -2692,7 +2692,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 
 .admin-user__chevron {
@@ -2767,7 +2767,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: var(--text-lg);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: -0.01em;
   color: var(--color-ink);
 }
@@ -2846,7 +2846,7 @@ body:has(.admin-shell--sentiment) {
 .settings-section__title {
   margin: 0;
   font-size: 0.9375rem;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: hsl(var(--foreground));
 }
 
@@ -2866,7 +2866,7 @@ body:has(.admin-shell--sentiment) {
 
 .settings-label {
   font-size: 0.8125rem;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   color: hsl(var(--foreground));
 }
 
@@ -3220,7 +3220,7 @@ body:has(.admin-shell--sentiment) {
 
 .tu-stat__value {
   font-size: 1.5rem;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   font-variant-numeric: tabular-nums;
   color: hsl(var(--foreground));
 }
@@ -3242,7 +3242,7 @@ body:has(.admin-shell--sentiment) {
   background: hsl(var(--muted));
   color: hsl(var(--muted-foreground));
   font-size: 10px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 .tu-empty {
@@ -3315,7 +3315,7 @@ body:has(.admin-shell--sentiment) {
 .revenue-page__title {
   margin: 0;
   font-size: 22px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: -0.01em;
   line-height: 1.25;
 }
@@ -3355,7 +3355,7 @@ body:has(.admin-shell--sentiment) {
 .wh-dialog .fd__head .fd__title {
   font-family: var(--font-body);
   font-size: 15px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   line-height: 1.3;
   letter-spacing: normal;
   color: var(--color-ink);
@@ -3397,14 +3397,14 @@ body:has(.admin-shell--sentiment) {
 .wh-dialog .fd-label,
 .wh-dialog .wh-label {
   font-size: 13px;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   line-height: 1.3;
   color: var(--color-ink);
 }
 
 .wh-dialog .wh-optional {
   color: var(--color-muted);
-  font-weight: 400;
+  font-weight: var(--font-weight-regular);
 }
 
 /* Delivery — segmented control */
@@ -3426,7 +3426,7 @@ body:has(.admin-shell--sentiment) {
   color: color-mix(in oklab, var(--color-ink) 55%, var(--color-muted));
   font-family: var(--font-body);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   line-height: 1;
   cursor: pointer;
   transition:
@@ -3444,7 +3444,7 @@ body:has(.admin-shell--sentiment) {
   border-color: var(--color-rule);
   background: var(--color-paper);
   color: var(--color-ink);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 /* Name + endpoint URL */
@@ -3550,7 +3550,7 @@ body:has(.admin-shell--sentiment) {
 
 .wh-dialog .wh-event-group__name {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   line-height: 1.3;
   color: var(--color-ink);
 }
@@ -3562,7 +3562,7 @@ body:has(.admin-shell--sentiment) {
   color: var(--color-accent);
   font-family: var(--font-body);
   font-size: 12px;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   line-height: 1.3;
   text-decoration: none;
   cursor: pointer;
@@ -3741,7 +3741,7 @@ body:has(.admin-shell--sentiment) {
 .rm-title {
   margin: 0;
   font-size: 22px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: -0.01em;
   line-height: 1.25;
   color: hsl(var(--foreground));
@@ -3802,7 +3802,7 @@ body:has(.admin-shell--sentiment) {
 .rm-column__title {
   margin: 0;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: 0;
   line-height: 1.3;
   color: hsl(var(--foreground));
@@ -3811,7 +3811,7 @@ body:has(.admin-shell--sentiment) {
 .rm-column__count {
   margin-left: auto;
   font-size: 12px;
-  font-weight: 400;
+  font-weight: var(--font-weight-regular);
   font-variant-numeric: tabular-nums;
   color: hsl(var(--muted-foreground));
 }
@@ -3844,7 +3844,7 @@ body:has(.admin-shell--sentiment) {
 .rm-item__title {
   margin: 0;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   line-height: 1.35;
   color: hsl(var(--foreground));
   cursor: pointer;
@@ -3927,7 +3927,7 @@ body:has(.admin-shell--sentiment) {
 .rm-state__title {
   margin: 0;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: hsl(var(--foreground));
 }
 
@@ -3965,7 +3965,7 @@ body:has(.admin-shell--sentiment) {
 .integrations-section__title {
   margin: 0;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   line-height: 1.3;
   color: hsl(var(--foreground));
 }
@@ -4020,7 +4020,7 @@ body:has(.admin-shell--sentiment) {
   flex-wrap: wrap;
   margin: 0;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   line-height: 1.35;
   color: hsl(var(--foreground));
 }
@@ -4053,7 +4053,7 @@ body:has(.admin-shell--sentiment) {
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   white-space: nowrap;
   color: hsl(var(--muted-foreground));
 }
@@ -4076,7 +4076,7 @@ body:has(.admin-shell--sentiment) {
   border: 1px solid hsl(var(--border));
   border-radius: 999px;
   font-size: 11px;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   line-height: 1.5;
   white-space: nowrap;
   color: hsl(var(--muted-foreground));
@@ -4091,7 +4091,7 @@ body:has(.admin-shell--sentiment) {
   background: hsl(var(--background));
   color: hsl(var(--foreground));
   font-size: 13px;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   line-height: 1.3;
   box-shadow: none;
 }
@@ -4128,7 +4128,7 @@ body:has(.admin-shell--sentiment) {
   align-items: center;
   gap: 8px;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   white-space: nowrap;
   color: hsl(var(--muted-foreground));
 }
@@ -4180,7 +4180,7 @@ body:has(.admin-shell--sentiment) {
 .integrations-reconnect__title {
   margin: 0;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: var(--color-err-ink);
 }
 
@@ -4210,7 +4210,7 @@ body:has(.admin-shell--sentiment) {
   gap: 8px;
   margin: 0;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   line-height: 1.3;
   letter-spacing: normal;
   text-transform: none;
@@ -4251,7 +4251,7 @@ body:has(.admin-shell--sentiment) {
   gap: 6px;
   margin: 0;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   line-height: 1.4;
   letter-spacing: normal;
   text-transform: none;
@@ -4268,7 +4268,7 @@ body:has(.admin-shell--sentiment) {
 .intg-error {
   margin: 0;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   line-height: 1.5;
   color: hsl(var(--destructive));
 }
@@ -4354,7 +4354,7 @@ body:has(.admin-shell--sentiment) {
 
 .intg-item-row__name {
   font-size: 13px;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   line-height: 1.4;
   color: hsl(var(--foreground));
   white-space: nowrap;

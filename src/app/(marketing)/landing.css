@@ -28,7 +28,7 @@
    so base.css's layered rules lose to it unless restated at top level. */
 :where(main, .lp-band, .lp-cta) :is(h1, h2, h3) {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-weight: var(--display-weight, 700);
   font-synthesis: none;
   letter-spacing: var(--tracking-display);
@@ -38,7 +38,7 @@
   text-wrap: balance;
 }
 :where(main, .lp-band, .lp-cta) h1 { max-width: 20ch; font-size: var(--text-display); text-wrap: pretty; }
-:where(main, .lp-band, .lp-cta) h2 { max-width: 30ch; font-size: var(--text-section); line-height: 1.08; text-wrap: pretty; }
+:where(main, .lp-band, .lp-cta) h2 { max-width: 30ch; font-size: var(--text-section); line-height: var(--line-height-marketing-section); text-wrap: pretty; }
 :where(main, .lp-band, .lp-cta) h3 { max-width: 40ch; font-size: var(--text-title); line-height: 1.2; }
 
 /* ── Page shell ─────────────────────────────────────────────────────────── */
@@ -78,7 +78,7 @@
   background: var(--color-accent);
   color: var(--color-accent-ink);
   font-family: var(--font-body);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   font-size: var(--text-md);
   white-space: nowrap;
   text-decoration: none;
@@ -131,18 +131,19 @@
 .lp-hero__note {
   color: var(--color-accent-deep);
   font-size: var(--text-md);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 
 /* The three rotating lines own their size: the shared display clamp starts
    too large for a headline whose segments cannot wrap mid-phrase. */
 .lp-hero__title {
+  letter-spacing: var(--letter-spacing-hero);
   max-width: none;
   display: grid;
   gap: var(--space-2xs);
-  font-size: clamp(1.5rem, 1rem + 2.4vw, 3.25rem);
-  font-weight: 500;
-  line-height: 1.25;
+  font-size: var(--font-size-hero-rotating);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-hero);
 }
 .lp-hero__line { display: block; }
 .lp-hero__phrase-icon { width: 0.95em; height: 0.95em; flex: none; }
@@ -251,7 +252,7 @@
   background: transparent;
   color: var(--color-muted);
   font-family: var(--font-body);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   font-size: var(--text-md);
   white-space: nowrap;
   cursor: pointer;
@@ -278,7 +279,7 @@
   padding-top: var(--space-sm);
 }
 .ft-stat b {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-weight: var(--display-weight);
   font-size: var(--text-2xl);
   font-variant-numeric: tabular-nums;
@@ -288,7 +289,7 @@
 .ft-link {
   justify-self: start;
   color: var(--color-accent);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
@@ -320,7 +321,7 @@
   padding: var(--space-sm) 0;
   border-bottom: var(--rule-hair) solid var(--color-rule);
 }
-.ft-row__title { font-weight: 600; }
+.ft-row__title { font-weight: var(--font-weight-semibold); }
 .ft-row__meta { display: flex; flex-wrap: wrap; gap: var(--space-md); font-size: var(--text-sm); color: var(--color-muted); font-variant-numeric: tabular-nums; }
 .ft-tag {
   display: inline-flex;
@@ -351,7 +352,7 @@
   gap: var(--space-md);
   margin-bottom: var(--space-md);
 }
-.ft-sample__label { font-size: var(--text-sm); font-weight: 600; color: var(--color-ink-2); }
+.ft-sample__label { font-size: var(--text-sm); font-weight: var(--font-weight-semibold); color: var(--color-ink-2); }
 .ft-sample__date { font-size: var(--text-xs); color: var(--color-muted); font-variant-numeric: tabular-nums; }
 .ft-visual--capture { position: relative; }
 .ft-visual--capture video {
@@ -413,7 +414,7 @@
 }
 .lp-card__head { display: grid; gap: var(--space-xs); }
 .lp-card__head h3 {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-weight: var(--display-weight);
   font-size: var(--text-md);
   letter-spacing: var(--tracking-display);
@@ -448,7 +449,7 @@
   display: inline-flex;
   margin-top: var(--space-xl);
   color: var(--color-accent);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
@@ -478,7 +479,7 @@
 .lp-band__left { grid-column: 1 / 6; display: grid; gap: var(--space-lg); align-content: start; }
 .lp-band__left h2 { color: var(--color-band-ink); }
 .lp-band__facts { display: grid; gap: var(--space-md); padding-top: var(--space-lg); border-top: 1px solid color-mix(in oklab, var(--color-band-ink) 30%, transparent); }
-.lp-band__facts dt { font-weight: 600; }
+.lp-band__facts dt { font-weight: var(--font-weight-semibold); }
 .lp-band__facts dd { margin: 0; color: color-mix(in oklab, var(--color-band-ink) 82%, transparent); font-size: var(--text-sm); line-height: 1.55; }
 .lp-band__claims { grid-column: 6 / 13; margin: 0; padding: 0; list-style: none; display: grid; align-content: center; }
 .lp-band__claims li {

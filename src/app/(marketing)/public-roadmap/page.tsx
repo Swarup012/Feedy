@@ -36,7 +36,7 @@ export default function PublicRoadmapPage() {
         {/* Hero Section */}
         <section className="relative py-16 lg:py-20 overflow-hidden bg-white dark:bg-background">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h1 className="text-3xl lg:text-4xl font-switzer font-medium text-slate-900 dark:text-white mb-6 tracking-tight">
+            <h1 className="type-hero text-3xl lg:text-4xl font-switzer font-medium text-slate-900 dark:text-white mb-6 tracking-tight">
               Build Trust with a Public Roadmap
             </h1>
             <p className="text-xl font-switzer text-slate-600 dark:text-muted-foreground mb-8 leading-relaxed">
@@ -78,7 +78,7 @@ export default function PublicRoadmapPage() {
         <section className="py-16 bg-[#f9f9f9] dark:bg-background/50">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
-              <h2 className="text-2xl font-switzer font-bold text-slate-900 dark:text-white mb-4">
+              <h2 className="type-marketing-section text-2xl font-switzer font-bold text-slate-900 dark:text-white mb-4">
                 Why Public Roadmaps Matter
               </h2>
               <p className="text-xl text-slate-600 dark:text-muted-foreground">
@@ -166,7 +166,7 @@ export default function PublicRoadmapPage() {
         <section className="py-16 bg-white dark:bg-background">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
-              <h2 className="text-2xl font-switzer font-bold text-slate-900 dark:text-white mb-4">
+              <h2 className="type-marketing-section text-2xl font-switzer font-bold text-slate-900 dark:text-white mb-4">
                 Powerful Roadmap Features
               </h2>
               <p className="text-xl text-slate-600 dark:text-muted-foreground">
@@ -310,7 +310,7 @@ export default function PublicRoadmapPage() {
         <section className="py-16 bg-[#f9f9f9] dark:bg-background/50">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
-              <h2 className="text-2xl font-switzer font-bold text-slate-900 dark:text-white mb-4">
+              <h2 className="type-marketing-section text-2xl font-switzer font-bold text-slate-900 dark:text-white mb-4">
                 How It Works
               </h2>
               <p className="text-xl text-slate-600 dark:text-muted-foreground">
@@ -572,7 +572,7 @@ export default function PublicRoadmapPage() {
         <section className="py-16 bg-white dark:bg-background">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <div className="p-8 rounded-2xl bg-blue-600 text-white">
-              <h2 className="text-2xl font-switzer font-bold mb-4">
+              <h2 className="type-marketing-section text-2xl font-switzer font-bold mb-4">
                 Ready to Build Trust with Your Users?
               </h2>
               <p className="text-xl mb-8 text-blue-100">

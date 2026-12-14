@@ -17,24 +17,27 @@ export default {
   	},
   	extend: {
   		fontFamily: {
-  			body: [
-  				'Inter',
-  				'sans-serif'
-  			],
-  			headline: [
-  				'Switzer',
-  				'Inter',
-  				'sans-serif'
-  			],
-  			switzer: [
-  				'Switzer',
-  				'sans-serif'
-  			],
-  			code: [
-  				'Source Code Pro',
-  				'monospace'
-  			]
-  		},
+            sans: ['var(--font-sans)'],
+            display: ['var(--font-display)'],
+            body: ['var(--font-sans)'],
+            // Deprecated compatibility names; UI must never select the marketing face.
+            headline: ['var(--font-sans)'],
+            switzer: ['var(--font-sans)'],
+            mono: ['var(--font-mono)'],
+            code: ['var(--font-mono)'],
+        },
+        fontSize: {
+            hero: ['var(--font-size-hero)', { lineHeight: 'var(--line-height-hero)', letterSpacing: 'var(--letter-spacing-hero)' }],
+            'marketing-section': ['var(--font-size-marketing-section)', { lineHeight: 'var(--line-height-marketing-section)' }],
+            'page-title': ['var(--font-size-page-title)', { lineHeight: 'var(--line-height-heading)' }],
+            'section-title': ['var(--font-size-section-title)', { lineHeight: 'var(--line-height-heading)' }],
+            body: ['var(--font-size-body)', { lineHeight: 'var(--line-height-body)' }],
+            secondary: ['var(--font-size-secondary)', { lineHeight: 'var(--line-height-body)' }],
+        },
+        fontWeight: {
+            normal: 'var(--font-weight-regular)', medium: 'var(--font-weight-medium)',
+            semibold: 'var(--font-weight-semibold)', bold: 'var(--font-weight-bold)',
+        },
   		colors: {
   			border: 'hsl(var(--border))',
   			input: 'hsl(var(--input))',

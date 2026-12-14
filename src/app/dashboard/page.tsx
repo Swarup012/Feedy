@@ -309,7 +309,7 @@ export default function DashboardPage() {
                 {/* Header Title */}
                 <div className="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center">
                   <div>
-                    <h1 className="text-xl font-bold font-headline text-gray-900 dark:text-white">
+                    <h1 className="type-page-title text-xl font-bold font-headline text-gray-900 dark:text-white">
                       Welcome back{user?.name ? `, ${user.name.split(" ")[0]}` : ""}
                     </h1>
                     <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">

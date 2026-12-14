@@ -32,7 +32,7 @@ export default function BlogListPage() {
             From the team
           </span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-foreground leading-tight tracking-tight mb-4">
+        <h1 className="type-hero text-2xl sm:text-3xl font-bold text-foreground leading-tight tracking-tight mb-4">
           Product &amp; Growth Insights
         </h1>
         <p className="text-base text-muted-foreground max-w-xl leading-relaxed">
@@ -67,7 +67,7 @@ export default function BlogListPage() {
                 {/* Content */}
                 <div className="flex-1">
                   <Link href={`/blog/${post.slug}`} className="block">
-                    <h2 className="text-lg font-semibold text-foreground leading-snug group-hover:text-primary transition-colors mb-2">
+                    <h2 className="type-marketing-section text-lg font-semibold text-foreground leading-snug group-hover:text-primary transition-colors mb-2">
                       {post.title}
                     </h2>
                     {post.description && (

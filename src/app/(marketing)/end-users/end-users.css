@@ -16,7 +16,7 @@
 
 :where(.eu-wrap) :is(h1, h2, h3) {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-weight: var(--display-weight, 700);
   font-synthesis: none;
   letter-spacing: var(--tracking-display);
@@ -125,9 +125,9 @@
   font-size: var(--text-xl);
 }
 .eu-board__list .eu-row:first-child { border-top: 0; }
-.eu-row__name { color: var(--color-ink); font-weight: 500; }
+.eu-row__name { color: var(--color-ink); font-weight: var(--font-weight-medium); }
 .eu-row__votes {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
   font-weight: var(--display-weight);
   color: var(--color-accent-deep);
@@ -207,7 +207,7 @@
 }
 .eu-do:last-child { border-bottom: 1px solid var(--color-rule); }
 .eu-do dt {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-weight: var(--display-weight);
   font-size: var(--text-title);
   letter-spacing: var(--tracking-display);
@@ -236,7 +236,7 @@
 .eu-place:first-child { padding-inline-start: 0; }
 .eu-place + .eu-place { border-left: 1px solid var(--color-rule-2); }
 .eu-place dt {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-weight: var(--display-weight);
   font-size: var(--text-title);
   letter-spacing: var(--tracking-display);

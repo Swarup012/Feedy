@@ -95,7 +95,7 @@
 
 .pd__vote-count {
   font-size: var(--text-md);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   font-variant-numeric: tabular-nums;
   color: var(--color-ink);
 }
@@ -116,9 +116,9 @@
 }
 
 .pd__title {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: var(--text-xl);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: -0.01em;
   line-height: 1.3;
   color: var(--color-ink);
@@ -170,7 +170,7 @@
 }
 
 .pd__author-name {
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   color: color-mix(in oklab, var(--color-accent) 55%, var(--color-ink));
 }
 
@@ -182,7 +182,7 @@
   padding: 1px var(--space-xs);
   border-radius: var(--radius-pill);
   font-size: var(--text-xs);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   white-space: nowrap;
   background: color-mix(in oklab, var(--color-accent) 12%, transparent);
   color: color-mix(in oklab, var(--color-accent) 62%, var(--color-ink));
@@ -268,7 +268,7 @@
   background: none;
   font-family: inherit;
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   color: var(--ink-soft);
   text-align: left;
   cursor: pointer;
@@ -330,7 +330,7 @@
   align-items: center;
   gap: var(--space-xs);
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   color: var(--ink-soft);
 }
 
@@ -361,7 +361,7 @@
 .pd__empty-title {
   margin: 0;
   font-size: var(--text-md);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: var(--color-ink);
 }
 
@@ -405,7 +405,7 @@
 
 .pd__cmt-name {
   font-size: var(--text-sm);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: var(--color-ink);
 }
 
@@ -444,7 +444,7 @@
   background: none;
   font-family: inherit;
   font-size: var(--text-xs);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   color: var(--ink-soft);
   cursor: pointer;
   transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
@@ -575,7 +575,7 @@
 
 .pd__rail-title {
   font-size: var(--text-md);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: -0.01em;
   color: var(--color-ink);
   margin: 0;
@@ -600,13 +600,13 @@
 
 .pd__field-value {
   font-size: var(--text-md);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   color: var(--color-ink);
   overflow-wrap: anywhere;
 }
 
 .pd__field-value--quiet {
-  font-weight: 400;
+  font-weight: var(--font-weight-regular);
   color: var(--ink-soft);
 }
 
@@ -656,7 +656,7 @@
 
 .pd__edit-value {
   font-size: var(--text-md);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   color: var(--color-ink);
   background: none;
   border: none;

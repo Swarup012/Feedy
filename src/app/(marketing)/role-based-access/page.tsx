@@ -127,7 +127,7 @@ export default function RoleBasedAccessPage() {
               </span>
             </div>
 
-            <h1 className="text-3xl md:text-4xl font-switzer font-medium mb-6 text-blue-600 dark:text-blue-400">
+            <h1 className="type-hero text-3xl md:text-4xl font-switzer font-medium mb-6 text-blue-600 dark:text-blue-400">
               Role-Based Access Control
             </h1>
 
@@ -157,7 +157,7 @@ export default function RoleBasedAccessPage() {
         {/* Features Grid */}
         <div className="py-16 px-4 bg-white dark:bg-background/50">
           <div className="max-w-6xl mx-auto">
-            <h2 className="text-2xl font-bold text-center mb-8">
+            <h2 className="type-marketing-section text-2xl font-bold text-center mb-8">
               Powerful Permission Management
             </h2>
 
@@ -183,7 +183,7 @@ export default function RoleBasedAccessPage() {
         {/* Role Types Section */}
         <div className="py-16 px-4">
           <div className="max-w-6xl mx-auto">
-            <h2 className="text-2xl font-bold text-center mb-4">
+            <h2 className="type-marketing-section text-2xl font-bold text-center mb-4">
               Flexible Role Types
             </h2>
             <p className="text-center text-gray-600 dark:text-muted-foreground mb-8 max-w-2xl mx-auto">
@@ -222,7 +222,7 @@ export default function RoleBasedAccessPage() {
         {/* Use Cases Section */}
         <div className="py-16 px-4 bg-white dark:bg-background/50">
           <div className="max-w-6xl mx-auto">
-            <h2 className="text-2xl font-bold text-center mb-8">
+            <h2 className="type-marketing-section text-2xl font-bold text-center mb-8">
               Perfect For Any Team Structure
             </h2>
 
@@ -257,7 +257,7 @@ export default function RoleBasedAccessPage() {
         <div className="py-16 px-4">
           <div className="max-w-4xl mx-auto text-center">
             <div className="p-8 rounded-2xl bg-blue-600 text-white">
-              <h2 className="text-2xl font-bold mb-4">
+              <h2 className="type-marketing-section text-2xl font-bold mb-4">
                 Ready to secure your feedback workflow?
               </h2>
               <p className="text-xl mb-8 text-blue-100">

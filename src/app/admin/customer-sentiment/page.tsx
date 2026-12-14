@@ -49,7 +49,7 @@ function Dashboard() {
   return <div className={`${WIDE_CONTAINER} flex flex-col gap-[var(--space-md)] pt-[var(--space-lg)] pb-[var(--space-xl)] text-[#1f1f1e] dark:text-foreground`}>
     <header className="flex flex-wrap items-start justify-between gap-4">
       <div>
-        <h1 className="text-[22px] font-semibold tracking-[-0.01em]">Customer sentiment</h1>
+        <h1 className="type-page-title text-[22px] font-semibold tracking-[-0.01em]">Customer sentiment</h1>
         <p className="mt-1 text-xs text-[#6b6b66] dark:text-muted-foreground">
           How customers feel, based on feedback reports Faddy received.{fixture && ' Sample data.'}
         </p>

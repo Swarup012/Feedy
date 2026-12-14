@@ -17,7 +17,7 @@ body {
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
 h1, h2, h3 {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-weight: var(--display-weight, 600);
   font-synthesis: none;
   letter-spacing: var(--tracking-display);

@@ -312,7 +312,7 @@ export default function UsersPage() {
         {isEmpty ? (
           <div className="uempty-page">
             <header className="uempty-head">
-              <h1 className="uempty-title">Users</h1>
+              <h1 className="type-page-title uempty-title">Users</h1>
               <p className="uempty-sub">
                 People who have signed in to your feedback board.
               </p>

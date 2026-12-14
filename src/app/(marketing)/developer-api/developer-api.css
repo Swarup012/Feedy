@@ -29,7 +29,7 @@ html { scrollbar-color: var(--color-muted) var(--color-paper); }
 
 .da-root h1, .da-root h2, .da-root h3 {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   color: var(--color-ink);
   letter-spacing: var(--tracking-display);
   overflow-wrap: break-word;
@@ -74,7 +74,7 @@ html { scrollbar-color: var(--color-muted) var(--color-paper); }
   color: var(--color-ink);
   font-family: var(--font-body);
   font-size: var(--text-md);
-  font-weight: 400;
+  font-weight: var(--font-weight-regular);
   line-height: 1;
   white-space: nowrap;
   text-decoration: none;
@@ -228,9 +228,9 @@ html { scrollbar-color: var(--color-muted) var(--color-paper); }
 }
 .da-band__cell:first-child { padding-left: 0; border-left: 0; }
 .da-band__cell p { color: var(--color-ink-2); max-width: 52ch; }
-.da-band__cell h3 { font-size: var(--text-md); font-weight: 600; letter-spacing: -0.01em; }
+.da-band__cell h3 { font-size: var(--text-md); font-weight: var(--font-weight-semibold); letter-spacing: -0.01em; }
 .da-band__cell .figure {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-weight: var(--display-weight);
   font-size: var(--text-display-s);
   line-height: 1;

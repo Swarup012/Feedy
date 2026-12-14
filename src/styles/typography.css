@@ -1,0 +1,99 @@
+/* Typography source of truth. Families are loaded by next/font/local. */
+:root {
+  --font-sans: var(--font-geist, Arial, sans-serif);
+  --font-display: var(--font-sans);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  /* Compatibility aliases: new code should use sans/display/mono directly. */
+  --font-body: var(--font-sans);
+  --font-outlier: var(--font-mono);
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-size-hero: clamp(2.5rem, 1.5rem + 3.5vw, 4.5rem);
+  --font-size-marketing-section: clamp(1.875rem, 1.25rem + 2vw, 3rem);
+  --font-size-page-title: clamp(1.75rem, 1.5rem + 0.5vw, 2rem);
+  --font-size-section-title: clamp(1.125rem, 1rem + 0.25vw, 1.25rem);
+  --font-size-body: 1rem;
+  --font-size-body-small: 0.875rem;
+  --font-size-body-comfortable: 0.9375rem;
+  --font-size-nav: 0.875rem;
+  --font-size-button: 0.875rem;
+  --font-size-secondary: 0.8125rem;
+  --line-height-hero: 1.08;
+  --line-height-marketing-section: 1.15;
+  --line-height-heading: 1.25;
+  --line-height-body: 1.5;
+  --line-height-control: 1.25;
+  --letter-spacing-hero: -0.035em;
+  --letter-spacing-heading: -0.02em;
+  --letter-spacing-body: 0;
+
+  /* Existing scale aliases retain component dimensions during migration. */
+  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem;
+  --text-lg: 1.25rem; --text-xl: 1.5625rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;
+  --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem);
+  --text-display: var(--font-size-hero);
+  --text-section: var(--font-size-marketing-section);
+  --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem);
+  --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
+  --display-weight: var(--font-weight-semibold);
+  --tracking-display: var(--letter-spacing-heading);
+  /* The rotating landing headline contains unbreakable segments. */
+  --font-size-hero-rotating: clamp(1.5rem, 1rem + 2.4vw, 3.25rem);
+}
+
+[data-typography="marketing"] {
+  --font-display: var(--font-bricolage, var(--font-sans));
+}
+
+/* Admin's existing compact scale stays local rather than mutating :root. */
+.admin-shell {
+  --text-xs: 0.75rem; --text-sm: 0.8125rem; --text-md: 0.875rem;
+  --text-lg: 1rem; --text-xl: 1.125rem; --text-2xl: 1.266rem; --text-3xl: 1.424rem;
+  --text-4xl: 1.602rem; --text-display-s: 1.266rem; --text-display: 1.424rem;
+  --text-section: 1.125rem; --text-title: 1rem; --text-lead: 1rem;
+}
+
+/* Native layer keeps explicit existing size utilities as compatibility overrides. */
+@layer typography {
+  .type-hero {
+    font-family: var(--font-display);
+    font-size: var(--font-size-hero);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-hero);
+    letter-spacing: var(--letter-spacing-hero);
+  }
+  .type-marketing-section {
+    font-family: var(--font-display);
+    font-size: var(--font-size-marketing-section);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-marketing-section);
+    letter-spacing: var(--letter-spacing-heading);
+  }
+  .type-page-title { font-size: var(--font-size-page-title); font-weight: var(--font-weight-semibold); line-height: var(--line-height-heading); letter-spacing: var(--letter-spacing-heading); }
+  .type-section-title { font-size: var(--font-size-section-title); font-weight: var(--font-weight-semibold); line-height: var(--line-height-heading); letter-spacing: var(--letter-spacing-heading); }
+  .type-body { font-size: var(--font-size-body); font-weight: var(--font-weight-regular); line-height: var(--line-height-body); letter-spacing: var(--letter-spacing-body); }
+  .type-caption { font-size: var(--font-size-secondary); font-weight: var(--font-weight-regular); line-height: var(--line-height-body); }
+  .type-nav { font-size: var(--font-size-nav); font-weight: var(--font-weight-medium); line-height: var(--line-height-control); }
+  .type-button { font-size: var(--font-size-button); font-weight: var(--font-weight-medium); line-height: var(--line-height-control); }
+  .type-page-title, .type-section-title, .type-body, .type-caption, .type-nav, .type-button { font-family: var(--font-sans); }
+}
+
+/* Prominent marketing headings only. UI mockups, buttons and navigation remain sans. */
+[data-typography="marketing"] :is(h1, h2) {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+}
+
+[data-typography="marketing"] h1 {
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-hero);
+  letter-spacing: var(--letter-spacing-hero);
+}
+[data-typography="marketing"] h2 {
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-marketing-section);
+  letter-spacing: var(--letter-spacing-heading);
+}
