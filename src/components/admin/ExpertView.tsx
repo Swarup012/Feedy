@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { ShellIcon } from '@/components/shell/ShellIcon';
 import api from '@/lib/api';
+import { SentimentPanel } from '@/components/admin/SentimentPanel';
 import { RevenuePanel } from '@/components/admin/RevenuePanel';
 import { RangePills, type ExpertRange } from '@/components/admin/RangePills';
 import '@/app/admin/admin.css';
@@ -198,6 +199,10 @@ function ExpertSkeleton() {
         </div>
         <div className="dash__rail">
           <div className="briefing">
+            <Skeleton className="h-4 w-28 rounded" />
+            <Skeleton className="h-20 w-full rounded" />
+          </div>
+          <div className={styles.sentiment}>
             <Skeleton className="h-4 w-28 rounded" />
             <Skeleton className="h-20 w-full rounded" />
           </div>
@@ -542,7 +547,7 @@ export function ExpertView({
         </div>
       )}
 
-      {/* Two-column: attention + customers | briefing + revenue */}
+      {/* Two-column: attention + customers | briefing + sentiment; revenue below */}
       <div className="dash__columns">
         <section className="dash-section" aria-labelledby="attention-title">
           <div className="section-head">
@@ -586,6 +591,7 @@ export function ExpertView({
             )
           )}
         </section>
+        <SentimentPanel key={organization?.id} />
         <RevenuePanel />
       </div>
     </div>
