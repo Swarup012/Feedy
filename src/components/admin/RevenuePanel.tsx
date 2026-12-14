@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/tooltip';
 import {
   Info,
+  Wallet,
   Lock,
   Sparkles,
   ChevronRight,
@@ -114,7 +115,7 @@ export function RevenuePanel() {
     <section className="revenue" aria-labelledby="revenue-title">
       <div className="revenue__head">
         <div>
-          <h2 className="revenue__title" id="revenue-title">Revenue</h2>
+          <h2 className="revenue__title" id="revenue-title"><Wallet size={18} aria-hidden="true" />Revenue</h2>
           <p className="revenue__sub">Known MRR across customers, plans and top posts</p>
         </div>
         {loading && (

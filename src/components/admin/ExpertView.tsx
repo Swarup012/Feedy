@@ -8,12 +8,19 @@ import { Skeleton } from '@/components/ui/skeleton';
 import {
   CircleCheck,
   Sparkles,
+  AlertTriangle,
+  ClipboardCheck,
+  Download,
+  Percent,
+  Inbox,
+  type LucideIcon,
 } from 'lucide-react';
 import { ShellIcon } from '@/components/shell/ShellIcon';
 import api from '@/lib/api';
 import { RevenuePanel } from '@/components/admin/RevenuePanel';
 import { RangePills, type ExpertRange } from '@/components/admin/RangePills';
 import '@/app/admin/admin.css';
+import styles from './dashboard.module.css';
 
 export { RangePills };
 export type { ExpertRange };
@@ -77,22 +84,13 @@ interface ExpertStats {
 
 const RANGE_DAYS: Record<ExpertRange, number> = { '7d': 7, '30d': 30, '90d': 90 };
 
-const SUMMARY_CARD_LABELS = ['High-severity posts', 'Pending review', 'Ingested by Smartflow', 'Approval rate'];
+const SUMMARY_CARD_LABELS = ['High-severity posts', 'Pending review', 'Smart Flow imports', 'Approval rate'];
+const SUMMARY_ICONS = [AlertTriangle, ClipboardCheck, Download, Percent];
 
 const SEVERITY_LABEL: Record<string, string> = {
   high: 'High',
   medium: 'Med',
   low: 'Low',
-};
-
-const EMPTY_AUTOPILOT: AutopilotStats = {
-  ingested: 0,
-  approved: 0,
-  rejected: 0,
-  pending: 0,
-  approvalRate: null,
-  byPlatform: {},
-  byStatus: {},
 };
 
 /* ======================================================
@@ -170,7 +168,7 @@ function SeverityLabel({ severity }: { severity?: string | null }) {
 
 function ExpertSkeleton() {
   return (
-    <div className="dash__stack">
+    <div className={`${styles.dashboard} dash__stack`}>
       <div className="metrics" aria-hidden="true">
         {[0, 1, 2, 3].map((i) => (
           <div key={i} className="figure-cell">
@@ -219,6 +217,7 @@ function ExpertSkeleton() {
 
 function FigureCell({
   label,
+  icon: Icon,
   value,
   meta,
   metaTone = 'muted',
@@ -226,6 +225,7 @@ function FigureCell({
   action,
 }: {
   label: string;
+  icon: LucideIcon;
   value: string;
   meta: string;
   metaTone?: 'muted' | 'ok' | 'warn';
@@ -237,9 +237,9 @@ function FigureCell({
   const valueClass = valueTone === 'danger' ? 'figure-cell__value num is-error' : valueTone === 'muted' ? 'figure-cell__value num is-muted' : 'figure-cell__value num';
   return (
     <div className="figure-cell">
-      <span className="figure-cell__label">{label}</span>
+      <span className="figure-cell__label"><Icon size={18} aria-hidden="true" />{label}</span>
       <span className={valueClass}>{value}</span>
-      <span className={metaClass}>{meta}</span>
+      <span className={metaClass}>{metaTone === 'ok' && <CircleCheck size={14} aria-hidden="true" />}{meta}</span>
       {action ? <span className="figure-cell__action">{action}</span> : null}
     </div>
   );
@@ -255,6 +255,8 @@ function BriefingPanel({ summary, briefingRange, generatedAt }: {
   generatedAt?: string | null;
 }) {
   const caption = buildBriefingCaption(briefingRange, generatedAt);
+  const [expanded, setExpanded] = useState(false);
+  const isLong = (summary?.length ?? 0) > 500 || (summary?.split('\n').length ?? 0) > 5;
 
   return (
     <section className="briefing" aria-labelledby="briefing-title">
@@ -271,7 +273,12 @@ function BriefingPanel({ summary, briefingRange, generatedAt }: {
         </div>
       ) : (
         <>
-          <p className="briefing__text">{summary}</p>
+          <p id="briefing-text" className={`briefing__text${isLong && !expanded ? ' briefing__text--preview' : ''}`}>{summary}</p>
+          {isLong && (
+            <button type="button" className="text-link" aria-expanded={expanded} aria-controls="briefing-text" onClick={() => setExpanded(!expanded)}>
+              {expanded ? 'Show less' : 'Show more'}
+            </button>
+          )}
           {caption && <span className="briefing__caption">{caption}</span>}
         </>
       )}
@@ -292,17 +299,25 @@ function LoadFailedNote() {
    Needs-attention queue — the signature object
 ====================================================== */
 
-function NeedsAttentionPanel({ posts, rangeDays }: { posts: TopSeverePost[]; rangeDays: number }) {
+function NeedsAttentionPanel({ posts, rangeDays, pending, confirmed }: { posts: TopSeverePost[]; rangeDays: number; pending?: number; confirmed: boolean }) {
   const router = useRouter();
 
   if (posts.length === 0) {
     return (
       <div className="attention-empty">
-        <CircleCheck className="attention-empty__icon" aria-hidden="true" />
-        <span className="attention-empty__title">All clear</span>
-        <span className="attention-empty__note">
-          No high-severity posts in the last {rangeDays} days.
-        </span>
+        {confirmed && <CircleCheck className="attention-empty__icon" aria-hidden="true" />}
+        <div className="attention-empty__copy">
+          <p className="attention-empty__title">
+            {confirmed ? (pending === 0 ? 'You’re all caught up' : 'No high-severity posts') : 'Last known attention data'}
+          </p>
+          <p className="attention-empty__note">
+            {confirmed ? `No high-severity posts in the last ${rangeDays} days.` : 'Waiting for a successful refresh to confirm the current state.'}
+          </p>
+          {typeof pending === 'number' && pending > 0 && (
+            <button type="button" className="text-link" onClick={() => router.push('/admin/autopilot')}>Review queue →</button>
+          )}
+        </div>
+        {confirmed && <span className="attention-empty__art" aria-hidden="true"><Inbox /><CircleCheck /></span>}
       </div>
     );
   }
@@ -348,12 +363,13 @@ function CustomersToWatchPanel({ customers }: { customers: CustomerToWatch[] }) 
   }
 
   return (
-    <div className="table-scroll">
+    <div className="table-scroll" role="region" aria-label="Customers to watch table" tabIndex={0}>
       <table className="data-table">
+        <caption className="sr-only">Customers to watch, ordered by severity</caption>
         <thead>
           <tr>
             <th scope="col">Customer</th>
-            <th scope="col" className="hidden sm:table-cell">Top post</th>
+            <th scope="col">Top post</th>
             <th scope="col">Severity</th>
             <th scope="col" className="num">Engagement</th>
           </tr>
@@ -375,7 +391,7 @@ function CustomersToWatchPanel({ customers }: { customers: CustomerToWatch[] }) 
                     <span className="watch-name">{name}</span>
                   </button>
                 </td>
-                <td className="hidden sm:table-cell watch-post">
+                <td className="watch-post">
                   {c.postTitle}
                 </td>
                 <td>
@@ -446,14 +462,20 @@ export function ExpertView({
     return <ExpertSkeleton />;
   }
 
-  const rangeDays = RANGE_DAYS[range];
+  const rangeDays = RANGE_DAYS[stats?.range ?? range];
   const briefing = organization?.weekly_briefing;
   const loadFailed = stats === null;
-  const highSeverityCount = stats?.topSeverePosts?.length ?? 0;
-  const autopilot = stats?.autopilot ?? EMPTY_AUTOPILOT;
+  const highSeverityCount = Array.isArray(stats?.topSeverePosts) ? stats.topSeverePosts.length : null;
+  const autopilot = stats?.autopilot;
+  const confirmed = !loading && !error;
+  const pending = autopilot?.pending;
+  const approvalRate = autopilot?.approvalRate;
+  const decisionDetails = typeof autopilot?.approved === 'number' && typeof autopilot?.rejected === 'number'
+    ? `${autopilot.approved} approved · ${autopilot.rejected} rejected`
+    : 'Decision counts unavailable';
 
   return (
-    <div className="dash__stack">
+    <div className={`${styles.dashboard} dash__stack`}>
       {!controlled && (
         <div className="flex items-center justify-between gap-3 shrink-0">
           <RangePills range={range} onChange={setRange} />
@@ -470,24 +492,26 @@ export function ExpertView({
       {/* KPI strip — scan first */}
       {loadFailed ? (
         <div className="metrics">
-          {SUMMARY_CARD_LABELS.map((label) => (
-            <FigureCell key={label} label={label} value="n/a" meta="Couldn't load" valueTone="muted" />
+          {SUMMARY_CARD_LABELS.map((label, i) => (
+            <FigureCell key={label} label={label} icon={SUMMARY_ICONS[i]} value="n/a" meta="Couldn't load" valueTone="muted" />
           ))}
         </div>
       ) : (
         <div className="metrics">
           <FigureCell
             label="High-severity posts"
-            value={highSeverityCountLabel(highSeverityCount)}
-            meta={highSeverityCount === 0 ? 'Nothing urgent' : `High-severity in the last ${rangeDays} days`}
-            metaTone={highSeverityCount === 0 ? 'ok' : 'muted'}
-            valueTone={highSeverityCount > 0 ? 'danger' : undefined}
+            icon={AlertTriangle}
+            value={highSeverityCount === null ? 'n/a' : highSeverityCountLabel(highSeverityCount)}
+            meta={highSeverityCount === null ? 'Data unavailable' : !confirmed ? 'Last known data' : highSeverityCount === 0 ? 'Nothing urgent' : `High-severity in the last ${rangeDays} days`}
+            metaTone={confirmed && highSeverityCount === 0 ? 'ok' : 'muted'}
+            valueTone={highSeverityCount !== null && highSeverityCount > 0 ? 'danger' : undefined}
           />
           <FigureCell
             label="Pending review"
-            value={String(autopilot.pending)}
-            meta={autopilot.pending === 0 ? 'Queue is clear' : 'Waiting for your action'}
-            metaTone={autopilot.pending === 0 ? 'ok' : 'warn'}
+            icon={ClipboardCheck}
+            value={typeof pending === 'number' ? String(pending) : 'n/a'}
+            meta={typeof pending !== 'number' ? 'Data unavailable' : !confirmed ? 'Last known data' : pending === 0 ? 'Queue is clear' : 'Waiting for your action'}
+            metaTone={confirmed && pending === 0 ? 'ok' : pending ? 'warn' : 'muted'}
             action={
               <button
                 type="button"
@@ -499,68 +523,70 @@ export function ExpertView({
             }
           />
           <FigureCell
-            label="Ingested by Smartflow"
-            value={String(autopilot.ingested)}
-            meta={`${autopilot.approved} approved · ${autopilot.rejected} rejected`}
+            label="Smart Flow imports"
+            icon={Download}
+            value={typeof autopilot?.ingested === 'number' ? String(autopilot.ingested) : 'n/a'}
+            meta={decisionDetails}
           />
           <FigureCell
             label="Approval rate"
-            value={approvalRateLabel(autopilot.approvalRate)}
+            icon={Percent}
+            value={approvalRate === undefined ? 'n/a' : approvalRateLabel(approvalRate)}
             meta={
-              autopilot.approvalRate === null
-                ? 'No decisions yet'
-                : `${autopilot.approved} approved, ${autopilot.rejected} rejected`
+              approvalRate === undefined ? 'Data unavailable' : approvalRate === null
+                ? `No decisions yet · ${decisionDetails}`
+                : decisionDetails
             }
-            valueTone={autopilot.approvalRate === null ? 'muted' : undefined}
+            valueTone={approvalRate == null ? 'muted' : undefined}
           />
         </div>
       )}
 
       {/* Two-column: attention + customers | briefing + revenue */}
       <div className="dash__columns">
-        <div className="dash__main">
-          <section className="dash-section" aria-labelledby="attention-title">
-            <div className="section-head">
-              <h2 className="section-title" id="attention-title">Needs attention</h2>
-              <button
-                type="button"
-                className="text-link"
-                onClick={() => router.push('/admin/feedback')}
-              >
-                View all feedback
-              </button>
-            </div>
-            {organization?.id && ['admin', 'owner'].includes(organizationRole || '') && (
-              <GoogleMeetFeedback key={organization.id} orgId={organization.id} />
-            )}
-            {loadFailed ? (
-              <LoadFailedNote />
-            ) : (
-              <NeedsAttentionPanel posts={stats?.topSeverePosts || []} rangeDays={rangeDays} />
-            )}
-          </section>
+        <section className="dash-section" aria-labelledby="attention-title">
+          <div className="section-head">
+            <h2 className="section-title" id="attention-title">Needs attention</h2>
+            <button
+              type="button"
+              className="text-link"
+              onClick={() => router.push('/admin/feedback')}
+            >
+              View all feedback
+            </button>
+          </div>
+          {organization?.id && ['admin', 'owner'].includes(organizationRole || '') && (
+            <GoogleMeetFeedback key={organization.id} orgId={organization.id} />
+          )}
+          {loadFailed ? <LoadFailedNote /> : highSeverityCount === null ? (
+            <p className="state-empty__note">High-severity data unavailable</p>
+          ) : (
+            <NeedsAttentionPanel posts={stats?.topSeverePosts ?? []} rangeDays={rangeDays} pending={pending} confirmed={confirmed} />
+          )}
+        </section>
 
-          <section className="dash-section" aria-labelledby="customers-title">
-            <div className="section-head section-head--stack">
-              <h2 className="section-title" id="customers-title">Customers to watch</h2>
-              <p className="section-sub">End users with the most severe posts</p>
-            </div>
-            {loadFailed ? (
-              <LoadFailedNote />
-            ) : (
-              <CustomersToWatchPanel customers={stats?.customersToWatch || []} />
-            )}
-          </section>
-        </div>
+        <BriefingPanel
+          summary={briefing?.summary ?? null}
+          briefingRange={briefing?.range}
+          generatedAt={briefing?.generated_at}
+        />
 
-        <div className="dash__rail">
-          <BriefingPanel
-            summary={briefing?.summary ?? null}
-            briefingRange={briefing?.range}
-            generatedAt={briefing?.generated_at}
-          />
-          <RevenuePanel />
-        </div>
+        <section className="dash-section" aria-labelledby="customers-title">
+          <div className="section-head section-head--stack">
+            <h2 className="section-title" id="customers-title">Customers to watch</h2>
+            <p className="section-sub">End users with the most severe posts</p>
+          </div>
+          {loadFailed ? (
+            <LoadFailedNote />
+          ) : (
+            Array.isArray(stats?.customersToWatch) ? (
+              <CustomersToWatchPanel customers={stats.customersToWatch} />
+            ) : (
+              <p className="state-empty__note">Customer data unavailable</p>
+            )
+          )}
+        </section>
+        <RevenuePanel />
       </div>
     </div>
   );

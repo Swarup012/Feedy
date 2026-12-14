@@ -16,6 +16,7 @@ import { ExpertView } from "@/components/admin/ExpertView";
 import { useDashboardRange } from "@/components/admin/dashboard-range";
 
 import "./admin.css";
+import styles from "@/components/admin/dashboard.module.css";
 
 /* ======================================================
    MAIN PAGE
@@ -63,14 +64,11 @@ export default function AdminPage() {
 
   return (
     <ProtectedRoute allowedRoles={["owner", "admin"]}>
-      <div className="bg-background flex flex-col min-h-full">
+      <div className={styles.page}>
         <div className="dash">
           <section className="dash__head">
-            <h1 className="dash__title">
-              What needs your attention right now
-            </h1>
             <p className="dash__subtitle">
-              Customer feedback, last {rangeDays} days
+              Customer feedback · Last {rangeDays} days
             </p>
           </section>
 

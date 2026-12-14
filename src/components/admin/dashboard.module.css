@@ -1,0 +1,156 @@
+/* Admin dashboard only. Shared shell and other admin screens keep their styles. */
+.page {
+  min-height: 100%;
+  min-width: 0;
+  background: color-mix(in srgb, hsl(var(--muted)) 45%, hsl(var(--background)));
+}
+
+.page :global(.dash) {
+  max-width: 1440px;
+  padding: 24px 32px 48px;
+  gap: 24px;
+}
+
+.page :global(.dash__subtitle) {
+  font-size: 14px;
+  color: hsl(var(--muted-foreground));
+}
+
+.dashboard {
+  container: admin-dashboard / inline-size;
+  min-width: 0;
+  gap: 24px;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 0.9375rem;
+}
+
+.dashboard :global(.metrics) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.dashboard :global(.figure-cell) { padding: 20px; gap: 8px; }
+.dashboard :global(.figure-cell + .figure-cell) { border-left: 0; }
+.dashboard :global(.figure-cell:nth-child(even)) { border-left: 1px solid hsl(var(--border)); }
+.dashboard :global(.figure-cell:nth-child(n+3)) { border-top: 1px solid hsl(var(--border)); }
+.dashboard :global(.figure-cell__label) { display: flex; align-items: center; gap: 8px; }
+.dashboard :global(.figure-cell__label svg) { flex-shrink: 0; }
+.dashboard :global(.figure-cell__value) { font-size: 32px; }
+.dashboard :global(.figure-cell__meta) { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+
+.dashboard :global(.dash__columns) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'attention' 'briefing' 'customers' 'revenue';
+  gap: 24px;
+  align-items: stretch;
+}
+
+.dashboard :global(.dash__main),
+.dashboard :global(.dash__rail) { display: contents; }
+.dashboard :global(.dash__columns > section[aria-labelledby="attention-title"]),
+.dashboard :global(.dash__main > section:first-child) { grid-area: attention; }
+.dashboard :global(.dash__columns > section[aria-labelledby="customers-title"]),
+.dashboard :global(.dash__main > section:nth-child(2)) { grid-area: customers; }
+.dashboard :global(.briefing) { grid-area: briefing; }
+.dashboard :global(.revenue) { grid-area: revenue; }
+
+.dashboard :global(.dash-section),
+.dashboard :global(.briefing),
+.dashboard :global(.revenue) {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 12px;
+  background: hsl(var(--card));
+  box-shadow: 0 1px 2px hsl(var(--foreground) / 0.025);
+  gap: 16px;
+  overflow-wrap: anywhere;
+}
+
+.dashboard :global(.briefing) {
+  background: color-mix(in srgb, hsl(var(--primary)) 5%, hsl(var(--card)));
+  justify-content: flex-start;
+}
+
+.dashboard :global(.section-head) { flex-wrap: wrap; gap: 8px; }
+.dashboard :global(.section-title),
+.dashboard :global(.briefing__title),
+.dashboard :global(.revenue__title) { font-size: 18px; line-height: 1.4; }
+.dashboard :global(.revenue__title) { display: flex; align-items: center; gap: 8px; }
+.dashboard :global(.briefing__text) { font-size: 15px; line-height: 1.7; white-space: pre-wrap; }
+.dashboard :global(.briefing__text--preview) { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+.dashboard :global(.briefing .text-link) { align-self: flex-start; }
+.dashboard :global(.briefing__caption) { margin-top: 0; }
+
+.dashboard :global(.attention-row__title),
+.dashboard :global(.watch-name),
+.dashboard :global(.watch-post),
+.dashboard :global(.revenue__post-title) {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+
+.dashboard :global(.attention-empty) { border: 0; flex-wrap: nowrap; align-items: flex-start; padding: 12px 0; gap: 10px; }
+.dashboard :global(.attention-empty__icon) { margin-top: 3px; }
+.dashboard :global(.attention-empty__copy) { min-width: 0; flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.dashboard :global(.attention-empty__art) { position: relative; display: inline-flex; align-self: center; color: hsl(var(--primary)); margin-left: 12px; }
+.dashboard :global(.attention-empty__art > svg:first-child) { width: 64px; height: 64px; stroke-width: 1.25; }
+.dashboard :global(.attention-empty__art > svg:last-child) { position: absolute; right: -4px; bottom: 0; width: 24px; height: 24px; background: hsl(var(--card)); border-radius: 50%; }
+
+.dashboard :global(.table-scroll) { max-width: 100%; }
+.dashboard :global(.data-table) { min-width: 520px; table-layout: fixed; }
+.dashboard :global(.data-table th:first-child) { width: 28%; }
+.dashboard :global(.data-table th:nth-child(2)) { width: 34%; }
+.dashboard :global(.data-table th:nth-child(3)) { width: 16%; }
+.dashboard :global(.data-table th:last-child) { width: 22%; }
+.dashboard :global(.data-table th) { white-space: normal; padding: 10px 8px; }
+.dashboard :global(.data-table td) { padding: 14px 8px; }
+.dashboard :global(.data-table th:first-child),
+.dashboard :global(.data-table td:first-child) { padding-left: 0; }
+.dashboard :global(.data-table th:last-child),
+.dashboard :global(.data-table td:last-child) { padding-right: 0; }
+.dashboard :global(.watch-customer) { display: inline-flex; align-items: center; text-align: left; }
+.dashboard :global(.watch-avatar) { width: 28px; height: 28px; font-size: 11px; }
+.dashboard :global(.revenue__head) { flex-wrap: wrap; gap: 12px; }
+.dashboard :global(.revenue__empty) { gap: 10px; }
+.dashboard :global(.revenue__setup),
+.dashboard :global(.revenue__action) { white-space: normal; height: auto; min-height: 36px; }
+.dashboard :global(.revenue__row) { flex-wrap: wrap; gap: 8px; }
+.dashboard :global(.state-error) { overflow-wrap: anywhere; }
+.dashboard :global(button:focus-visible),
+.dashboard :global(a:focus-visible),
+.dashboard :global(.table-scroll:focus-visible) { outline: 2px solid hsl(var(--ring)); outline-offset: 3px; }
+
+/* The breakpoint uses content width, including the effect of sidebar collapse. */
+@container admin-dashboard (min-width: 1050px) {
+  .dashboard :global(.metrics) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .dashboard :global(.figure-cell:nth-child(n+3)) { border-top: 0; }
+  .dashboard :global(.figure-cell + .figure-cell) { border-left: 1px solid hsl(var(--border)); }
+  .dashboard :global(.dash__columns) {
+    grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
+    grid-template-areas: 'attention briefing' 'customers revenue';
+  }
+}
+
+@container admin-dashboard (max-width: 420px) {
+  .dashboard :global(.metrics) { grid-template-columns: minmax(0, 1fr); }
+  .dashboard :global(.figure-cell:nth-child(even)) { border-left: 0; }
+  .dashboard :global(.figure-cell + .figure-cell) { border-top: 1px solid hsl(var(--border)); }
+  .dashboard :global(.dash-section),
+  .dashboard :global(.briefing),
+  .dashboard :global(.revenue) { padding: 16px; }
+  .dashboard :global(.attention-empty__art) { display: none; }
+  .dashboard :global(.dash__columns) { gap: 16px; }
+}
+
+@media (max-width: 768px) {
+  .page :global(.dash) { padding: 16px 16px 32px; gap: 16px; }
+  .dashboard { gap: 16px; }
+}
