@@ -77,7 +77,7 @@ export default async function BlogPostPage({
             )}
           </div>
 
-          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground leading-tight tracking-tight mb-6">
+          <h1 className="type-hero text-xl sm:text-2xl lg:text-3xl font-bold text-foreground leading-tight tracking-tight mb-6">
             {post.title}
           </h1>
 

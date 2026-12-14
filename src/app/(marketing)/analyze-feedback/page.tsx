@@ -24,7 +24,7 @@ export default function AnalyzeFeedbackPage() {
         {/* Hero Section */}
         <section className="relative py-16 lg:py-20 overflow-hidden bg-white dark:bg-background">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h1 className="text-3xl lg:text-4xl font-switzer font-medium text-slate-900 dark:text-white mb-6 tracking-tight">
+            <h1 className="type-hero text-3xl lg:text-4xl font-switzer font-medium text-slate-900 dark:text-white mb-6 tracking-tight">
               Analyze Feedback, Make Better Decisions
             </h1>
             <p className="text-xl font-switzer text-slate-600 dark:text-muted-foreground mb-8 leading-relaxed">
@@ -67,7 +67,7 @@ export default function AnalyzeFeedbackPage() {
         <section className="py-16 bg-[#f9f9f9] dark:bg-background/50">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
-              <h2 className="text-2xl font-switzer font-bold text-slate-900 dark:text-white mb-4">
+              <h2 className="type-marketing-section text-2xl font-switzer font-bold text-slate-900 dark:text-white mb-4">
                 Faddy helps you cut through the noise
               </h2>
               <p className="text-xl text-slate-600 dark:text-muted-foreground max-w-3xl mx-auto">
@@ -135,7 +135,7 @@ export default function AnalyzeFeedbackPage() {
         <section className="py-16 bg-background">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-8">
-              <h2 className="text-2xl font-switzer font-medium text-foreground mb-4">
+              <h2 className="type-marketing-section text-2xl font-switzer font-medium text-foreground mb-4">
                 Two Powerful Ways to Analyze Your Feedback
               </h2>
               <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
@@ -225,7 +225,7 @@ export default function AnalyzeFeedbackPage() {
         <section className="py-16 bg-[#f9f9f9] dark:bg-background">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
-              <h2 className="text-2xl font-switzer font-medium text-slate-900 dark:text-white mb-4">
+              <h2 className="type-marketing-section text-2xl font-switzer font-medium text-slate-900 dark:text-white mb-4">
                 Explore the customer feedback cycle
               </h2>
               <p className="text-xl text-slate-600 dark:text-muted-foreground max-w-3xl mx-auto">

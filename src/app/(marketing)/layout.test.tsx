@@ -15,6 +15,8 @@ vi.mock('next/navigation', () => ({
   redirect: redirectMock,
 }));
 
+vi.mock('./fonts', () => ({ bricolage: { variable: 'font-bricolage' } }));
+
 vi.mock('./marketing-chrome', () => ({
   default: ({ children }: { children: React.ReactNode }) => null,
 }));

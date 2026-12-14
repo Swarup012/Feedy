@@ -129,3 +129,8 @@ PR:
 - **Undo:** how to roll back
 - **Needs your decision:** anything waiting on the owner
 - **Suggested rule:** anything worth adding to this file (suggest only, do not edit)
+
+## Frontend typography
+Always use existing centralized typography tokens and shared typography styles. Do not introduce hard-coded font families or duplicate typography definitions without an approved design requirement.
+
+Typography lives in `src/styles/typography.css`; font loading uses `next/font/local`. Use Geist Sans for UI and content, Bricolage Grotesque for prominent marketing headings only, and the existing centralized monospace stack for code. See `design.md` for roles, compatibility aliases and verification.

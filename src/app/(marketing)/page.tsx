@@ -163,7 +163,7 @@ export default function LandingPage() {
           <HeroBackdrop />
           <div className="lp-hero__inner lp-wrap">
             <span className="lp-hero__note">Feedback in, priorities out.</span>
-            <h1 className="lp-hero__title">
+            <h1 className="type-hero lp-hero__title">
               <span className="lp-hero__line">
                 Collect feedback from <RotatingPhrase items={INTEGRATIONS} />
               </span>
@@ -211,7 +211,7 @@ export default function LandingPage() {
         {/* Showcase · the launch film, owner's own capture */}
         <section className="lp-showcase lp-wrap">
           <div className="lp-head">
-            <h2>See Faddy in motion</h2>
+            <h2 className="type-marketing-section">See Faddy in motion</h2>
             <p className="lead">
               Forty-four seconds from first request to shipped changelog.
             </p>
@@ -234,7 +234,7 @@ export default function LandingPage() {
         {/* Tabs · Switcher: the full loop in four panels */}
         <section className="lp-tabs lp-wrap">
           <div className="lp-tabs__head">
-            <h2>Collect, understand, prioritize</h2>
+            <h2 className="type-marketing-section">Collect, understand, prioritize</h2>
             <p className="lead">
               The full loop, from first idea to shipped changelog.
             </p>
@@ -244,7 +244,7 @@ export default function LandingPage() {
 
         <section className="lp-integrations lp-wrap">
           <div className="lp-head">
-            <h2>Automate with your favorite apps</h2>
+            <h2 className="type-marketing-section">Automate with your favorite apps</h2>
             <p className="lead">
               Capture feedback from the tools your customers use, then send it
               to the tools your team builds in. Zapier, webhooks and the API
@@ -363,7 +363,7 @@ export default function LandingPage() {
           <div className="lp-wrap">
             <div className="lp-band__grid">
               <div className="lp-band__left">
-                <h2>Stop building in the dark.</h2>
+                <h2 className="type-marketing-section">Stop building in the dark.</h2>
                 <dl className="lp-band__facts">
                   <div>
                     <dt>Built for</dt>
@@ -404,7 +404,7 @@ export default function LandingPage() {
         <section className="lp-cta lp-wrap">
           <div className="lp-cta__inner">
             <div className="lp-cta__text">
-              <h2>Your users are waiting to tell you what to build</h2>
+              <h2 className="type-marketing-section">Your users are waiting to tell you what to build</h2>
               <p>
                 Start collecting feedback in minutes. Free plan available, no
                 credit card required.

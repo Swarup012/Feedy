@@ -440,7 +440,7 @@ function AutopilotPageInner() {
     return (
       <div className={`${WIDE_CONTAINER} h-full flex flex-col py-6 bg-background`}>
         <header className="shrink-0 mb-6">
-          <h1 className="font-switzer text-xl font-semibold tracking-tight">Get Started with Smartflow</h1>
+          <h1 className="type-page-title font-switzer text-xl font-semibold tracking-tight">Get Started with Smartflow</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Connect your support tools and let Smartflow find feedback for you 🧠.
           </p>
@@ -471,7 +471,7 @@ function AutopilotPageInner() {
       <header className="shrink-0 mb-6">
         <div className="flex items-start justify-between">
           <div>
-            <h1 className="font-switzer text-lg font-semibold tracking-tight">Smartflow</h1>
+            <h1 className="type-page-title font-switzer text-lg font-semibold tracking-tight">Smartflow</h1>
             <p className="mt-1 text-sm text-muted-foreground">
               Approve manually or enable automatic review.
             </p>

@@ -117,7 +117,7 @@ export default function CannyAlternativeClient() {
               Canny Alternative
             </div>
 
-            <h1 className="text-4xl sm:text-5xl md:text-4xl font-switzer font-bold tracking-tight leading-[1.1] text-slate-900 dark:text-white mb-6">
+            <h1 className="type-hero text-4xl sm:text-5xl md:text-4xl font-switzer font-bold tracking-tight leading-[1.1] text-slate-900 dark:text-white mb-6">
               The Best Canny Alternative{" "}
               <span className="text-blue-600 dark:text-blue-400">for Startups</span>
             </h1>
@@ -156,7 +156,7 @@ export default function CannyAlternativeClient() {
         <section className="py-16 px-6 bg-slate-50 dark:bg-background/50 border-y border-slate-100 dark:border-border">
           <div className="max-w-5xl mx-auto">
             <div className="text-center mb-14">
-              <h2 className="text-3xl md:text-4xl font-switzer font-bold text-slate-900 dark:text-white mb-4">
+              <h2 className="type-marketing-section text-3xl md:text-4xl font-switzer font-bold text-slate-900 dark:text-white mb-4">
                 Why teams leave Canny
               </h2>
               <p className="text-slate-500 dark:text-muted-foreground text-lg max-w-xl mx-auto">
@@ -189,7 +189,7 @@ export default function CannyAlternativeClient() {
         <section className="py-16 px-6">
           <div className="max-w-4xl mx-auto">
             <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-switzer font-bold text-slate-900 dark:text-white mb-4">
+              <h2 className="type-marketing-section text-3xl md:text-4xl font-switzer font-bold text-slate-900 dark:text-white mb-4">
                 Faddy vs Canny
               </h2>
               <p className="text-slate-500 dark:text-muted-foreground text-lg">
@@ -259,7 +259,7 @@ export default function CannyAlternativeClient() {
         <section className="py-16 px-6 bg-slate-50 dark:bg-background/50 border-y border-slate-100 dark:border-border">
           <div className="max-w-5xl mx-auto">
             <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-switzer font-bold text-slate-900 dark:text-white mb-4">
+              <h2 className="type-marketing-section text-3xl md:text-4xl font-switzer font-bold text-slate-900 dark:text-white mb-4">
                 Simple flat pricing
               </h2>
               <p className="text-slate-500 dark:text-muted-foreground text-lg max-w-xl mx-auto">
@@ -360,7 +360,7 @@ export default function CannyAlternativeClient() {
             <div className="absolute -top-20 -right-20 w-[300px] h-[300px] bg-indigo-600/15 blur-[80px] rounded-full" />
 
             <div className="relative z-10">
-              <h2 className="text-3xl md:text-4xl font-switzer font-bold text-white mb-6 leading-tight">
+              <h2 className="type-marketing-section text-3xl md:text-4xl font-switzer font-bold text-white mb-6 leading-tight">
                 Switch to Faddy today
               </h2>
               <p className="text-lg text-slate-400 mb-10 max-w-xl mx-auto leading-relaxed">

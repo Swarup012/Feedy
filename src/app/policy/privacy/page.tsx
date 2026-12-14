@@ -127,7 +127,7 @@ export default function PrivacyPolicy() {
           gap: 32px;
           background: #ffffff;
           color: #1e293b;
-          font-family: 'Inter', system-ui, sans-serif;
+          font-family: var(--font-sans);
           font-size: 15px;
           line-height: 1.75;
         }

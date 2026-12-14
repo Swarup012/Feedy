@@ -19,7 +19,7 @@
    lose to it unless restated at top level. */
 :where(.ap-wrap) :is(h1, h2, h3) {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-weight: var(--display-weight, 700);
   font-synthesis: none;
   letter-spacing: var(--tracking-display);
@@ -134,7 +134,7 @@
   background: var(--color-ink);
   color: var(--color-paper);
   font-size: 0.6875rem;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: 0;
 }
 .ap-board__ctx { margin-inline-start: auto; color: var(--color-muted); }
@@ -157,7 +157,7 @@
   gap: var(--space-xs);
 }
 .ap-board__title {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-weight: var(--display-weight);
   font-size: var(--text-lg);
   letter-spacing: var(--tracking-display);
@@ -177,7 +177,7 @@
   background: var(--color-paper-2);
 }
 .ap-problem__text {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: var(--text-display-s);
   line-height: 1.25;
   letter-spacing: var(--tracking-display);
@@ -217,7 +217,7 @@
   gap: var(--space-sm);
   padding-block: var(--space-sm);
   border-bottom: 1px solid var(--color-rule);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: var(--text-lg);
 }
 .ap-run__num {
@@ -237,7 +237,7 @@
   margin-bottom: var(--space-md);
 }
 .ap-step__num {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
   font-size: var(--text-xl);
   color: var(--color-accent);
@@ -273,7 +273,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-md);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: var(--text-title);
   letter-spacing: var(--tracking-display);
   margin-bottom: var(--space-md);
@@ -366,7 +366,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-weight: var(--display-weight);
   font-size: var(--text-title);
   letter-spacing: var(--tracking-display);
@@ -380,7 +380,7 @@
 .ap-chip {
   font-family: var(--font-body);
   font-size: var(--text-xs);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   letter-spacing: 0;
   padding: var(--space-3xs) var(--space-xs);
   border: 1px solid var(--color-rule-2);

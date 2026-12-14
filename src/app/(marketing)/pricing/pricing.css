@@ -13,7 +13,7 @@
    so these layered base.css rules lose to it unless restated at top level. */
 :where(main, .pr-close) :is(h1, h2, h3) {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-weight: var(--display-weight, 700);
   font-synthesis: none;
   letter-spacing: var(--tracking-display);
@@ -152,7 +152,7 @@ strong {
 
 .pr-seg__btn[aria-pressed="true"] {
   color: var(--color-ink);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 .pr-seg__btn:focus-visible {
@@ -162,7 +162,7 @@ strong {
 
 .pr-billing__save {
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   color: var(--color-success-ink);
   font-variant-numeric: tabular-nums;
 }
@@ -203,9 +203,9 @@ strong {
 }
 
 .pr-plan__name {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: var(--text-lg);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: var(--tracking-display);
   color: var(--color-ink);
 }
@@ -216,7 +216,7 @@ strong {
   gap: var(--space-2xs);
   white-space: nowrap;
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   color: var(--color-accent);
 }
 
@@ -230,7 +230,7 @@ strong {
 }
 
 .pr-price {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: var(--text-display-s);
   font-weight: var(--display-weight);
   line-height: 1;
@@ -255,7 +255,7 @@ strong {
 .pr-plan__save {
   flex-basis: 100%;
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   color: var(--color-success-ink);
   font-variant-numeric: tabular-nums;
 }
@@ -397,7 +397,7 @@ strong {
 
 .pr-feat--highlight {
   color: var(--color-accent);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 
 .pr-feat--highlight .pr-feat__icon {
@@ -406,7 +406,7 @@ strong {
 
 .pr-feat--bold {
   color: var(--color-ink);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 .pr-feat--out {
@@ -524,7 +524,7 @@ strong {
 .pr-est__pill-label {
   margin: 0 0 var(--space-2xs);
   font-size: var(--text-sm);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: var(--color-accent-deep);
 }
 
@@ -542,7 +542,7 @@ strong {
 }
 
 .pr-est__num {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: var(--text-display-s);
   font-weight: var(--display-weight);
   line-height: 1;
@@ -612,7 +612,7 @@ strong {
 .pr-est__status {
   min-height: var(--space-lg);
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 
 .pr-est__summary {
@@ -646,7 +646,7 @@ strong {
 .pr-est__splitname {
   margin: 0 0 var(--space-xs);
   font-size: var(--text-sm);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: var(--color-ink);
 }
 
@@ -752,11 +752,11 @@ strong {
   background: var(--color-paper);
   text-align: left;
   color: var(--color-ink);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 
 .pr-table thead th {
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   font-size: var(--text-sm);
   color: var(--color-ink);
   border-bottom-color: var(--color-rule-2);
@@ -784,7 +784,7 @@ strong {
 
 .pr-table .pr-table__sec td {
   background: var(--color-paper-2);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: var(--color-ink);
   text-align: left;
   border-bottom: 0;
@@ -805,7 +805,7 @@ strong {
 }
 
 .pr-table .is-strong {
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: var(--color-ink);
 }
 
@@ -872,7 +872,7 @@ strong {
 }
 
 .pr-zone__range {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: var(--text-display-s);
   font-weight: var(--display-weight);
   line-height: 1;
@@ -892,7 +892,7 @@ strong {
   display: inline-block;
   margin-top: var(--space-md);
   font-size: var(--text-md);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: var(--color-ink);
   font-variant-numeric: tabular-nums;
 }
@@ -938,7 +938,7 @@ strong {
 .pr-steps h4 {
   margin: 0 0 var(--space-2xs);
   font-size: var(--text-md);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: var(--color-ink);
 }
 
@@ -981,7 +981,7 @@ strong {
 .pr-invoice__row:last-child {
   border-bottom: 0;
   padding-bottom: 0;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   font-size: var(--text-md);
   color: var(--color-ink);
 }
@@ -1025,7 +1025,7 @@ strong {
 
 .pr-faq__q {
   margin: 0 0 var(--space-sm);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: var(--text-title);
   font-weight: var(--display-weight);
   line-height: 1.2;

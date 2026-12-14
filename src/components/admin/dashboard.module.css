@@ -20,9 +20,9 @@
   container: admin-dashboard / inline-size;
   min-width: 0;
   gap: 24px;
-  --text-xs: 0.8125rem;
-  --text-sm: 0.875rem;
-  --text-md: 0.9375rem;
+  --text-xs: var(--font-size-secondary);
+  --text-sm: var(--font-size-body-small);
+  --text-md: var(--font-size-body-comfortable);
 }
 
 .dashboard :global(.metrics) {
