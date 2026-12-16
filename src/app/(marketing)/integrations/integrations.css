@@ -303,3 +303,7 @@
   .in-step:first-child { border-top: 0; padding-top: 0; }
   .in-close__inner { grid-template-columns: minmax(0, 1fr); }
 }
+
+.in-index { scroll-margin-top: 6rem; }
+.in-index__group > h3 { margin-bottom: 1rem; }
+.in-index__group + .in-index__group { margin-top: 2rem; }

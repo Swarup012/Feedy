@@ -50,6 +50,11 @@ const sources = [
   ["Intercom · Under review", icon("/images/icons/intercom.svg"), "Can admins enforce SSO for all members?"],
 ] as const;
 
+const projectManagement = [
+  ["Linear", LINEAR_ICON],
+  ["GitHub", GITHUB_ICON],
+] as const;
+
 const portraits = [
   { style: "bob", paper: "#dce9ff", skin: "#e8a878", hair: "#302439", shirt: "#5467cc" },
   { style: "curls", paper: "#ffe8cc", skin: "#a96244", hair: "#281f29", shirt: "#28756f" },
@@ -218,12 +223,13 @@ function SmartFlow() {
   const [tool, setTool] = useState("Linear");
   const [created, setCreated] = useState<string[]>([]);
   return (
-    <section className="pt-part">
+    <section className="pt-part pt-smart-flow">
       <small>Smart Flow &amp; project management</small>
       <h2 className="type-marketing-section">Give engineering the request and the reason behind it.</h2>
       <p>Pick a source to follow a request into review. Your team decides what becomes an issue.</p>
       <div className="pt-flow">
-        <div className="pt-sources">
+        <div className="pt-sources" role="group" aria-labelledby="pt-source-heading">
+          <h3 id="pt-source-heading" className="type-section-title">Smart Flow sources</h3>
           {sources.map(([name, logo], i) => (
             <button key={name} aria-pressed={source === i} onClick={() => setSource(i)}>{logo}{name}</button>
           ))}
@@ -236,9 +242,10 @@ function SmartFlow() {
           <div className="pt-ticket"><small>Related post</small>{posts[0].title}</div>
         </div>
         <ArrowRight />
-        <div className="pt-surface">
+        <div className="pt-surface" role="group" aria-labelledby="pt-project-heading">
+          <h3 id="pt-project-heading" className="type-section-title">Project management</h3>
           <div className="pt-switch">
-            {["Linear", "GitHub"].map(name => <button key={name} aria-pressed={tool === name} onClick={() => setTool(name)}>{name === "Linear" ? LINEAR_ICON : GITHUB_ICON}{name}</button>)}
+            {projectManagement.map(([name, logo]) => <button key={name} aria-pressed={tool === name} onClick={() => setTool(name)}>{logo}{name}</button>)}
           </div>
           <div className="pt-ticket"><small>{tool} · Issue preview</small><b>{posts[0].title}</b>Support SAML for managed accounts so security teams can approve rollout.</div>
           <button className="pt-primary" disabled={created.includes(tool)} onClick={() => setCreated([...created, tool])}>
@@ -246,7 +253,27 @@ function SmartFlow() {
           </button>
         </div>
       </div>
-      <a href="/integrations">Explore integrations, webhooks and the REST API <ArrowRight /></a>
+    </section>
+  );
+}
+
+function IntegrationsOverview() {
+  return (
+    <section className="pt-part pt-integrations-overview" aria-label="Integrations">
+      <div className="pt-integration-groups">
+        {[
+          { title: "Smart Flow sources", tools: sources },
+          { title: "Project management integrations", tools: projectManagement },
+        ].map(({ title, tools }) => (
+          <div className="pt-surface" key={title}>
+            <h2 className="type-section-title">{title}</h2>
+            <ul>
+              {tools.map(([name, logo]) => <li key={name}>{logo}{name}</li>)}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <a href="/integrations#integrations">Explore all integrations <ArrowRight aria-hidden="true" /></a>
     </section>
   );
 }
@@ -303,6 +330,7 @@ export function ProductTour() {
         </div>
         <Insights key={"insights" + session} />
         <SmartFlow key={"flow" + session} />
+        <IntegrationsOverview />
         <section className="pt-part">
           <small>Customer portal · Roadmap · Changelog</small>
           <h2 className="type-marketing-section">Give customers an answer before they ask again.</h2>

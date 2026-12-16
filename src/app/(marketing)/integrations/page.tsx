@@ -207,25 +207,33 @@ export default function IntegrationsPage() {
               <h2>The integrations, one by one</h2>
               <p className="lead">Seven integrations, one board.</p>
             </div>
-            <dl className="in-index__rows">
-              {TOOLS.map((t) => (
-                <div className="in-tool" key={t.name}>
-                  <dt>
-                    <span className="in-logo in-logo--lg">{t.logo}</span>
-                    {t.name}
-                    {t.badge && <span className="in-tag">{t.badge}</span>}
-                  </dt>
-                  <dd>
-                    <p className="in-tool__desc">{t.description}</p>
-                    <ul className="in-tool__features">
-                      {t.features.map((f) => (
-                        <li key={f}>{f}</li>
-                      ))}
-                    </ul>
-                  </dd>
-                </div>
-              ))}
-            </dl>
+            {[
+              { title: "Smart Flow sources", tools: TOOLS.filter(tool => tool.name !== "Linear") },
+              { title: "Project management", tools: TOOLS.filter(tool => tool.name === "GitHub" || tool.name === "Linear") },
+            ].map(({ title, tools }) => (
+              <section key={title} className="in-index__group">
+                <h3 className="type-section-title">{title}</h3>
+                <dl className="in-index__rows">
+                  {tools.map((t) => (
+                    <div className="in-tool" key={t.name}>
+                      <dt>
+                        <span className="in-logo in-logo--lg">{t.logo}</span>
+                        {t.name}
+                        {t.badge && <span className="in-tag">{t.badge}</span>}
+                      </dt>
+                      <dd>
+                        <p className="in-tool__desc">{t.description}</p>
+                        <ul className="in-tool__features">
+                          {t.features.map((f) => (
+                            <li key={f}>{f}</li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            ))}
             <p className="in-dev-note">
               Need a custom flow? Webhooks and the REST API cover everything
               else.

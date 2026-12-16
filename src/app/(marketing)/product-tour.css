@@ -91,11 +91,14 @@
   display: grid;
   grid-template-columns: 1fr 36px 1.55fr 36px 1.45fr;
   align-items: center;
-  border-block: 1px solid var(--edge);
+  border: 1px solid var(--edge);
+  border-radius: 18px;
   background: radial-gradient(var(--edge) 1px,transparent 1px) center/15px 15px;
-  padding: 36px 0;
+  padding: 36px clamp(12px, 2vw, 24px);
 }
 .pt-sources { display: grid; gap: 6px; }
+.pt-flow h3 { margin-bottom: var(--space-xs); }
+.pt-sources h3 { grid-column: 1 / -1; }
 .pt-sources button { background: var(--panel); border: 1px solid var(--edge); }
 .pt-sources button[aria-pressed=true] { border-color: var(--blue); }
 .pt-flow > svg { justify-self: center; }
@@ -105,8 +108,18 @@
 .pt-flow .pt-primary, .pt-flow .pt-primary:hover { background: var(--color-accent); color: var(--color-accent-ink); justify-content: center; width: 100%; }
 .pt-flow .pt-primary:disabled { background: var(--color-paper-2); color: var(--color-success-ink); cursor: default; }
 .pt-part > a { width: fit-content; margin: 18px auto 0; }
+.pt-part.pt-smart-flow { border-bottom: 0; padding-bottom: var(--space-xl); }
+.pt-part.pt-integrations-overview { padding-top: var(--space-md); }
+.pt-integration-groups { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; }
+.pt-integration-groups > div { padding: var(--space-lg); }
+.pt-integration-groups ul { display: flex; flex-wrap: wrap; gap: 8px; margin-top: var(--space-md); }
+.pt-integration-groups li { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--edge); border-radius: 9px; }
+@media (max-width: 700px) {
+  .pt-integration-groups { grid-template-columns: minmax(0, 1fr); }
+}
 .pt-member { margin: 16px 0; }
 .pt-member button { border: 1px solid var(--edge); white-space: nowrap; }
+.pt-part:has(+ .pt-faq), .pt-part.pt-faq { border-bottom: 0; }
 .pt-faq { padding-bottom: 32px; }
 .pt-faq details { border-bottom: 1px solid var(--edge); max-width: 760px; margin: auto; text-align: left; padding: 8px 0; font-size: var(--font-size-body); }
 @media (prefers-reduced-motion:no-preference) {
