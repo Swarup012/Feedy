@@ -752,15 +752,6 @@
   outline-offset: 2px;
 }
 
-/* Empty state owns a flat topbar; scoped so no other page changes */
-.admin-frame:has(.uempty-page) > .admin-topbar {
-  min-height: 52px;
-  padding: 0 40px;
-  background: var(--color-paper);
-  backdrop-filter: none;
-}
-
-
 /* Sheet body — fixed height under the 64px sheet header */
 .u-sheetbody {
   height: calc(100vh - 64px);
