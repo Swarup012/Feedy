@@ -9,11 +9,12 @@ import api from "@/lib/api";
 
 import { Button } from "@/components/ui/button";
 
-import { ThumbsUp, Zap, LayoutGrid } from "lucide-react";
+import { ThumbsUp, Zap, LayoutGrid, Users } from "lucide-react";
 
 import { TrackedUsersLimitBanner } from "@/components/TrackedUsersLimitBanner";
 import { ExpertView } from "@/components/admin/ExpertView";
 import { useDashboardRange } from "@/components/admin/dashboard-range";
+import { RangePills } from "@/components/admin/RangePills";
 
 import "./admin.css";
 import styles from "@/components/admin/dashboard.module.css";
@@ -70,6 +71,17 @@ export default function AdminPage() {
             <p className="dash__subtitle">
               Customer feedback · Last {rangeDays} days
             </p>
+            <div className="dash__actions">
+              <RangePills range={range} onChange={setRange} />
+              <Button
+                onClick={() => router.push("/dashboard")}
+                variant="outline"
+                className="gap-2 h-9 px-4 text-sm font-medium"
+              >
+                <Users className="h-4 w-4" aria-hidden="true" />
+                Member view
+              </Button>
+            </div>
           </section>
 
           <TrackedUsersLimitBanner />

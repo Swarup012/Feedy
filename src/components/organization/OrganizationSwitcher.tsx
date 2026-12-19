@@ -20,9 +20,11 @@ import { cn } from '@/lib/utils';
 export function OrganizationSwitcher({
   className,
   compact = false,
+  sidebar = false,
 }: {
   className?: string;
   compact?: boolean;
+  sidebar?: boolean;
 } = {}) {
   const { organization, organizations, loading, switchOrganization } = useOrganization();
   const { toast } = useToast();
@@ -94,19 +96,26 @@ export function OrganizationSwitcher({
       </DropdownMenuTrigger>
       <DropdownMenuContent
         side={compactMode ? 'right' : 'bottom'}
-        align="start"
-        sideOffset={6}
+        align={sidebar && !compactMode ? 'end' : 'start'}
+        sideOffset={sidebar ? 8 : 6}
         collisionPadding={8}
-        className="w-[250px] !z-[calc(var(--z-sticky-nav,300)+10)]"
+        className={cn(
+          "!z-[calc(var(--z-sticky-nav,300)+10)]",
+          sidebar
+            ? "w-[216px] rounded-[10px] border border-border bg-background p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.08)]"
+            : "w-[250px]"
+        )}
       >
-        <DropdownMenuLabel>Switch Organization</DropdownMenuLabel>
-        <DropdownMenuSeparator />
+        {!sidebar && <><DropdownMenuLabel>Switch Organization</DropdownMenuLabel><DropdownMenuSeparator /></>}
         
         {organizations.map((org) => (
           <DropdownMenuItem
             key={org.id}
             onClick={() => handleSwitch(org.id)}
-            className="flex items-center justify-between cursor-pointer"
+            className={cn(
+              "flex items-center justify-between cursor-pointer",
+              sidebar && "gap-2.5 rounded-md px-2.5 py-2 text-[13px] font-medium outline-none data-[highlighted]:bg-muted focus:bg-muted focus:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+            )}
           >
             <div className="flex flex-col">
               <span className="font-medium">{org.name}</span>

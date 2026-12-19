@@ -26,8 +26,10 @@
 
 .dash__head {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
   padding: 0;
   border: 0;
 }
@@ -2391,7 +2393,7 @@
 
 .admin-collapse,
 .admin-icon-btn,
-.admin-topbar__menu {
+.admin-mobile-menu {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2411,14 +2413,14 @@
 
 .admin-collapse:hover,
 .admin-icon-btn:hover,
-.admin-topbar__menu:hover {
+.admin-mobile-menu:hover {
   background: var(--color-paper-3);
   color: var(--color-ink);
 }
 
 .admin-collapse:focus-visible,
 .admin-icon-btn:focus-visible,
-.admin-topbar__menu:focus-visible {
+.admin-mobile-menu:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
@@ -2732,56 +2734,7 @@
   flex-direction: column;
 }
 
-.admin-topbar {
-  flex-shrink: 0;
-  min-height: 56px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-md);
-  padding: var(--space-xs) var(--space-lg);
-  background: color-mix(in oklab, var(--color-paper) 92%, transparent);
-  border-bottom: var(--rule-hair) solid var(--color-rule);
-  backdrop-filter: blur(8px);
-  position: sticky;
-  top: 0;
-  z-index: var(--z-sticky);
-}
-
-.admin-topbar--roadmap {
-  min-height: 52px;
-  padding: 0 40px;
-}
-
-.admin-topbar__left {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-  min-width: 0;
-}
-
-.admin-topbar__title {
-  margin: 0;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: var(--text-lg);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: -0.01em;
-  color: var(--color-ink);
-}
-
-.admin-topbar__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--space-xs);
-  min-width: 0;
-}
-
-.admin-topbar__menu {
+.admin-mobile-menu {
   display: none;
 }
 
@@ -3123,8 +3076,18 @@ body:has(.admin-shell--sentiment) {
     flex-direction: row;
   }
 
-  .admin-topbar__menu {
+  .admin-mobile-menu {
     display: inline-flex;
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top));
+    left: max(12px, env(safe-area-inset-left));
+    z-index: var(--z-sticky);
+    background: var(--color-paper);
+    box-shadow: 0 1px 5px color-mix(in oklab, black 14%, transparent);
+  }
+
+  .admin-main {
+    padding-top: 44px;
   }
 
   .admin-scrim {
@@ -3140,15 +3103,6 @@ body:has(.admin-shell--sentiment) {
 }
 
 @media (max-width: 40rem) {
-  .admin-topbar {
-    padding-inline: var(--space-md);
-    gap: var(--space-xs);
-  }
-
-  .admin-topbar__actions {
-    gap: var(--space-2xs);
-  }
-
   .settings-content {
     padding: 24px 24px 48px;
   }
@@ -3733,9 +3687,17 @@ body:has(.admin-shell--sentiment) {
 
 .rm-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
+}
+
+.rm-head__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
 .rm-title {
@@ -3939,10 +3901,6 @@ body:has(.admin-shell--sentiment) {
 }
 
 @media (max-width: 40rem) {
-  .admin-topbar--roadmap {
-    padding-inline: 16px;
-  }
-
   .rm-page {
     padding: 24px 16px 48px;
   }

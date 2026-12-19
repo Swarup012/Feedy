@@ -69,18 +69,6 @@ export default function AdminRoadmapPage() {
   // Check if user is admin or owner
   const isAdminOrOwner = user?.organization_role === 'admin' || user?.organization_role === 'owner';
 
-  // Topbar actions live in the admin layout; listen for their intent events.
-  useEffect(() => {
-    const openCreateItem = () => setShowCreateDialog(true);
-    const openCreateRoadmap = () => setShowCreateRoadmapDialog(true);
-    window.addEventListener('roadmap:create-item', openCreateItem);
-    window.addEventListener('roadmap:new-roadmap', openCreateRoadmap);
-    return () => {
-      window.removeEventListener('roadmap:create-item', openCreateItem);
-      window.removeEventListener('roadmap:new-roadmap', openCreateRoadmap);
-    };
-  }, []);
-
   // Fetch all boards on mount
   useEffect(() => {
     const fetchBoards = async () => {
@@ -408,45 +396,55 @@ export default function AdminRoadmapPage() {
           <p className="rm-subtitle">Manage your product roadmap.</p>
         </div>
 
-        {/* Roadmap switcher (admin/owner only) */}
-        {isAdminOrOwner && roadmaps.length > 0 && (
-          <div className="rm-context">
-            <Select value={selectedRoadmap || ''} onValueChange={setSelectedRoadmap}>
-              <SelectTrigger
-                className="rm-context-select h-auto w-auto border-0 bg-transparent px-1.5 py-1 text-[13px] font-medium text-muted-foreground shadow-none hover:bg-muted"
-                aria-label="Select roadmap"
-              >
-                <SelectValue placeholder="Select roadmap" />
-              </SelectTrigger>
-              <SelectContent>
-                {roadmaps.map((roadmap: any) => (
-                  <SelectItem key={roadmap.id} value={roadmap.id}>
-                    <div className="flex items-center gap-2">
-                      {roadmap.is_default && (
-                        <Badge variant="secondary" className="text-xs">Default</Badge>
-                      )}
-                      {roadmap.name}
-                      <span className="text-xs text-muted-foreground">{roadmap.item_count || 0}</span>
-                    </div>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+        <div className="rm-head__actions">
+          {/* Roadmap switcher (admin/owner only) */}
+          {isAdminOrOwner && roadmaps.length > 0 && (
+            <div className="rm-context">
+              <Select value={selectedRoadmap || ''} onValueChange={setSelectedRoadmap}>
+                <SelectTrigger
+                  className="rm-context-select h-auto w-auto border-0 bg-transparent px-1.5 py-1 text-[13px] font-medium text-muted-foreground shadow-none hover:bg-muted"
+                  aria-label="Select roadmap"
+                >
+                  <SelectValue placeholder="Select roadmap" />
+                </SelectTrigger>
+                <SelectContent>
+                  {roadmaps.map((roadmap: any) => (
+                    <SelectItem key={roadmap.id} value={roadmap.id}>
+                      <div className="flex items-center gap-2">
+                        {roadmap.is_default && (
+                          <Badge variant="secondary" className="text-xs">Default</Badge>
+                        )}
+                        {roadmap.name}
+                        <span className="text-xs text-muted-foreground">{roadmap.item_count || 0}</span>
+                      </div>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
 
-            {selectedRoadmap && (
-              <Button
-                onClick={() => setShowEditRoadmapDialog(true)}
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7 text-muted-foreground"
-                title="Edit roadmap"
-                aria-label="Edit roadmap"
-              >
-                <Edit2 className="h-4 w-4" />
-              </Button>
-            )}
-          </div>
-        )}
+              {selectedRoadmap && (
+                <Button
+                  onClick={() => setShowEditRoadmapDialog(true)}
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7 text-muted-foreground"
+                  title="Edit roadmap"
+                  aria-label="Edit roadmap"
+                >
+                  <Edit2 className="h-4 w-4" />
+                </Button>
+              )}
+            </div>
+          )}
+          {isAdminOrOwner && (
+            <Button variant="outline" className="h-auto py-1.5 px-3 text-[13px] font-medium shadow-none" onClick={() => setShowCreateRoadmapDialog(true)}>
+              New roadmap
+            </Button>
+          )}
+          <Button className="h-auto py-1.5 px-3 text-[13px] font-medium shadow-none" onClick={() => setShowCreateDialog(true)}>
+            Create item
+          </Button>
+        </div>
       </div>
 
       {/* Filters */}

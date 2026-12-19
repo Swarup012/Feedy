@@ -17,11 +17,7 @@ import { Button } from "@/components/ui/button";
 import { OrganizationSwitcher } from "@/components/organization/OrganizationSwitcher";
 import { ChangelogPopover } from "@/components/changelog/ChangelogPopover";
 import { ShellIcon } from "@/components/shell/ShellIcon";
-import { RangePills } from "@/components/admin/RangePills";
-import {
-  DashboardRangeProvider,
-  useDashboardRange,
-} from "@/components/admin/dashboard-range";
+import { DashboardRangeProvider } from "@/components/admin/dashboard-range";
 import { resolvePlan } from "@/config/plans";
 import { UpgradeDialog } from "@/components/UpgradeDialog";
 import {
@@ -81,29 +77,6 @@ const SETTINGS_TABS = [
   { tab: "billing", icon: CreditCard, label: "Billing" },
   { tab: "tracked-users", icon: Activity, label: "Tracked Users" },
 ] as const;
-
-function getPageTitle(pathname: string | null): string {
-  if (!pathname) return "Dashboard";
-  if (pathname === "/admin") return "Dashboard";
-  if (pathname.startsWith("/admin/organization") || pathname.startsWith("/admin/settings")) {
-    return "Organization settings";
-  }
-  if (pathname.startsWith("/admin/autopilot")) return "Smart Flow";
-  if (pathname.startsWith("/admin/ai-chat")) return "AI Chat";
-  if (pathname.startsWith("/admin/customer-sentiment")) return "Customer Sentiment";
-  if (pathname.startsWith("/admin/feedback")) return "Feedback";
-  if (pathname.startsWith("/admin/roadmap")) return "Roadmap";
-  if (pathname.startsWith("/admin/changelog")) return "Changelog";
-  if (pathname.startsWith("/admin/users")) return "Users";
-  if (pathname.startsWith("/admin/billing")) return "Billing";
-  if (pathname.startsWith("/admin/webhooks")) return "Webhooks";
-  if (pathname.startsWith("/admin/widgets")) return "Widgets";
-  if (pathname.startsWith("/admin/api-keys")) return "API Keys";
-  if (pathname.startsWith("/admin/api-docs")) return "API Docs";
-  if (pathname.startsWith("/admin/tracked-users")) return "Tracked Users";
-  if (pathname.startsWith("/admin/boards")) return "Boards";
-  return "Admin";
-}
 
 function isSettingsPath(pathname: string | null): boolean {
   return (
@@ -227,7 +200,7 @@ function MainSidebar({ collapsed, onToggleCollapsed, onNavigate }: SidebarProps)
             <ShellIcon icon={PanelLeft} />
           </button>
           <div className="admin-org">
-            <OrganizationSwitcher className="admin-org__trigger" compact={collapsed} />
+            <OrganizationSwitcher className="admin-org__trigger" compact={collapsed} sidebar />
           </div>
         </div>
       </div>
@@ -501,51 +474,6 @@ function SettingsSidebar({ collapsed, onToggleCollapsed, onNavigate }: SidebarPr
   );
 }
 
-function DashboardTopbarActions() {
-  const router = useRouter();
-  const { range, setRange } = useDashboardRange();
-
-  return (
-    <>
-      <RangePills range={range} onChange={setRange} />
-      <Button
-        onClick={() => router.push("/dashboard")}
-        variant="outline"
-        className="gap-2 h-9 px-4 text-sm font-medium"
-      >
-        <ShellIcon icon={Users} />
-        Member view
-      </Button>
-    </>
-  );
-}
-
-function RoadmapTopbarActions() {
-  const { user } = useAuth();
-  const isAdminOrOwner =
-    user?.organization_role === "admin" || user?.organization_role === "owner";
-
-  return (
-    <>
-      {isAdminOrOwner && (
-        <Button
-          variant="outline"
-          className="h-auto py-1.5 px-3 text-[13px] font-medium shadow-none"
-          onClick={() => window.dispatchEvent(new Event("roadmap:new-roadmap"))}
-        >
-          New roadmap
-        </Button>
-      )}
-      <Button
-        className="h-auto py-1.5 px-3 text-[13px] font-medium shadow-none"
-        onClick={() => window.dispatchEvent(new Event("roadmap:create-item"))}
-      >
-        Create item
-      </Button>
-    </>
-  );
-}
-
 export default function AdminLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
@@ -575,9 +503,6 @@ export default function AdminLayout({
   };
 
   const settings = isSettingsPath(pathname);
-  const dashboard = pathname === "/admin";
-  const roadmap = !!pathname?.startsWith("/admin/roadmap");
-  const title = getPageTitle(pathname);
 
   return (
     <DashboardRangeProvider>
@@ -617,26 +542,16 @@ export default function AdminLayout({
         )}
 
         <div className="admin-frame">
-          <header className={cn("admin-topbar", roadmap && "admin-topbar--roadmap")}>
-            <div className="admin-topbar__left">
-              <button
-                type="button"
-                className="admin-topbar__menu"
-                onClick={() => setMobileOpen((value) => !value)}
-                aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
-                aria-expanded={mobileOpen}
-                aria-controls="admin-sidebar"
-              >
-                <ShellIcon icon={mobileOpen ? X : Menu} />
-              </button>
-              <p className="admin-topbar__title">{title}</p>
-            </div>
-
-            <div className="admin-topbar__actions">
-              {dashboard && <DashboardTopbarActions />}
-              {roadmap && <RoadmapTopbarActions />}
-            </div>
-          </header>
+          <button
+            type="button"
+            className="admin-mobile-menu"
+            onClick={() => setMobileOpen((value) => !value)}
+            aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
+            aria-expanded={mobileOpen}
+            aria-controls="admin-sidebar"
+          >
+            <ShellIcon icon={mobileOpen ? X : Menu} />
+          </button>
 
           <main className="admin-main">
             {settings && !pathname?.startsWith("/admin/organization") ? (
