@@ -37,8 +37,8 @@ beforeEach(() => {
   ctx.switchOrganization.mockClear();
 });
 
-function openMenu() {
-  render(<OrganizationSwitcher />);
+function openMenu(sidebar = false) {
+  render(<OrganizationSwitcher sidebar={sidebar} />);
   const trigger = screen.getByRole('button');
   // Radix opens the menu on pointerdown, not click
   fireEvent.pointerDown(trigger, { button: 0 });
@@ -61,6 +61,16 @@ describe('OrganizationSwitcher — create action removed', () => {
       expect(screen.queryByText(/\/1 organizations/)).toBeNull();
     },
   );
+
+  it('shows only organizations in the sidebar menu while keeping the trigger accessible', () => {
+    setOrgs('owner');
+    openMenu(true);
+
+    const menu = within(screen.getByRole('menu', { name: 'Switch organization: TEST Org One' }));
+    expect(menu.queryByText('Switch Organization')).toBeNull();
+    expect(menu.getByText('TEST Org One')).toBeTruthy();
+    expect(menu.getByText('TEST Org Two')).toBeTruthy();
+  });
 
   it('still lists every organization and switches on click', async () => {
     setOrgs('owner');

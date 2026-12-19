@@ -200,7 +200,7 @@ function MainSidebar({ collapsed, onToggleCollapsed, onNavigate }: SidebarProps)
             <ShellIcon icon={PanelLeft} />
           </button>
           <div className="admin-org">
-            <OrganizationSwitcher className="admin-org__trigger" compact={collapsed} />
+            <OrganizationSwitcher className="admin-org__trigger" compact={collapsed} sidebar />
           </div>
         </div>
       </div>
