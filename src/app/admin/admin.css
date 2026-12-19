@@ -2361,6 +2361,7 @@
   min-height: 0;
   background: var(--color-paper-2);
   border-right: var(--rule-hair) solid var(--color-rule);
+  border-radius: 0 var(--radius-card) var(--radius-card) 0;
   transition:
     width var(--dur-short) var(--ease-out),
     flex-basis var(--dur-short) var(--ease-out);
