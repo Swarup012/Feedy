@@ -66,9 +66,9 @@ export function LandingFooter({ showCTA = true }: LandingFooterProps) {
             <div className="lf__cell lf__cell--product">
               <h4 className="lf__heading">Product</h4>
               <ul className="lf__links">
-                <li><a href="/feedback" className="lf__link">Feedback Boards</a></li>
-                <li><a href="/roadmap" className="lf__link">Roadmap</a></li>
-                <li><a href="/changelog" className="lf__link">Changelog</a></li>
+                <li><a href="/collect-feedback" className="lf__link">Feedback Boards</a></li>
+                <li><a href="/public-roadmap" className="lf__link">Roadmap</a></li>
+                <li><a href="/share-updates" className="lf__link">Changelog</a></li>
                 <li><a href="/pricing" className="lf__link">Pricing</a></li>
               </ul>
             </div>

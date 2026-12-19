@@ -323,7 +323,7 @@ export default function CollectFeedbackPage() {
                       <div className="flex gap-2">
                         <div className="flex-1 h-10 bg-slate-100 dark:bg-card rounded border border-slate-200 dark:border-border flex items-center px-3">
                           <span className="text-sm text-slate-500 dark:text-muted-foreground">
-                            faddy.online/feedback/your-board
+                            yourcompany.faddy.online/feedback/boards/your-board
                           </span>
                         </div>
                         <Button

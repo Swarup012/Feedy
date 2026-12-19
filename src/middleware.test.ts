@@ -53,6 +53,19 @@ afterEach(() => {
 });
 
 describe('first-party host: derive from Host, strip forged headers', () => {
+  it.each(['/feedback', '/feedback/post-1', '/roadmap', '/roadmap/board-1', '/changelog'])(
+    'retired apex public route %s returns 404 while tenant routes remain available',
+    async (path) => {
+      const apex = await middleware(makeReq('faddy.online', path));
+      expect(apex.status).toBe(404);
+      expect(apex.headers.get('cache-control')).toBe('no-store');
+
+      const tenant = await middleware(makeReq('acme.faddy.online', path));
+      expect(tenant.status).toBe(200);
+      expect(forwarded(tenant, 'x-subdomain')).toBe('acme');
+    },
+  );
+
   it('acme.faddy.site: all four tenant headers stripped, derived x-subdomain only', async () => {
     const res = await middleware(makeReq('acme.faddy.site', '/api/boards', FORGED));
     expect(res).toBeInstanceOf(NextResponse);
