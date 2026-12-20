@@ -28,8 +28,8 @@ const PLACES = [
   {
     title: "Public boards",
     body: "Feedback pages on your own domain, open by link.",
-    link: "/feedback",
-    linkLabel: "See a board",
+    link: "/docs/features/submitting-feedback",
+    linkLabel: "Learn about boards",
   },
   {
     title: "In-app widget",

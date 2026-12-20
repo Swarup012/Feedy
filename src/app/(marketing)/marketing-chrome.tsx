@@ -116,7 +116,7 @@ export default function MarketingChrome({
   const navItems = [
     {
       name: "Product",
-      link: "/feedback",
+      link: "/collect-feedback",
       dropdown: [
         {
           section: "Core",

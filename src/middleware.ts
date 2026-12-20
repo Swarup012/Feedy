@@ -4,6 +4,7 @@ import {
   computeTenantSig,
   extractSubdomainFromHost,
   isCustomHost,
+  normalizeHost,
 } from "@/lib/proxyHelper";
 import { resolveHost } from "@/lib/hostResolver";
 import { isCustomHostPathAllowed } from "@/lib/customHostAllowlist";
@@ -118,6 +119,15 @@ export async function middleware(request: NextRequest) {
     if (!sameOrigin && process.env.CSRF_MODE === "enforce") {
       return new NextResponse(null, { status: 403, headers: REFUSED_403_HEADERS });
     }
+  }
+
+  // The public portal belongs to organizations, not the marketing apex.
+  if (
+    rawHost &&
+    normalizeHost(rawHost) === "faddy.online" &&
+    /^\/(feedback|roadmap|changelog)(\/|$)/.test(request.nextUrl.pathname)
+  ) {
+    return new NextResponse(null, { status: 404, headers: REFUSED_404_HEADERS });
   }
 
   if (isCustomHost(rawHost)) {
