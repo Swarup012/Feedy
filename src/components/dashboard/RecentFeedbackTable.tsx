@@ -13,9 +13,11 @@ import type { Post } from "@/services/postService";
 export function RecentFeedbackTable({
   posts,
   onViewAll,
+  feedbackUrl,
 }: {
   posts: Post[];
   onViewAll: () => void;
+  feedbackUrl: string;
 }) {
   return (
     <Card className="bg-card border-border shadow-sm">
@@ -42,7 +44,7 @@ export function RecentFeedbackTable({
             {posts.map((post) => (
               <TableRow key={post.id} className="border-border">
                 <TableCell className="font-medium text-sm text-foreground max-w-[240px] truncate">
-                  <Link href={`/feedback/${post.id}`} className="hover:text-primary transition-colors">
+                  <Link href={`${feedbackUrl}/${encodeURIComponent(post.id)}`} className="hover:text-primary transition-colors">
                     {post.title}
                   </Link>
                 </TableCell>

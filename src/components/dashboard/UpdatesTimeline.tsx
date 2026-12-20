@@ -10,7 +10,7 @@ import type { MyOverviewUpdate } from "@/hooks/useFeedbackData";
  * on the member's own posts (server already excludes the member's own
  * comments and status-change notes).
  */
-export function UpdatesTimeline({ updates }: { updates: MyOverviewUpdate[] }) {
+export function UpdatesTimeline({ updates, feedbackUrl }: { updates: MyOverviewUpdate[]; feedbackUrl: string }) {
   return (
     <Card className="bg-card border-border shadow-sm">
       <CardHeader className="pb-3">
@@ -31,7 +31,7 @@ export function UpdatesTimeline({ updates }: { updates: MyOverviewUpdate[] }) {
                   }`}
                 />
                 <Link
-                  href={`/feedback/${u.post_id}`}
+                  href={`${feedbackUrl}/${encodeURIComponent(u.post_id)}`}
                   className="block group"
                 >
                   <p className="text-xs text-muted-foreground">

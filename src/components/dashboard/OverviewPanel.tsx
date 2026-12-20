@@ -48,6 +48,8 @@ export function OverviewPanel({
   trendingPosts,
   onNewFeedback,
   onViewAll,
+  feedbackUrl,
+  canPost,
 }: {
   organizationId: string | null | undefined;
   isLoading: boolean;
@@ -59,6 +61,8 @@ export function OverviewPanel({
   trendingPosts: Post[];
   onNewFeedback: () => void;
   onViewAll: () => void;
+  feedbackUrl: string | null;
+  canPost: boolean;
 }) {
   if (!organizationId || isLoading) {
     return (
@@ -83,9 +87,9 @@ export function OverviewPanel({
     return (
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2">
-          <FirstIdeaCta onPostIdea={onNewFeedback} />
+          <FirstIdeaCta onPostIdea={onNewFeedback} disabled={!canPost} />
         </div>
-        <TrendingBoards posts={trendingPosts} />
+        {feedbackUrl && <TrendingBoards posts={trendingPosts} feedbackUrl={feedbackUrl} />}
       </div>
     );
   }
@@ -98,11 +102,11 @@ export function OverviewPanel({
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2 space-y-4">
           <PipelineCard pipeline={stats.pipeline} />
-          <RecentFeedbackTable posts={myPosts.slice(0, 5)} onViewAll={onViewAll} />
+          {feedbackUrl && <RecentFeedbackTable posts={myPosts.slice(0, 5)} onViewAll={onViewAll} feedbackUrl={feedbackUrl} />}
         </div>
         <div className="space-y-4">
-          <UpdatesTimeline updates={updates} />
-          <TrendingBoards posts={trendingPosts} />
+          {feedbackUrl && <UpdatesTimeline updates={updates} feedbackUrl={feedbackUrl} />}
+          {feedbackUrl && <TrendingBoards posts={trendingPosts} feedbackUrl={feedbackUrl} />}
         </div>
       </div>
     </>

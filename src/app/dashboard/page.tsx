@@ -13,6 +13,7 @@ import { OverviewPanel } from "@/components/dashboard/OverviewPanel";
 import { StatusPill } from "@/components/dashboard/StatusPill";
 import { formatDate } from "@/components/dashboard/format";
 import { useToast } from "@/hooks/use-toast";
+import { publicPortalUrl } from "@/lib/publicPortalUrl";
 import { IconDisplay } from "@/components/ui/icon-picker";
 import {
   Card,
@@ -40,6 +41,8 @@ export default function DashboardPage() {
   const { user, refreshUser } = useAuth();
   const { organization, organizationRole, loading: orgLoading } = useOrganization();
   const { toast } = useToast();
+  const feedbackUrl = publicPortalUrl(organization?.subdomain);
+  const roadmapUrl = publicPortalUrl(organization?.subdomain, "/roadmap");
 
   const [boards, setBoards] = useState<Board[]>([]);
   const [loading, setLoading] = useState(true);
@@ -63,11 +66,12 @@ export default function DashboardPage() {
     if (!orgLoading) {
       fetchBoards();
     }
-  }, [orgLoading]);
+  }, [orgLoading, organization?.id]);
 
   const fetchBoards = async () => {
     try {
       setLoading(true);
+      setBoards([]);
       const boardsResponse = await boardService.getAllBoards();
       setBoards(boardsResponse.data.boards || []);
     } catch (error: any) {
@@ -90,11 +94,12 @@ export default function DashboardPage() {
   };
 
   const handleNewFeedback = () => {
-    if (boards.length > 0) {
-      router.push(`/feedback/boards/${boards[0].slug}`);
-    } else {
-      router.push("/feedback");
-    }
+    const firstPublicBoard = boards.find((board) => !board.is_private);
+    const boardUrl = firstPublicBoard && publicPortalUrl(
+      organization?.subdomain,
+      `/feedback/boards/${encodeURIComponent(firstPublicBoard.slug)}`,
+    );
+    if (boardUrl) window.location.assign(boardUrl);
   };
 
   const getUserInitials = () => {
@@ -126,19 +131,21 @@ export default function DashboardPage() {
 
               {/* Navigation Links */}
               <div className="hidden md:flex items-center gap-1">
-                <Link
-                  href="/feedback"
-                  className="text-sm font-medium text-white/80 hover:text-white hover:bg-white/10 px-2.5 py-1.5 rounded-md transition-colors"
-                >
-                  Feedback Boards
-                </Link>
-                {boards.length > 0 && (
-                  <Link
-                    href={`/roadmap/${boards[0]?.slug || 'general'}`}
+                {feedbackUrl && (
+                  <a
+                    href={feedbackUrl}
+                    className="text-sm font-medium text-white/80 hover:text-white hover:bg-white/10 px-2.5 py-1.5 rounded-md transition-colors"
+                  >
+                    Feedback Boards
+                  </a>
+                )}
+                {roadmapUrl && (
+                  <a
+                    href={roadmapUrl}
                     className="text-sm font-medium text-white/80 hover:text-white hover:bg-white/10 px-2.5 py-1.5 rounded-md transition-colors"
                   >
                     Roadmap
-                  </Link>
+                  </a>
                 )}
               </div>
             </div>
@@ -258,13 +265,15 @@ export default function DashboardPage() {
                     </TabsTrigger>
 
                     {/* Roadmap is a route, not a tab — same data as the navbar link */}
-                    <Link
-                      href="/roadmap"
-                      className="w-full justify-start gap-3 px-3 py-2 h-10 rounded-md transition-all text-left text-sm font-medium flex items-center border-0 bg-transparent text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-zinc-900/50 hover:text-gray-900 dark:hover:text-white shrink-0"
-                    >
-                      <Map className="h-4 w-4 shrink-0" />
-                      <span>Roadmap</span>
-                    </Link>
+                    {roadmapUrl && (
+                      <a
+                        href={roadmapUrl}
+                        className="w-full justify-start gap-3 px-3 py-2 h-10 rounded-md transition-all text-left text-sm font-medium flex items-center border-0 bg-transparent text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-zinc-900/50 hover:text-gray-900 dark:hover:text-white shrink-0"
+                      >
+                        <Map className="h-4 w-4 shrink-0" />
+                        <span>Roadmap</span>
+                      </a>
+                    )}
 
                     <TabsTrigger
                       value="activity"
@@ -317,10 +326,12 @@ export default function DashboardPage() {
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Button variant="outline" size="sm" asChild>
-                      <Link href="/roadmap">View roadmap</Link>
-                    </Button>
-                    <Button size="sm" onClick={handleNewFeedback} className="gap-1.5">
+                    {roadmapUrl && (
+                      <Button variant="outline" size="sm" asChild>
+                        <a href={roadmapUrl}>View roadmap</a>
+                      </Button>
+                    )}
+                    <Button size="sm" onClick={handleNewFeedback} disabled={loading || !feedbackUrl || !boards.some((board) => !board.is_private)} className="gap-1.5">
                       <Plus className="h-4 w-4" /> New feedback
                     </Button>
                   </div>
@@ -330,6 +341,8 @@ export default function DashboardPage() {
                 <TabsContent value="overview" className="mt-0 space-y-6 focus-visible:outline-none">
                   <OverviewPanel
                     organizationId={organization?.id}
+                    feedbackUrl={feedbackUrl}
+                    canPost={Boolean(!loading && feedbackUrl && boards.some((board) => !board.is_private))}
                     isLoading={overviewLoading}
                     error={overviewError}
                     onRetry={refreshOverview}
