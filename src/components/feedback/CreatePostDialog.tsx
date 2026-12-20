@@ -26,6 +26,7 @@ interface CreatePostDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   boardSlug: string;
+  boardOptions?: { slug: string; name: string }[];
   onPostCreated: (post: Post) => void;
 }
 
@@ -33,6 +34,7 @@ export function CreatePostDialog({
   open,
   onOpenChange,
   boardSlug,
+  boardOptions,
   onPostCreated,
 }: CreatePostDialogProps) {
   const { toast } = useToast();
@@ -40,6 +42,7 @@ export function CreatePostDialog({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const titleInputRef = useRef<HTMLInputElement>(null);
   const [creating, setCreating] = useState(false);
+  const [selectedBoardSlug, setSelectedBoardSlug] = useState(boardSlug);
   const [uploading, setUploading] = useState(false);
   const [formData, setFormData] = useState({
     title: "",
@@ -57,6 +60,10 @@ export function CreatePostDialog({
     { id: "2", name: "Bug Report" },
     { id: "3", name: "General Feedback" },
   ];
+
+  useEffect(() => {
+    if (open) setSelectedBoardSlug(boardSlug);
+  }, [open, boardSlug]);
 
   // Fetch labels from API when dialog opens, fall back to defaults
   useEffect(() => {
@@ -132,7 +139,7 @@ export function CreatePostDialog({
 
     try {
       setCreating(true);
-      const response = await postService.createPost(boardSlug, {
+      const response = await postService.createPost(selectedBoardSlug, {
         ...formData,
         category: finalCategory,
       });
@@ -261,9 +268,9 @@ export function CreatePostDialog({
             <header className="fd__head">
               <div className="fd__headtext">
                 <DialogTitle className="fd__title">New post</DialogTitle>
-                <p className="post-board">
+                {!boardOptions && <p className="post-board">
                   Posting to <span>{boardSlug}</span>
-                </p>
+                </p>}
               </div>
               <DialogClose type="button" className="fd__close" aria-label="Close">
                 <ShellIcon icon={X} />
@@ -271,6 +278,23 @@ export function CreatePostDialog({
             </header>
 
             <div className="fd__body post-dialog__body">
+              {boardOptions && (
+                <div className="post-dialog__field">
+                  <label htmlFor="post-board-select">Board</label>
+                  <div className="fd-select">
+                    <select
+                      id="post-board-select"
+                      value={selectedBoardSlug}
+                      onChange={(event) => setSelectedBoardSlug(event.target.value)}
+                      disabled={creating}
+                    >
+                      {boardOptions.map((board) => (
+                        <option key={board.slug} value={board.slug}>{board.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              )}
               <div className="post-dialog__field">
                 <input
                   id="post-title"

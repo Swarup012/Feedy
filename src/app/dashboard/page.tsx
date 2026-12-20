@@ -10,6 +10,7 @@ import { boardService, Board } from "@/services/boardService";
 import { Post } from "@/services/postService";
 import { useMyOverview, useTrendingPosts } from "@/hooks/useFeedbackData";
 import { OverviewPanel } from "@/components/dashboard/OverviewPanel";
+import { CreatePostDialog } from "@/components/feedback/CreatePostDialog";
 import { StatusPill } from "@/components/dashboard/StatusPill";
 import { formatDate } from "@/components/dashboard/format";
 import { useToast } from "@/hooks/use-toast";
@@ -50,6 +51,7 @@ export default function DashboardPage() {
   const [showRoleModal, setShowRoleModal] = useState(false);
   const [activeTab, setActiveTab] = useState("overview");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [showCreatePost, setShowCreatePost] = useState(false);
 
   useEffect(() => {
     setSidebarCollapsed(localStorage.getItem("member-sidebar-collapsed") === "1");
@@ -85,6 +87,7 @@ export default function DashboardPage() {
     try {
       setLoading(true);
       setBoards([]);
+      setShowCreatePost(false);
       const boardsResponse = await boardService.getAllBoards();
       setBoards(boardsResponse.data.boards || []);
     } catch (error: any) {
@@ -107,12 +110,7 @@ export default function DashboardPage() {
   };
 
   const handleNewFeedback = () => {
-    const firstPublicBoard = boards.find((board) => !board.is_private);
-    const boardUrl = firstPublicBoard && publicPortalUrl(
-      organization?.subdomain,
-      `/feedback/boards/${encodeURIComponent(firstPublicBoard.slug)}`,
-    );
-    if (boardUrl) window.location.assign(boardUrl);
+    if (boards.length > 0) setShowCreatePost(true);
   };
 
   const getUserInitials = () => {
@@ -341,7 +339,7 @@ export default function DashboardPage() {
                         <a href={roadmapUrl}>View roadmap</a>
                       </Button>
                     )}
-                    <Button size="sm" onClick={handleNewFeedback} disabled={loading || !feedbackUrl || !boards.some((board) => !board.is_private)} className="gap-1.5">
+                    <Button size="sm" onClick={handleNewFeedback} disabled={loading || boards.length === 0} className="gap-1.5">
                       <Plus className="h-4 w-4" /> New feedback
                     </Button>
                   </div>
@@ -352,7 +350,7 @@ export default function DashboardPage() {
                   <OverviewPanel
                     organizationId={organization?.id}
                     feedbackUrl={feedbackUrl}
-                    canPost={Boolean(!loading && feedbackUrl && boards.some((board) => !board.is_private))}
+                    canPost={!loading && boards.length > 0}
                     isLoading={overviewLoading}
                     error={overviewError}
                     onRetry={refreshOverview}
@@ -573,6 +571,19 @@ export default function DashboardPage() {
           </Tabs>
         )}
       </div>
+
+      {boards.length > 0 && (
+        <CreatePostDialog
+          open={showCreatePost}
+          onOpenChange={setShowCreatePost}
+          boardSlug={boards[0].slug}
+          boardOptions={boards.map(({ slug, name }) => ({ slug, name }))}
+          onPostCreated={() => {
+            setShowCreatePost(false);
+            refreshOverview();
+          }}
+        />
+      )}
 
       {/* Role Selection Modal — admin/owner only */}
       {(organizationRole === 'admin' || organizationRole === 'owner') && (
