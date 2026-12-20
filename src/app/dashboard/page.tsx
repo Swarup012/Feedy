@@ -14,6 +14,7 @@ import { StatusPill } from "@/components/dashboard/StatusPill";
 import { formatDate } from "@/components/dashboard/format";
 import { useToast } from "@/hooks/use-toast";
 import { publicPortalUrl } from "@/lib/publicPortalUrl";
+import { cn } from "@/lib/utils";
 import { IconDisplay } from "@/components/ui/icon-picker";
 import {
   Card,
@@ -35,7 +36,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { OrganizationSwitcher } from "@/components/organization/OrganizationSwitcher";
 import { RoleSelectionModal } from "@/components/RoleSelectionModal";
-import { Building2, Loader2, User, LogOut, Briefcase, Rocket, Palette, Code, TrendingUp, UserCircle, MessageSquare, ThumbsUp, Plus, ArrowRight, Lock, Globe, LayoutDashboard, Activity, CheckCircle2, Map } from "lucide-react";
+import { Building2, Loader2, User, LogOut, Briefcase, Rocket, Palette, Code, TrendingUp, UserCircle, MessageSquare, ThumbsUp, Plus, ArrowRight, Lock, Globe, LayoutDashboard, Activity, CheckCircle2, PanelLeft } from "lucide-react";
 
 export default function DashboardPage() {
   const { user, refreshUser } = useAuth();
@@ -48,6 +49,18 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [showRoleModal, setShowRoleModal] = useState(false);
   const [activeTab, setActiveTab] = useState("overview");
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
+  useEffect(() => {
+    setSidebarCollapsed(localStorage.getItem("member-sidebar-collapsed") === "1");
+  }, []);
+
+  const toggleSidebar = () => {
+    setSidebarCollapsed((value) => {
+      localStorage.setItem("member-sidebar-collapsed", value ? "0" : "1");
+      return !value;
+    });
+  };
 
   // Member overview: ONE endpoint feeds the stat cards, pipeline bar,
   // recent table, submissions list, and updates timeline. The SWR key
@@ -224,63 +237,59 @@ export default function DashboardPage() {
         ) : (
           <Tabs value={activeTab} onValueChange={setActiveTab} className="flex flex-1 mt-[72px] overflow-hidden">
             {/* Notion-style Sidebar */}
-            <div className="w-52 border-r border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 flex flex-col justify-between shrink-0 h-full overflow-y-auto">
+            <aside id="member-sidebar" aria-label="Member navigation" className={cn("border-r border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex flex-col justify-between shrink-0 h-full overflow-y-auto transition-[width] duration-200", sidebarCollapsed ? "w-16 p-2" : "w-52 p-4")}>
               <div className="space-y-6">
                 {/* Workspace Header */}
                 <div className="space-y-2">
-                  <p className="text-[10px] font-bold text-gray-400 dark:text-zinc-500 uppercase tracking-wider">Workspace</p>
-                  <div className="flex items-center gap-3 p-1.5 rounded-lg border border-gray-100 dark:border-zinc-900 bg-gray-50/50 dark:bg-zinc-900/20">
+                  <button type="button" onClick={toggleSidebar} aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!sidebarCollapsed} aria-controls="member-sidebar" className="flex h-9 w-9 items-center justify-center rounded-md text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                    <PanelLeft className="h-4 w-4" />
+                  </button>
+                  {!sidebarCollapsed && <p className="text-[10px] font-bold text-gray-400 dark:text-zinc-500 uppercase tracking-wider">Workspace</p>}
+                  <div className={cn("flex items-center gap-3 p-1.5 rounded-lg border border-gray-100 dark:border-zinc-900 bg-gray-50/50 dark:bg-zinc-900/20", sidebarCollapsed && "justify-center")} title={sidebarCollapsed ? organization?.name || "My Organization" : undefined}>
+                    {sidebarCollapsed && <span className="sr-only">{organization?.name || "My Organization"}</span>}
                     <div className="h-8 w-8 rounded-md bg-primary/10 flex items-center justify-center text-primary font-bold text-sm shrink-0">
                       {organization?.name?.[0]?.toUpperCase() || "W"}
                     </div>
-                    <div className="min-w-0">
+                    {!sidebarCollapsed && <div className="min-w-0">
                       <p className="text-sm font-semibold truncate text-gray-900 dark:text-white">
                         {organization?.name || "My Organization"}
                       </p>
                       <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
                         {organizationRole === 'owner' ? 'Owner' : organizationRole === 'admin' ? 'Admin' : 'Member'}
                       </p>
-                    </div>
+                    </div>}
                   </div>
                 </div>
 
                 {/* Sidebar Navigation */}
                 <div className="space-y-2">
-                  <p className="text-[10px] font-bold text-gray-400 dark:text-zinc-500 uppercase tracking-wider mb-2">Menu</p>
+                  {!sidebarCollapsed && <p className="text-[10px] font-bold text-gray-400 dark:text-zinc-500 uppercase tracking-wider mb-2">Menu</p>}
                   <TabsList className="flex flex-col space-y-1 bg-transparent p-0 w-full h-auto">
                     <TabsTrigger
                       value="overview"
-                      className="w-full justify-start gap-3 px-3 py-2 h-10 rounded-md transition-all text-left text-sm font-medium border-0 bg-transparent text-gray-600 dark:text-gray-400 data-[state=active]:bg-gray-100 dark:data-[state=active]:bg-zinc-900 data-[state=active]:text-gray-900 dark:data-[state=active]:text-white hover:bg-gray-50 dark:hover:bg-zinc-900/50 hover:text-gray-900 dark:hover:text-white shrink-0 shadow-none"
+                      className={cn("w-full justify-start gap-3 px-3 py-2 h-10 rounded-md transition-all text-left text-sm font-medium border-0 bg-transparent text-gray-600 dark:text-gray-400 data-[state=active]:bg-gray-100 dark:data-[state=active]:bg-zinc-900 data-[state=active]:text-gray-900 dark:data-[state=active]:text-white hover:bg-gray-50 dark:hover:bg-zinc-900/50 hover:text-gray-900 dark:hover:text-white shrink-0 shadow-none", sidebarCollapsed && "justify-center px-0")}
+                      title={sidebarCollapsed ? "Overview" : undefined}
                     >
                       <LayoutDashboard className="h-4 w-4 shrink-0" />
-                      <span>Overview</span>
+                      <span className={sidebarCollapsed ? "sr-only" : undefined}>Overview</span>
                     </TabsTrigger>
                     
                     <TabsTrigger
                       value="my-feedback"
-                      className="w-full justify-start gap-3 px-3 py-2 h-10 rounded-md transition-all text-left text-sm font-medium border-0 bg-transparent text-gray-600 dark:text-gray-400 data-[state=active]:bg-gray-100 dark:data-[state=active]:bg-zinc-900 data-[state=active]:text-gray-900 dark:data-[state=active]:text-white hover:bg-gray-50 dark:hover:bg-zinc-900/50 hover:text-gray-900 dark:hover:text-white shrink-0 shadow-none"
+                      className={cn("w-full justify-start gap-3 px-3 py-2 h-10 rounded-md transition-all text-left text-sm font-medium border-0 bg-transparent text-gray-600 dark:text-gray-400 data-[state=active]:bg-gray-100 dark:data-[state=active]:bg-zinc-900 data-[state=active]:text-gray-900 dark:data-[state=active]:text-white hover:bg-gray-50 dark:hover:bg-zinc-900/50 hover:text-gray-900 dark:hover:text-white shrink-0 shadow-none", sidebarCollapsed && "justify-center px-0")}
+                      title={sidebarCollapsed ? "My Feedback" : undefined}
                     >
                       <MessageSquare className="h-4 w-4 shrink-0" />
-                      <span>My Feedback</span>
+                      <span className={sidebarCollapsed ? "sr-only" : undefined}>My Feedback</span>
                     </TabsTrigger>
-
-                    {/* Roadmap is a route, not a tab — same data as the navbar link */}
-                    {roadmapUrl && (
-                      <a
-                        href={roadmapUrl}
-                        className="w-full justify-start gap-3 px-3 py-2 h-10 rounded-md transition-all text-left text-sm font-medium flex items-center border-0 bg-transparent text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-zinc-900/50 hover:text-gray-900 dark:hover:text-white shrink-0"
-                      >
-                        <Map className="h-4 w-4 shrink-0" />
-                        <span>Roadmap</span>
-                      </a>
-                    )}
 
                     <TabsTrigger
                       value="activity"
-                      className="w-full justify-start gap-3 px-3 py-2 h-10 rounded-md transition-all text-left text-sm font-medium border-0 bg-transparent text-gray-600 dark:text-gray-400 data-[state=active]:bg-gray-100 dark:data-[state=active]:bg-zinc-900 data-[state=active]:text-gray-900 dark:data-[state=active]:text-white hover:bg-gray-50 dark:hover:bg-zinc-900/50 hover:text-gray-900 dark:hover:text-white shrink-0 shadow-none"
+                      className={cn("w-full justify-start gap-3 px-3 py-2 h-10 rounded-md transition-all text-left text-sm font-medium border-0 bg-transparent text-gray-600 dark:text-gray-400 data-[state=active]:bg-gray-100 dark:data-[state=active]:bg-zinc-900 data-[state=active]:text-gray-900 dark:data-[state=active]:text-white hover:bg-gray-50 dark:hover:bg-zinc-900/50 hover:text-gray-900 dark:hover:text-white shrink-0 shadow-none", sidebarCollapsed && "justify-center px-0")}
+                      title={sidebarCollapsed ? "Activity" : undefined}
                     >
                       <Activity className="h-4 w-4 shrink-0" />
-                      <span>Activity</span>
+                      <span className={sidebarCollapsed ? "sr-only" : undefined}>Activity</span>
                     </TabsTrigger>
                   </TabsList>
                 </div>
@@ -288,17 +297,18 @@ export default function DashboardPage() {
 
               {/* Sidebar Footer Info — Job Role card with Change */}
               <div className="pt-4 border-t border-gray-100 dark:border-zinc-900">
-                <div className="flex items-center gap-2 p-2.5 rounded-lg bg-gray-50 dark:bg-zinc-900/50 border border-gray-100 dark:border-zinc-900/40">
+                <div className={cn("flex items-center gap-2 rounded-lg bg-gray-50 dark:bg-zinc-900/50 border border-gray-100 dark:border-zinc-900/40", sidebarCollapsed ? "justify-center p-1.5" : "p-2.5")} title={sidebarCollapsed ? user?.job_role_name || "Job Role" : undefined}>
+                  {sidebarCollapsed && <span className="sr-only">Job role: {user?.job_role_name || "Not Set"}</span>}
                   <div className="p-2 rounded-md bg-primary/10 text-primary shrink-0">
                     <IconDisplay iconName={user?.job_role_icon || "UserCircle"} className="h-4 w-4" />
                   </div>
-                  <div className="min-w-0 flex-1">
+                  {!sidebarCollapsed && <div className="min-w-0 flex-1">
                     <p className="text-[10px] uppercase font-bold text-gray-400 dark:text-zinc-500">Job Role</p>
                     <p className="text-xs font-semibold text-gray-900 dark:text-white truncate">
                       {user?.job_role_name || user?.job_role?.replace('_', ' ') || "Not Set"}
                     </p>
-                  </div>
-                  {(organizationRole === 'admin' || organizationRole === 'owner') && (
+                  </div>}
+                  {!sidebarCollapsed && (organizationRole === 'admin' || organizationRole === 'owner') && (
                     <Button
                       variant="outline"
                       size="sm"
@@ -310,7 +320,7 @@ export default function DashboardPage() {
                   )}
                 </div>
               </div>
-            </div>
+            </aside>
 
             {/* Content Area */}
             <div className="flex-1 overflow-y-auto bg-gray-50/50 dark:bg-zinc-900/10 h-full">
