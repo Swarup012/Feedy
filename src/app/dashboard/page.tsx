@@ -15,6 +15,7 @@ import { StatusPill } from "@/components/dashboard/StatusPill";
 import { formatDate } from "@/components/dashboard/format";
 import { useToast } from "@/hooks/use-toast";
 import { publicPortalUrl } from "@/lib/publicPortalUrl";
+import { memberBoardHref, memberPostHref } from "@/lib/memberFeedbackUrl";
 import { cn } from "@/lib/utils";
 import { IconDisplay } from "@/components/ui/icon-picker";
 import {
@@ -111,6 +112,15 @@ export default function DashboardPage() {
 
   const handleNewFeedback = () => {
     if (boards.length > 0) setShowCreatePost(true);
+  };
+
+  const boardHref = (board: Board) => memberBoardHref(board, organization?.subdomain);
+  const postHref = (post: Post) => memberPostHref(post, boards, organization?.subdomain);
+
+  const openHref = (href: string | null) => {
+    if (!href) return;
+    if (href.startsWith("/")) router.push(href);
+    else window.location.assign(href);
   };
 
   const getUserInitials = () => {
@@ -350,6 +360,7 @@ export default function DashboardPage() {
                   <OverviewPanel
                     organizationId={organization?.id}
                     feedbackUrl={feedbackUrl}
+                    postHref={postHref}
                     canPost={!loading && boards.length > 0}
                     isLoading={overviewLoading}
                     error={overviewError}
@@ -387,7 +398,7 @@ export default function DashboardPage() {
                                 key={board.id} 
                                 className="hover:shadow-lg transition-all duration-200 border border-gray-250 dark:border-zinc-800 hover:border-blue-200 dark:hover:border-zinc-700 bg-white dark:bg-zinc-900 group cursor-pointer"
                                 style={{ borderLeftWidth: '4px', borderLeftColor: board.color }}
-                                onClick={() => router.push(`/admin/feedback/boards/${board.slug}`)}
+                                onClick={() => openHref(boardHref(board))}
                               >
                                 <CardHeader className="pb-3 px-4 pt-4">
                                   <div className="flex items-start justify-between">
@@ -453,7 +464,7 @@ export default function DashboardPage() {
                             {boards.length > 0 && (
                               <Button 
                                 className="mt-4 text-xs h-9"
-                                onClick={() => router.push(`/admin/feedback/boards/${boards[0].slug}`)}
+                                onClick={handleNewFeedback}
                               >
                                 <Plus className="h-4 w-4 mr-2" />
                                 Submit Feedback
@@ -466,7 +477,7 @@ export default function DashboardPage() {
                               <Card 
                                 key={post.id} 
                                 className="hover:shadow-md transition-all cursor-pointer bg-white dark:bg-zinc-900 border border-gray-150 dark:border-zinc-800 hover:border-gray-300 dark:hover:border-zinc-700"
-                                onClick={() => router.push(`/admin/feedback/boards/${post.board?.slug}`)}
+                                onClick={() => openHref(postHref(post))}
                               >
                                 <CardContent className="p-4">
                                   <div className="flex items-start justify-between">
@@ -505,7 +516,7 @@ export default function DashboardPage() {
                                       className="h-8 w-8 p-0 hover:bg-gray-105 dark:hover:bg-zinc-800"
                                       onClick={(e) => {
                                         e.stopPropagation();
-                                        router.push(`/admin/feedback/boards/${post.board?.slug}`);
+                                        openHref(postHref(post));
                                       }}
                                     >
                                       <ArrowRight className="h-4 w-4" />
@@ -539,7 +550,7 @@ export default function DashboardPage() {
                       ) : (
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                           {boards.map((board) => (
-                            <Card key={board.id} className="hover:shadow-lg transition-shadow border border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 cursor-pointer" onClick={() => router.push(`/admin/feedback/boards/${board.slug}`)}>
+                            <Card key={board.id} className="hover:shadow-lg transition-shadow border border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 cursor-pointer" onClick={() => openHref(boardHref(board))}>
                               <CardHeader>
                                 <div className="flex items-center gap-3">
                                   <div>

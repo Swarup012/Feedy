@@ -49,6 +49,7 @@ export function OverviewPanel({
   onNewFeedback,
   onViewAll,
   feedbackUrl,
+  postHref,
   canPost,
 }: {
   organizationId: string | null | undefined;
@@ -62,6 +63,7 @@ export function OverviewPanel({
   onNewFeedback: () => void;
   onViewAll: () => void;
   feedbackUrl: string | null;
+  postHref?: (post: Post) => string | null;
   canPost: boolean;
 }) {
   if (!organizationId || isLoading) {
@@ -102,10 +104,13 @@ export function OverviewPanel({
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2 space-y-4">
           <PipelineCard pipeline={stats.pipeline} />
-          {feedbackUrl && <RecentFeedbackTable posts={myPosts.slice(0, 5)} onViewAll={onViewAll} feedbackUrl={feedbackUrl} />}
+          {feedbackUrl && <RecentFeedbackTable posts={myPosts.slice(0, 5)} onViewAll={onViewAll} feedbackUrl={feedbackUrl} postHref={postHref} />}
         </div>
         <div className="space-y-4">
-          {feedbackUrl && <UpdatesTimeline updates={updates} feedbackUrl={feedbackUrl} />}
+          {feedbackUrl && <UpdatesTimeline updates={updates} feedbackUrl={feedbackUrl} postHref={postHref && ((id) => {
+            const post = myPosts.find((item) => item.id === id);
+            return post ? postHref(post) : null;
+          })} />}
           {feedbackUrl && <TrendingBoards posts={trendingPosts} feedbackUrl={feedbackUrl} />}
         </div>
       </div>

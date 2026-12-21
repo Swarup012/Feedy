@@ -169,6 +169,22 @@ describe("UpdatesTimeline + TrendingBoards", () => {
   });
 });
 
+describe("member post destinations", () => {
+  it("uses the supplied post route for recent feedback and updates", () => {
+    const post = { id: "private-post", title: "Team idea", status: "open", board: { id: "private" } } as never;
+    const href = "/admin/feedback/boards/team?post=private-post";
+    render(<>
+      <RecentFeedbackTable posts={[post]} onViewAll={() => {}} feedbackUrl="https://acme.faddy.online/feedback" postHref={() => href} />
+      <UpdatesTimeline updates={[{
+        type: "status_change", post_id: "private-post", post_title: "Team idea",
+        old_status: "open", new_status: "planned", actor_name: "Admin", created_at: "2026-01-01",
+      }]} feedbackUrl="https://acme.faddy.online/feedback" postHref={() => href} />
+    </>);
+    expect(screen.getByText("Team idea").closest("a")?.getAttribute("href")).toBe(href);
+    expect(screen.getByText(/Moved “Team idea” from/).closest("a")?.getAttribute("href")).toBe(href);
+  });
+});
+
 describe("FirstIdeaCta", () => {
   it("replaces zeros for a brand-new member", () => {
     render(<FirstIdeaCta onPostIdea={() => {}} />);

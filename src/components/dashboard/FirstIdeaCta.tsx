@@ -20,7 +20,7 @@ export function FirstIdeaCta({ onPostIdea, disabled = false }: { onPostIdea: () 
         <Button onClick={onPostIdea} disabled={disabled} className="mt-2 gap-2">
           <Plus className="h-4 w-4" /> New feedback
         </Button>
-        {disabled && <p className="text-xs text-muted-foreground">No public feedback board is available yet.</p>}
+        {disabled && <p className="text-xs text-muted-foreground">No feedback board is available yet.</p>}
       </CardContent>
     </Card>
   );
