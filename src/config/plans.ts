@@ -24,6 +24,7 @@ export interface PlanFeatures {
   widget: boolean;
   webhooks_api: boolean;
   integrations: boolean;
+  integration_connections: number;
   autopilot_manual: boolean;
   ai_chat: boolean;
   ai_chat_messages?: number;
@@ -75,6 +76,7 @@ export const PLANS: Record<PlanTier, PlanConfig> = {
       widget: true,
       webhooks_api: false,
       integrations: true,
+      integration_connections: 1,
       autopilot_manual: true,
       ai_chat: true,
       ai_chat_messages: 10,
@@ -108,9 +110,10 @@ export const PLANS: Record<PlanTier, PlanConfig> = {
       widget: true,
       webhooks_api: false,
       integrations: true,
+      integration_connections: 3,
       autopilot_manual: true,
       ai_chat: true,
-      ai_chat_messages: 50,
+      ai_chat_messages: 100,
       autopilot_auto: true,
       severity_rules: true,
       severity_ai: false,
@@ -147,9 +150,10 @@ export const PLANS: Record<PlanTier, PlanConfig> = {
       widget: true,
       webhooks_api: true,
       integrations: true,
+      integration_connections: -1,
       autopilot_manual: true,
       ai_chat: true,
-      ai_chat_messages: -1,
+      ai_chat_messages: 300,
       autopilot_auto: true,
       severity_rules: true,
       severity_ai: true,
@@ -273,9 +277,9 @@ export function getPlanFeatureDisplay(tier: PlanTier): {
     features.push(
       { text: 'Everything in Free, plus:', bold: true, included: true },
       { text: '125+ tracked users', included: true, highlight: true },
-      { text: 'AI chat - 50 credits/month', included: true },
+      { text: 'AI chat - 100 credits/month', included: true },
       { text: '5 admins', included: true },
-      { text: 'Smart Flow with one integration, including Zapier', included: true },
+      { text: '3 active integrations, including Zapier and project tools', included: true },
       { text: 'Custom branding and MRR insights', included: true },
       { text: 'High-Severity Feedback Alerts', included: true, highlight: true },
     );
@@ -284,7 +288,7 @@ export function getPlanFeatureDisplay(tier: PlanTier): {
       { text: 'Everything in Starter, plus:', bold: true, included: true },
       { text: '125+ tracked users', included: true },
       { text: '10 admins', included: true },
-      { text: 'AI chat', included: true },
+      { text: 'AI chat - 300 credits/month', included: true },
       { text: 'Advanced Severity Detection', included: true, highlight: true },
       { text: 'Smart Flow with advanced automation', included: true },
       { text: 'Developer API & Webhook Access', included: true, highlight: true },

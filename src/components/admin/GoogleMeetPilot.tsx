@@ -72,12 +72,13 @@ export function useGoogleMeetConnection(orgId?: string) {
   };
 }
 
-export function GoogleMeetPilot({ orgId, status, onChange, connectionError, surface = 'smart-flow' }: {
+export function GoogleMeetPilot({ orgId, status, onChange, connectionError, surface = 'smart-flow', limitReached = false }: {
   orgId: string;
   status: GoogleMeetStatus;
   onChange: (status: GoogleMeetStatus) => void;
   connectionError?: string;
   surface?: GoogleMeetSurface;
+  limitReached?: boolean;
 }) {
   const [domains, setDomains] = useState('');
   const [consent, setConsent] = useState(false);
@@ -149,9 +150,9 @@ export function GoogleMeetPilot({ orgId, status, onChange, connectionError, surf
     return (
       <div className={surface === 'smart-flow' ? 'grid' : undefined} aria-label="Google Meet pilot" role="region">
         {surface === 'smart-flow' ? (
-          <SmartFlowSourceTile name="Google Meet" icon={icon} brandColor={brandColor} onConnect={connect} disabled={busy} />
+          <SmartFlowSourceTile name="Google Meet" icon={icon} brandColor={brandColor} onConnect={connect} disabled={busy || limitReached} />
         ) : (
-          <IntegrationCardAdd name="Google Meet" icon={icon} brandColor={brandColor} onConnect={connect} disabled={busy}
+          <IntegrationCardAdd name="Google Meet" icon={icon} brandColor={brandColor} onConnect={connect} disabled={busy || limitReached}
             description="Capture requests from new transcripts of customer calls you host." />
         )}
         {feedback && <p role="alert" className="text-xs text-destructive">{feedback}</p>}

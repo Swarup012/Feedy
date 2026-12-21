@@ -10,7 +10,7 @@ import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { PaidFeatureGate } from '@/components/PaidFeatureGate';
 import { useOrganization } from '@/context/OrganizationContext';
 import { useToast } from '@/hooks/use-toast';
-import { resolvePlan } from '@/config/plans';
+import { PLANS, resolvePlan } from '@/config/plans';
 import { isPlanUpgradeRequired } from '@/lib/api';
 import {
   intercomService,
@@ -893,13 +893,15 @@ function IntegrationsPageInner() {
   const isGithubActive = githubStatus?.status === 'active';
   const needsGithubReconnect = githubStatus?.status === 'error';
 
-  const activeCount = [isDiscordActive, isIntercomActive, isSlackActive, isGithubActive, linear?.status === 'active', zapierActive].filter(Boolean).length;
-  const starterLimitReached = currentPlan !== 'pro' && activeCount >= 1;
+  const activeCount = [isDiscordActive, isIntercomActive, isSlackActive, isGithubActive, linear?.status === 'active', zapierActive, Boolean(meet.status?.account_email)].filter(Boolean).length;
+  const starterLimitReached = PLANS[currentPlan].features.integration_connections !== -1 &&
+    activeCount >= PLANS[currentPlan].features.integration_connections;
   const hasConnectedSources = [isDiscordActive, isIntercomActive, isSlackActive, isGithubActive, zapierActive, meet.status?.account_email].some(Boolean);
 
   const meetCard = meet.status && (
     <GoogleMeetPilot key={orgId} orgId={orgId} status={meet.status}
-      connectionError={meet.connectionError} onChange={meet.onChange} surface="integrations" />
+      connectionError={meet.connectionError} onChange={meet.onChange} surface="integrations"
+      limitReached={starterLimitReached} />
   );
 
   return (
@@ -1361,7 +1363,7 @@ function IntegrationsPageInner() {
 
             {starterLimitReached && (
               <div role="alert" className="integrations-notice integrations-notice--warn">
-                <p>Free and Starter plans allow one connected integration. Disconnect your current integration to connect a different one, or upgrade to Pro.</p>
+                <p>{currentPlan === 'starter' ? 'Starter allows three' : 'Free allows one'} connected {currentPlan === 'starter' ? 'integrations' : 'integration'}. Disconnect one to connect another, or upgrade to Pro.</p>
               </div>
             )}
 

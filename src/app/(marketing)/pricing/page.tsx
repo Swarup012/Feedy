@@ -495,14 +495,14 @@ export default function PricingPage() {
                   <tr>
                     <td>Integrations</td>
                     <td>1 active, including Zapier</td>
-                    <td>1 active, including Zapier</td>
+                    <td>3 active, including Zapier and project tools</td>
                     <td>Unlimited</td>
                   </tr>
                   <tr>
                     <td>AI Chat</td>
                     <td>10 credits</td>
-                    <td>50 credits</td>
-                    <td>Unlimited</td>
+                    <td>100 credits/month</td>
+                    <td>300 credits/month</td>
                   </tr>
                   <tr>
                     <td>Smart Flow</td>
