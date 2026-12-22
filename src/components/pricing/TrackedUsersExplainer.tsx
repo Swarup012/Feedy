@@ -5,23 +5,17 @@ import * as Collapsible from "@radix-ui/react-collapsible";
 import { Slider } from "@/components/ui/slider";
 import { ChevronDown, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { PLANS } from "@/config/plans";
+import { PLANS, GRADUATED_OVERAGE_TIERS, calculateTrackedUserOverage } from "@/config/plans";
 
 const TRACKED_USERS = PLANS.starter.features.tracked_users;
 const { grace_buffer: OVERAGE_GRACE, effective_limit: OVERAGE_EFFECTIVE,
-  block_size: OVERAGE_BLOCK, price_per_block_cents: OVERAGE_PRICE_CENTS } = PLANS.starter.overage!;
+  block_size: OVERAGE_BLOCK } = PLANS.starter.overage!;
 
-// Stepped snap points that map to slider index 0-7
-const SNAP_POINTS = [20, 100, 250, 500, 1000, 2000, 5000, 10000] as const;
+// Stepped snap points that map to slider indices.
+const SNAP_POINTS = [20, 100, 250, 500, 1000, 1500, 2000, 2500, 5000] as const;
 
 function formatUsers(n: number): string {
   return n >= 1000 ? `${+(n / 1000).toFixed(1)}k` : `${n}`;
-}
-
-function calcOverage(users: number): { extraCost: number; extraBlocks: number } {
-  const extraBlocks = Math.ceil(Math.max(0, users - OVERAGE_EFFECTIVE) / OVERAGE_BLOCK);
-  const extraCost = (extraBlocks * OVERAGE_PRICE_CENTS) / 100;
-  return { extraCost, extraBlocks };
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -67,7 +61,8 @@ export function TrackedUsersExplainer({
   }
   const selectedUsers = rawUsers;
 
-  const { extraCost, extraBlocks } = calcOverage(selectedUsers);
+  const { totalCents, blocks: extraBlocks } = calculateTrackedUserOverage(selectedUsers, billingCycle);
+  const extraCost = totalCents / 100;
   const isIncluded = extraBlocks === 0;
 
   return (
@@ -123,12 +118,17 @@ export function TrackedUsersExplainer({
             </p>
             <p className="pr-est__pill-body">
               First <strong>{OVERAGE_GRACE} users over the limit</strong> are
-              free. After that, it’s{" "}
-              <strong>
-                ${(OVERAGE_PRICE_CENTS / 100).toFixed(2)} per started block of {OVERAGE_BLOCK}
-              </strong>
-              , billed monthly.
+              free. After that, graduated rates apply per started block of {OVERAGE_BLOCK},
+              billed monthly even on yearly plans.
             </p>
+            <ul className="pr-est__pill-body">
+              {GRADUATED_OVERAGE_TIERS.map((tier, index) => (
+                <li key={index}>
+                  {index === 0 ? 131 : (GRADUATED_OVERAGE_TIERS[index - 1].through ?? 0) + 1}
+                  {tier.through ? `–${tier.through}` : '+'} users: ${(tier[billingCycle] / 100).toFixed(2)} per block
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 

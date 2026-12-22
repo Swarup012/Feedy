@@ -170,7 +170,7 @@ export function CancelFlow({ open, onOpenChange, subscription, onSuccess }: Canc
                         Downgrade to Starter
                       </p>
                       <p className="text-xs text-gray-500">
-                        $19/mo — keep boards, posts, and integrations
+                        $25/mo — keep boards, posts, and integrations
                       </p>
                     </div>
                   </CardContent>

@@ -92,9 +92,15 @@ export default function PlanLimitsPage() {
       </p>
       <p>
         Both Starter and Pro include 125 tracked users plus five grace users.
-        Starting at 131 users, overage is <strong>$3.60 per started block of 10</strong>.
+        Starting at 131 users, overage uses graduated rates per started block of 10.
         Paddle collects one charge based on your peak in the UTC month.
         This also applies to annual plans.
+      </p>
+      <p>
+        Total tracked users 131–1,500: $3.60 per block for monthly and yearly plans;
+        1,501–2,000: $3.10 monthly or $2.50 yearly; 2,001–2,500: $2.50 monthly
+        or $2.00 yearly; 2,501 and above: $1.00 monthly or $0.80 yearly.
+        Each rate applies only to users in its range.
       </p>
       <p>
         Free plan has a hard cap of 20 — no overage. When reached, new users can

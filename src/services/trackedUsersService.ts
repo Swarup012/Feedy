@@ -22,7 +22,7 @@ export interface TrackedUsersUsage {
     comments: number;
   };
   peak: number | null;
-  overage?: {
+  overage?: { billingCycleReview: true; warningMessage: string } | {
     totalCents: number;
     pricePerBlockCents: number;
     effectiveLimit: number;
@@ -31,6 +31,8 @@ export interface TrackedUsersUsage {
     overageUsers: number;
     inGracePeriod: boolean;
     warningMessage: string | null;
+    billingCycleReview?: false;
+    tierBreakdown?: Array<{ through: number | null; blocks: number; pricePerBlockCents: number; totalCents: number }> | null;
   } | null;
   status: 'good' | 'warning' | 'critical' | 'exceeded';
 }

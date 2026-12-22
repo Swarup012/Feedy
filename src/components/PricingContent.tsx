@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import { useOrganization } from "@/context/OrganizationContext";
-import { PLANS, resolvePlan, getPlanFeatureDisplay, type PlanTier } from "@/config/plans";
+import { PLANS, GRADUATED_OVERAGE_TIERS, resolvePlan, getPlanFeatureDisplay, type PlanTier } from "@/config/plans";
 import {
   Card,
   CardContent,
@@ -482,8 +482,8 @@ export default function PricingContent() {
                   <tr>
                     <td className="py-4 px-6 text-sm text-gray-900 dark:text-white">Overage Price</td>
                     <td className="py-4 px-6 text-center text-sm text-gray-500">-</td>
-                    <td className="py-4 px-6 text-center text-sm text-gray-700 dark:text-gray-300 bg-blue-50/50 dark:bg-blue-900/10">$3.60 per started block of 10</td>
-                    <td className="py-4 px-6 text-center text-sm text-gray-700 dark:text-gray-300">$3.60 per started block of 10</td>
+                    <td className="py-4 px-6 text-center text-sm text-gray-700 dark:text-gray-300 bg-blue-50/50 dark:bg-blue-900/10">Graduated by total users and billing cycle</td>
+                    <td className="py-4 px-6 text-center text-sm text-gray-700 dark:text-gray-300">Graduated by total users and billing cycle</td>
                   </tr>
                   <tr>
                     <td className="py-4 px-6 text-sm text-gray-900 dark:text-white">Free Trial</td>
@@ -542,7 +542,7 @@ export default function PricingContent() {
               <div className="flex-[1] text-center">
                 <span className="inline-flex items-center gap-1 text-xs text-gray-600 dark:text-gray-400">
                   <span className="w-2 h-2 rounded-full bg-blue-600 inline-block" />
-                  Overage &mdash; <strong className="text-gray-800 dark:text-gray-200">$3.60 per started block of 10</strong>
+                  Overage &mdash; <strong className="text-gray-800 dark:text-gray-200">graduated rates per started block of 10</strong>
                 </span>
               </div>
             </div>
@@ -589,7 +589,7 @@ export default function PricingContent() {
                 </div>
                 <div className="flex-1">
                   <h4 className="font-semibold text-gray-900 dark:text-white text-sm mb-1">One Monthly Charge</h4>
-                  <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">Pay <span className="font-semibold text-gray-700 dark:text-gray-200">$3.60 per started block of 10 users above 130</span>. We bill once per UTC month based on your peak, including on annual plans.</p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">Pay <span className="font-semibold text-gray-700 dark:text-gray-200">graduated rates per started block of 10 users above 130</span>. We bill once per UTC month based on your peak, including on annual plans.</p>
                 </div>
               </div>
             </div>
@@ -598,18 +598,13 @@ export default function PricingContent() {
           {/* Overage rate card */}
           <div className="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 shadow-sm overflow-hidden self-start min-w-[200px]">
             <div className="px-6 py-4 border-b border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/60">
-              <span className="text-xs font-semibold uppercase tracking-widest text-gray-400 dark:text-gray-500">Overage Rates</span>
+              <span className="text-xs font-semibold uppercase tracking-widest text-gray-400 dark:text-gray-500">Overage Rates · Monthly / Yearly per block</span>
             </div>
             <div className="divide-y divide-gray-100 dark:divide-gray-800">
-              {[
-                { range: "131 – 140", cost: "+$3.60" },
-                { range: "141 – 150", cost: "+$7.20" },
-                { range: "151 – 160", cost: "+$10.80" },
-                { range: "161 – 170", cost: "+$14.40" },
-              ].map((row, i) => (
+              {GRADUATED_OVERAGE_TIERS.map((tier, i) => (
                 <div key={i} className="flex items-center justify-between px-6 py-3 bg-gray-50/40 dark:bg-gray-800/30">
-                  <span className="text-sm text-gray-500 dark:text-gray-400 tabular-nums">{row.range}</span>
-                  <span className="text-sm font-bold text-gray-900 dark:text-white tabular-nums ml-6">{row.cost}</span>
+                  <span className="text-sm text-gray-500 dark:text-gray-400 tabular-nums">{i === 0 ? 131 : (GRADUATED_OVERAGE_TIERS[i - 1].through ?? 0) + 1}{tier.through ? `–${tier.through}` : '+'}</span>
+                  <span className="text-sm font-bold text-gray-900 dark:text-white tabular-nums ml-6">${(tier.monthly / 100).toFixed(2)} / ${(tier.yearly / 100).toFixed(2)}</span>
                 </div>
               ))}
             </div>
@@ -729,7 +724,7 @@ export default function PricingContent() {
             <CardContent>
               <p className="text-gray-600 dark:text-gray-400">
                 There’s no overage through 130 tracked users. Starting at 131,
-                you pay $3.60 per started block of 10 based on your peak in
+                you pay graduated rates per started block of 10 based on your peak in
                 the UTC month. Your dashboard shows your estimate.
               </p>
             </CardContent>

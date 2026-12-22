@@ -63,7 +63,7 @@ export default function CannyAlternativeClient() {
     },
     {
       name: "Starter",
-      price: "$19",
+      price: "$25",
       per: "/ month",
       highlight: true,
       badge: "Most Popular",
@@ -80,7 +80,7 @@ export default function CannyAlternativeClient() {
     },
     {
       name: "Pro",
-      price: "$49",
+      price: "$59",
       per: "/ month",
       highlight: false,
       badge: undefined as string | undefined,

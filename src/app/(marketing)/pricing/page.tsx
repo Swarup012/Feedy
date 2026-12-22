@@ -641,8 +641,8 @@ export default function PricingPage() {
                   <tr>
                     <td>Overage Price</td>
                     <td>-</td>
-                    <td>$3.60 per started block of 10</td>
-                    <td>$3.60 per started block of 10</td>
+                    <td>Graduated: $3.60 → $1.00 monthly; $3.60 → $0.80 yearly</td>
+                    <td>Graduated: $3.60 → $1.00 monthly; $3.60 → $0.80 yearly</td>
                   </tr>
                   <tr>
                     <td>Free Trial</td>
@@ -692,7 +692,7 @@ export default function PricingPage() {
                   <div className="pr-zone pr-zone--paid">
                     <div className="pr-zone__range">131+</div>
                     <span className="pr-zone__unit">users</span>
-                    <span className="pr-zone__price">$3.60 / started block of 10</span>
+                    <span className="pr-zone__price">Graduated rates from $3.60 / started block of 10</span>
                     <span className="pr-zone__note">
                       Based on peak monthly usage
                     </span>
@@ -716,7 +716,7 @@ export default function PricingPage() {
                     <li>
                       <h4>Simple overage</h4>
                       <p>
-                        $3.60 per started block of 10 above 130, collected in one
+                        Graduated rates per started block of 10 above 130, collected in one
                         charge per UTC month, including on annual plans.
                       </p>
                     </li>
@@ -781,7 +781,7 @@ export default function PricingPage() {
                 </h3>
                 <p className="pr-faq__a">
                   There’s no overage through 130 tracked users. Starting at 131,
-                  you pay $3.60 per started block of 10 based on your peak in
+                  you pay graduated rates per started block of 10 based on your peak in
                   the UTC month. Your dashboard shows your estimate.
                 </p>
               </div>
