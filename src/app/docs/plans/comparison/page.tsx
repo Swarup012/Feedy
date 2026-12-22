@@ -32,7 +32,7 @@ export default function PlansComparisonPage() {
         <li>Unlimited boards &amp; posts</li>
         <li>125 tracked users included</li>
         <li>5-user grace buffer (overage starts at 131)</li>
-        <li>Overage: $3.60 per started block of 10 above 130</li>
+        <li>Graduated overage per started block of 10 above 130; see plan limits for rates</li>
         <li>Unlimited team members, 5 admins</li>
         <li>Unlimited roadmap items</li>
         <li>Smart Flow</li>
@@ -51,7 +51,7 @@ export default function PlansComparisonPage() {
         <li>Everything in Starter, plus:</li>
         <li>125 tracked users included</li>
         <li>5-user grace buffer (overage starts at 131)</li>
-        <li>Overage: $3.60 per started block of 10 above 130</li>
+        <li>Graduated overage per started block of 10 above 130; see plan limits for rates</li>
         <li>Up to 10 admins</li>
         <li>300 AI chat credits/month</li>
         <li>Unlimited active integrations</li>
@@ -66,7 +66,7 @@ export default function PlansComparisonPage() {
       <DocsH2>Tracked Users &amp; Overage</DocsH2>
       <p>
         Both Starter and Pro include 125 tracked users plus five grace users.
-        Starting at 131 users, overage is <strong>$3.60 per started block of 10</strong>.
+        Starting at 131 users, graduated overage is charged per started block of 10.
         Paddle collects one charge based on your peak in the UTC month.
         This also applies to annual plans.
       </p>

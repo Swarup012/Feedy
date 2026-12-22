@@ -43,6 +43,29 @@ export interface PlanOverage {
   block_size: number;
 }
 
+export const GRADUATED_OVERAGE_TIERS = [
+  { through: 1500, monthly: 360, yearly: 360 },
+  { through: 2000, monthly: 310, yearly: 250 },
+  { through: 2500, monthly: 250, yearly: 200 },
+  { through: null, monthly: 100, yearly: 80 },
+] as const;
+
+export function calculateTrackedUserOverage(users: number, billingCycle: 'monthly' | 'yearly') {
+  const effectiveLimit = PLANS.starter.overage!.effective_limit;
+  const blockSize = PLANS.starter.overage!.block_size;
+  let previousLimit = effectiveLimit;
+  let blocks = 0;
+  let totalCents = 0;
+  for (const tier of GRADUATED_OVERAGE_TIERS) {
+    const tierUsers = Math.max(0, Math.min(users, tier.through ?? users) - previousLimit);
+    const tierBlocks = Math.ceil(tierUsers / blockSize);
+    blocks += tierBlocks;
+    totalCents += tierBlocks * tier[billingCycle];
+    previousLimit = tier.through ?? users;
+  }
+  return { blocks, totalCents };
+}
+
 export interface PlanConfig {
   name: string;
   monthlyPrice: number;   // display price in dollars

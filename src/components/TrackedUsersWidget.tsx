@@ -14,6 +14,7 @@ interface OverageStatus {
   overageUsers: number;
   overageCost: number;
   pricePerBlock: number;
+  tierBreakdown?: Array<{ through: number | null; blocks: number; pricePerBlockCents: number; totalCents: number }> | null;
   graceRemaining: number;
   warningLevel: 'none' | 'info' | 'warning' | 'critical';
 }
@@ -46,12 +47,13 @@ export function TrackedUsersWidget({ onUsageClick, variant = 'basic' }: TrackedU
         setUsage(response.data);
         
         const estimate = response.data.overage;
-        setOverageStatus(estimate ? {
+        setOverageStatus(estimate && !estimate.billingCycleReview ? {
           inGracePeriod: estimate.inGracePeriod,
           overageBlocks: estimate.blocks,
           overageUsers: estimate.overageUsers,
           overageCost: estimate.totalCents / 100,
           pricePerBlock: estimate.pricePerBlockCents / 100,
+          tierBreakdown: estimate.tierBreakdown,
           graceRemaining: Math.max(0, estimate.effectiveLimit - estimate.peakUsers),
           warningLevel: estimate.blocks > 0 ? 'critical' : estimate.inGracePeriod ? 'warning' : 'none',
         } : null);
@@ -187,6 +189,7 @@ export function TrackedUsersWidget({ onUsageClick, variant = 'basic' }: TrackedU
           {getStatusBadge(usage.status, usage.usage_percent, overageStatus)}
         </CardHeader>
         <CardContent className="pt-0">
+          {usage.overage?.billingCycleReview && <p role="alert" className="text-xs text-status-warning-text">{usage.overage.warningMessage}</p>}
           <div className="space-y-3">
             {/* Hero count + period in one row */}
             <div className="flex items-baseline justify-between">
@@ -196,7 +199,7 @@ export function TrackedUsersWidget({ onUsageClick, variant = 'basic' }: TrackedU
                 </div>
                 <div className="text-sm text-muted-foreground">
                   / {usage.plan_type === 'starter' ? '125' : usage.limit.toLocaleString()}
-                  {usage.plan_type === 'starter' && <span className="text-xs ml-1">(+25 grace)</span>}
+                  {usage.plan_type === 'starter' && <span className="text-xs ml-1">(+5 grace)</span>}
                 </div>
               </div>
               <span className="text-xs text-muted-foreground">{usage.days_remaining}d left</span>
@@ -272,6 +275,7 @@ export function TrackedUsersWidget({ onUsageClick, variant = 'basic' }: TrackedU
         {getStatusBadge(usage.status, usage.usage_percent, overageStatus)}
       </CardHeader>
       <CardContent className="flex-1 min-h-0 overflow-y-auto">
+        {usage.overage?.billingCycleReview && <p role="alert" className="text-xs text-status-warning-text">{usage.overage.warningMessage}</p>}
         <div className="space-y-3">
           {/* Row 1: Hero count */}
           <div className="flex items-baseline gap-2">
@@ -280,7 +284,7 @@ export function TrackedUsersWidget({ onUsageClick, variant = 'basic' }: TrackedU
             </div>
             <div className="text-sm text-muted-foreground">
               / {usage.plan_type === 'starter' ? '125' : usage.limit.toLocaleString()}
-              {usage.plan_type === 'starter' && <span className="text-xs ml-1">(+25 grace)</span>}
+              {usage.plan_type === 'starter' && <span className="text-xs ml-1">(+5 grace)</span>}
             </div>
           </div>
 
@@ -314,7 +318,8 @@ export function TrackedUsersWidget({ onUsageClick, variant = 'basic' }: TrackedU
                         Estimated overage this month: ${overageStatus.overageCost.toFixed(2)}
                       </div>
                       <div className="text-status-error-text/90 mt-0.5">
-                        {overageStatus.overageUsers} users over limit ({overageStatus.overageBlocks} block{overageStatus.overageBlocks > 1 ? 's' : ''} × ${overageStatus.pricePerBlock.toFixed(2)})
+                        {overageStatus.overageUsers} users over limit ({overageStatus.overageBlocks} started blocks
+                        {overageStatus.tierBreakdown?.length ? ' at graduated rates' : ` × $${overageStatus.pricePerBlock.toFixed(2)}`})
                       </div>
                     </div>
                   </div>
