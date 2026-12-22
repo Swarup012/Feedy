@@ -7,15 +7,19 @@ import { formatDate } from "./format";
 import type { Post } from "@/services/postService";
 
 /**
- * Recent feedback table (top 5). Links use the existing post route
- * /feedback/:postId — the same pattern feedback-card.tsx uses.
+ * Recent feedback table (top 5). Public posts open on the active
+ * organization's portal; private posts use the signed-in board detail.
  */
 export function RecentFeedbackTable({
   posts,
   onViewAll,
+  feedbackUrl,
+  postHref,
 }: {
   posts: Post[];
   onViewAll: () => void;
+  feedbackUrl: string;
+  postHref?: (post: Post) => string | null;
 }) {
   return (
     <Card className="bg-card border-border shadow-sm">
@@ -39,12 +43,12 @@ export function RecentFeedbackTable({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {posts.map((post) => (
+            {posts.map((post) => {
+              const href = postHref ? postHref(post) : `${feedbackUrl}/${encodeURIComponent(post.id)}`;
+              return (
               <TableRow key={post.id} className="border-border">
                 <TableCell className="font-medium text-sm text-foreground max-w-[240px] truncate">
-                  <Link href={`/feedback/${post.id}`} className="hover:text-primary transition-colors">
-                    {post.title}
-                  </Link>
+                  {href ? <Link href={href} className="hover:text-primary transition-colors">{post.title}</Link> : post.title}
                 </TableCell>
                 <TableCell className="hidden sm:table-cell text-xs text-muted-foreground">
                   <span className="inline-flex items-center gap-1.5">
@@ -65,7 +69,8 @@ export function RecentFeedbackTable({
                   </span>
                 </TableCell>
               </TableRow>
-            ))}
+              );
+            })}
           </TableBody>
         </Table>
       </CardContent>

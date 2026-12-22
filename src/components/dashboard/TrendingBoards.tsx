@@ -8,7 +8,7 @@ import type { Post } from "@/services/postService";
  * /feedback/:postId (same as feedback-card.tsx). Hidden entirely when
  * there's nothing trending (empty-state cards just add noise here).
  */
-export function TrendingBoards({ posts }: { posts: Post[] }) {
+export function TrendingBoards({ posts, feedbackUrl }: { posts: Post[]; feedbackUrl: string }) {
   if (posts.length === 0) return null;
 
   return (
@@ -24,7 +24,7 @@ export function TrendingBoards({ posts }: { posts: Post[] }) {
           {posts.map((post, i) => (
             <li key={post.id}>
               <Link
-                href={`/feedback/${post.id}`}
+                href={`${feedbackUrl}/${encodeURIComponent(post.id)}`}
                 className="flex items-start gap-3 p-2 rounded-lg hover:bg-muted/50 transition-colors group"
               >
                 <span className="text-xs font-bold text-muted-foreground mt-0.5 w-4 shrink-0">{i + 1}</span>

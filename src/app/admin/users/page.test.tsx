@@ -20,7 +20,7 @@ vi.mock("@/components/ProtectedRoute", () => ({
 }));
 
 vi.mock("@/context/OrganizationContext", () => ({
-  useOrganization: () => ({ organization: { id: "org-1" } }),
+  useOrganization: () => ({ organization: { id: "org-1", subdomain: "acme" } }),
 }));
 
 vi.mock("@/services/orgEndUsersService", () => ({
@@ -140,7 +140,8 @@ describe("/admin/users empty state", () => {
     render(<UsersPage />);
 
     expect(await screen.findByText("No end users yet")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Open feedback board" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Open feedback board" }).getAttribute("href"))
+      .toBe("https://acme.faddy.online/feedback");
     expect(screen.queryByPlaceholderText("Search users…")).toBeNull();
     expect(screen.queryByText("Select a user")).toBeNull();
     expect(screen.queryByText("Select a user to view details")).toBeNull();

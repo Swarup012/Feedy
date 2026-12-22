@@ -36,8 +36,8 @@ export default function PlansComparisonPage() {
         <li>Unlimited team members, 5 admins</li>
         <li>Unlimited roadmap items</li>
         <li>Smart Flow</li>
-        <li>AI Chat</li>
-        <li>One active integration, including Zapier</li>
+        <li>100 AI chat credits/month</li>
+        <li>Three active integrations across Smart Flow and project tools, including Zapier</li>
         <li>Custom branding</li>
         <li>MRR insights</li>
         <li>High-Severity Feedback Alerts</li>
@@ -53,6 +53,8 @@ export default function PlansComparisonPage() {
         <li>5-user grace buffer (overage starts at 131)</li>
         <li>Overage: $3.60 per started block of 10 above 130</li>
         <li>Up to 10 admins</li>
+        <li>300 AI chat credits/month</li>
+        <li>Unlimited active integrations</li>
         <li>Smart Flow with advanced automation</li>
         <li>Advanced Severity Detection</li>
         <li>1 custom domain</li>

@@ -815,7 +815,7 @@ function AiChatContent() {
                   <a href="/admin/organization?tab=billing" className="font-semibold underline">
                     Upgrade to Pro
                   </a>{" "}
-                  for unlimited AI chat.
+                  for 300 AI chat messages per month.
                 </div>
               )}
 
@@ -839,7 +839,7 @@ function AiChatContent() {
                   disabled={isStreaming || limitReached}
                   placeholder={
                     limitReached
-                      ? "Message limit reached — upgrade to Pro for unlimited"
+                      ? "Message limit reached — upgrade for more messages"
                       : isStreaming
                         ? "AI is thinking…"
                         : "Ask about your feedback, clusters, or priorities…"

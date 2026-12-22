@@ -33,8 +33,8 @@ const IS_SANDBOX = !PADDLE_CLIENT_TOKEN.startsWith('live_');
 type UpgradePlan = Exclude<PlanTier, 'free'>;
 
 const STARTER_HIGHLIGHTS = [
-  '1 integration',
-  'AI chat',
+  '3 integrations',
+  '100 AI chat credits/month',
   'Smartflow',
   'AI insight dashboard',
   'Slack & Discord severity alerts (keyword-based)',
@@ -44,7 +44,7 @@ const PRO_HIGHLIGHTS = [
   'Everything in Starter, plus:',
   'All integrations',
   'AI severity scoring',
-  'Unlimited AI chat',
+  '300 AI chat credits/month',
   'Custom domain',
   'API access & webhooks',
 ];

@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import Link from 'next/link';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { useOrganization } from '@/context/OrganizationContext';
 import orgEndUsersService, { OrgEndUser, OrgEndUserDetail } from '@/services/orgEndUsersService';
@@ -44,6 +43,7 @@ import { WIDE_CONTAINER } from '@/lib/layout-constants';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatDistanceToNow } from 'date-fns';
 import { cn } from '@/lib/utils';
+import { publicPortalUrl } from '@/lib/publicPortalUrl';
 import './users.css';
 
 const STATUS_LABELS: Record<string, string> = {
@@ -91,6 +91,7 @@ export default function UsersPage() {
   const { toast } = useToast();
   const { organization } = useOrganization();
   const orgId = organization?.id;
+  const feedbackUrl = publicPortalUrl(organization?.subdomain);
 
   // Users list state
   const [users, setUsers] = useState<OrgEndUser[]>([]);
@@ -327,9 +328,11 @@ export default function UsersPage() {
                 End users appear here once they sign in to your feedback board.
                 You&apos;ll be able to search them and see their posts and activity.
               </p>
-              <Link href="/feedback" className="uempty__cta">
-                Open feedback board
-              </Link>
+              {feedbackUrl && (
+                <a href={feedbackUrl} className="uempty__cta">
+                  Open feedback board
+                </a>
+              )}
             </div>
           </div>
         ) : (

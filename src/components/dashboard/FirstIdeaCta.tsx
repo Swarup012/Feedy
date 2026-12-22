@@ -6,7 +6,7 @@ import { Lightbulb, Plus } from "lucide-react";
  * Empty state for brand-new members: replaces the stat zeros with a
  * single clear CTA.
  */
-export function FirstIdeaCta({ onPostIdea }: { onPostIdea: () => void }) {
+export function FirstIdeaCta({ onPostIdea, disabled = false }: { onPostIdea: () => void; disabled?: boolean }) {
   return (
     <Card className="bg-card border-border shadow-sm">
       <CardContent className="py-12 flex flex-col items-center text-center gap-3">
@@ -17,9 +17,10 @@ export function FirstIdeaCta({ onPostIdea }: { onPostIdea: () => void }) {
         <p className="text-sm text-muted-foreground max-w-sm">
           Share feedback with the team — your suggestions, their status, and every update will show up here.
         </p>
-        <Button onClick={onPostIdea} className="mt-2 gap-2">
+        <Button onClick={onPostIdea} disabled={disabled} className="mt-2 gap-2">
           <Plus className="h-4 w-4" /> New feedback
         </Button>
+        {disabled && <p className="text-xs text-muted-foreground">No feedback board is available yet.</p>}
       </CardContent>
     </Card>
   );

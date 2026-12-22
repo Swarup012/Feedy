@@ -75,9 +75,11 @@ export default function PlanLimitsPage() {
 
       <DocsH2>Integration Limits</DocsH2>
       <p>
-        Free and Starter organizations can have one active integration. Zapier is available
-        on both plans and uses that slot, even when the organization has more than one Zapier
-        connection. To revoke all Zapier keys, choose Disconnect Zapier in Integrations.
+        Free organizations can have one active integration; Starter organizations can have three;
+        Pro organizations can have unlimited active integrations. Smart Flow sources and project
+        tools share the limit. Zapier uses one slot even with multiple keys, and a connected
+        Google Meet account also uses one slot. To revoke all Zapier keys, choose Disconnect
+        Zapier in Integrations.
       </p>
 
       <DocsH2>Tracked Users &amp; Overage</DocsH2>

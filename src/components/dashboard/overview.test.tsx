@@ -117,9 +117,9 @@ describe("RecentFeedbackTable", () => {
         board: { id: "b1", name: "General", slug: "general", icon: "Lightbulb" },
       },
     ] as never[];
-    render(<RecentFeedbackTable posts={posts} onViewAll={() => {}} />);
+    render(<RecentFeedbackTable posts={posts} onViewAll={() => {}} feedbackUrl="https://acme.faddy.online/feedback" />);
     const link = screen.getByText("Dark mode please") as HTMLAnchorElement;
-    expect(link.getAttribute("href")).toBe("/feedback/post-1");
+    expect(link.getAttribute("href")).toBe("https://acme.faddy.online/feedback/post-1");
     expect(screen.getByText("Under review")).toBeTruthy();
   });
 });
@@ -129,6 +129,7 @@ describe("UpdatesTimeline + TrendingBoards", () => {
     render(
       <>
         <UpdatesTimeline
+          feedbackUrl="https://acme.faddy.online/feedback"
           updates={[
             {
               type: "status_change",
@@ -142,6 +143,7 @@ describe("UpdatesTimeline + TrendingBoards", () => {
           ]}
         />,
         <TrendingBoards
+          feedbackUrl="https://acme.faddy.online/feedback"
           posts={[
             {
               id: "hot-1",
@@ -157,13 +159,29 @@ describe("UpdatesTimeline + TrendingBoards", () => {
     expect(screen.getByText(/Moved “Fix export” from Open to/)).toBeTruthy();
     expect(screen.getByText("Trending on boards")).toBeTruthy();
     const trendingLink = screen.getByText("Top request").closest("a");
-    expect(trendingLink?.getAttribute("href")).toBe("/feedback/hot-1");
+    expect(trendingLink?.getAttribute("href")).toBe("https://acme.faddy.online/feedback/hot-1");
   });
 
   it("hides the trending widget entirely when there's nothing trending", () => {
-    const { container } = render(<TrendingBoards posts={[]} />);
+    const { container } = render(<TrendingBoards posts={[]} feedbackUrl="https://acme.faddy.online/feedback" />);
     expect(container.firstChild).toBeNull();
     expect(screen.queryByText("Trending on boards")).toBeNull();
+  });
+});
+
+describe("member post destinations", () => {
+  it("uses the supplied post route for recent feedback and updates", () => {
+    const post = { id: "private-post", title: "Team idea", status: "open", board: { id: "private" } } as never;
+    const href = "/admin/feedback/boards/team?post=private-post";
+    render(<>
+      <RecentFeedbackTable posts={[post]} onViewAll={() => {}} feedbackUrl="https://acme.faddy.online/feedback" postHref={() => href} />
+      <UpdatesTimeline updates={[{
+        type: "status_change", post_id: "private-post", post_title: "Team idea",
+        old_status: "open", new_status: "planned", actor_name: "Admin", created_at: "2026-01-01",
+      }]} feedbackUrl="https://acme.faddy.online/feedback" postHref={() => href} />
+    </>);
+    expect(screen.getByText("Team idea").closest("a")?.getAttribute("href")).toBe(href);
+    expect(screen.getByText(/Moved “Team idea” from/).closest("a")?.getAttribute("href")).toBe(href);
   });
 });
 
@@ -178,6 +196,8 @@ describe("FirstIdeaCta", () => {
 describe("OverviewPanel — loading / error / CTA states", () => {
   const PANEL_PROPS: React.ComponentProps<typeof OverviewPanel> = {
     organizationId: "org-1",
+    feedbackUrl: "https://acme.faddy.online/feedback",
+    canPost: true,
     isLoading: false,
     error: null,
     onRetry: () => {},
@@ -220,6 +240,11 @@ describe("OverviewPanel — loading / error / CTA states", () => {
     render(<OverviewPanel {...PANEL_PROPS} />);
     expect(screen.getByText("Post your first idea")).toBeTruthy();
     expect(screen.queryByText("Couldn't load your overview")).toBeNull();
+  });
+
+  it("disables the new-feedback action when the organization has no public board", () => {
+    render(<OverviewPanel {...PANEL_PROPS} canPost={false} />);
+    expect((screen.getByRole("button", { name: /New feedback/ }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it("error wins over empty stats — success-only CTA means no CTA on error", () => {
