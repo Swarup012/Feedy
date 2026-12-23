@@ -35,7 +35,7 @@ export default function WidgetDocsPage() {
       </p>
       <DocsCodeBlock title="Your website · HTML" code={`<script src="https://YOUR_FADDY_WIDGET_ORIGIN/widget.js"></script>
 <script>
-  FeedyWidget.init({
+  FaddyWidget.init({
     apiKey: 'YOUR_PUBLIC_WIDGET_KEY',
     baseUrl: 'https://YOUR_FADDY_WIDGET_ORIGIN',
     color: '#3b82f6'
@@ -95,12 +95,12 @@ export default function WidgetDocsPage() {
       <DocsH2>Identify users</DocsH2>
       <p>
         After initializing the widget, fetch a fresh assertion from your own authenticated
-        endpoint and pass the response unchanged to <code>FeedyWidget.identify()</code>:
+        endpoint and pass the response unchanged to <code>FaddyWidget.identify()</code>:
       </p>
       <DocsCodeBlock title="Your website · after login" language="javascript" code={`async function identifyFaddyUser() {
   const response = await fetch('/widget-identity', { cache: 'no-store' });
   if (!response.ok) throw new Error('Could not get widget identity');
-  await FeedyWidget.identify(await response.json());
+  await FaddyWidget.identify(await response.json());
 }
 
 // Call after login and on page reload while the user is logged in.
@@ -112,7 +112,7 @@ await identifyFaddyUser();`} />
         whenever a signed claim changes. The widget does not refresh signatures for you.
       </p>
       <p>
-        On logout, call <code>FeedyWidget.destroy()</code> to remove the widget and its
+        On logout, call <code>FaddyWidget.destroy()</code> to remove the widget and its
         stored identity. Initialize it again when needed.
       </p>
       <DocsCallout title="Sent does not mean verified">
@@ -120,6 +120,10 @@ await identifyFaddyUser();`} />
       </DocsCallout>
 
       <DocsH2>Options and methods</DocsH2>
+      <p>
+        Use <code>FaddyWidget</code> for new integrations. Existing sites using
+        <code> FeedyWidget</code> continue to work through a compatibility alias.
+      </p>
       <ul>
         <li><code>apiKey</code>: required public widget key.</li>
         <li><code>baseUrl</code>: widget origin; defaults to the host serving the SDK script.</li>
@@ -129,13 +133,13 @@ await identifyFaddyUser();`} />
         <li><code>zIndex</code>: launcher stack order; default <code>9999</code>.</li>
         <li><code>hideButton</code>: hides the launcher when true; call <code>open()</code> from your own button.</li>
       </ul>
-      <DocsCodeBlock title="Control the widget" language="javascript" code={`FeedyWidget.open();
-FeedyWidget.close();
-FeedyWidget.showFeedbackPrompt({
+      <DocsCodeBlock title="Control the widget" language="javascript" code={`FaddyWidget.open();
+FaddyWidget.close();
+FaddyWidget.showFeedbackPrompt({
   title: 'An idea',
   description: 'More details'
 });
-FeedyWidget.destroy(); // Remove widget and stored identity`} />
+FaddyWidget.destroy(); // Remove widget and stored identity`} />
       <p>
         Call <code>showFeedbackPrompt()</code> after the iframe is ready. It opens the
         feedback form and can prefill title and description. <code>setContext()</code>
