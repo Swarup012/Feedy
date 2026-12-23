@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -426,6 +427,9 @@ export default function WidgetManagementPage() {
             <p className="wdg__lede">
               Create and manage embeddable feedback widgets for your products
             </p>
+            <Link href="/docs/features/widget" className="text-sm text-primary underline underline-offset-4">
+              Widget setup guide
+            </Link>
           </div>
           <Button disabled className="gap-1.5">
             <Plus className="h-4 w-4" />
@@ -456,6 +460,9 @@ export default function WidgetManagementPage() {
           <p className="wdg__lede">
             Create and manage embeddable feedback widgets for your products
           </p>
+          <Link href="/docs/features/widget" className="text-sm text-primary underline underline-offset-4">
+            Widget setup guide
+          </Link>
         </div>
         <Button onClick={() => setShowCreateDialog(true)} className="gap-1.5">
           <Plus className="h-4 w-4" />

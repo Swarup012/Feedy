@@ -147,14 +147,18 @@ const articles: DocsArticleMeta[] = [
   {
     title: "Setting Up the Feedback Widget",
     href: "/docs/features/widget",
-    description: "Embed a floating feedback button on your site so users can submit without leaving your app.",
+    description: "Install the feedback widget, identify your customers, and troubleshoot your integration.",
     group: "Feedback management",
     keywords: ["widget", "embed", "script", "javascript", "floating button", "sdk"],
     sections: [
-      "Creating a widget",
-      "Adding the widget to your site",
-      "Identifying users",
-      "Managing your widget",
+      "What you need",
+      "Quick start",
+      "Sign users on your server",
+      "Identify users",
+      "Options and methods",
+      "Strict and non-strict mode",
+      "Troubleshooting",
+      "Security and secret rotation",
     ],
     related: [
       "/docs/features/using-widget",
