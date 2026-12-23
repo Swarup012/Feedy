@@ -76,6 +76,14 @@ const nextConfig: NextConfig = {
       afterFiles: [],    // nothing runs after filesystem but before dynamic routes
       fallback: [
         {
+          source: '/widget.js',
+          destination: `${backendUrl}/widget.js`,
+        },
+        {
+          source: '/widget.html',
+          destination: `${backendUrl}/widget.html`,
+        },
+        {
           // Catch all /api/* paths that do NOT have a Next.js Route Handler
           source: '/api/:path*',
           destination: `${backendUrl}/api/:path*`,

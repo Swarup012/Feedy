@@ -16,6 +16,7 @@ import { Copy, Plus, Trash2, Edit, Code, Check, ChevronDown, X } from "lucide-re
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import api from "@/lib/api";
+import { buildWidgetEmbed } from "./embed-snippet";
 import "./widgets.css";
 import "../../../components/ui/dialog-forms.css";
 
@@ -373,15 +374,11 @@ export default function WidgetManagementPage() {
   };
 
   const copyEmbedSnippet = (widget: Widget) => {
-    const backendUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
-    const snippet = `<!-- Feedy Widget -->
-<script src="${backendUrl}/widget.js"></script>
-<script>
-  FeedyWidget.init({
-    apiKey: '${widget.api_key}',
-    color: '${widget.branding.primaryColor || '#3b82f6'}'
-  });
-</script>`;
+    const snippet = buildWidgetEmbed(
+      window.location.origin,
+      widget.api_key,
+      widget.branding.primaryColor || '#3b82f6',
+    );
 
     navigator.clipboard.writeText(snippet);
     setCopiedSnippet(widget.id);
