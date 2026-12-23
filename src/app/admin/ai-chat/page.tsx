@@ -799,23 +799,13 @@ function AiChatContent() {
           {/* Input */}
           <div className="flex-shrink-0 px-4 py-3">
             <div className="max-w-2xl mx-auto space-y-2">
-              {/* Message limit counter (any plan with a monthly quota) */}
-              {orgId && planAllowsFeature(currentPlan, "ai_chat") && (
-                <MessageLimitCounter
-                  orgId={orgId}
-                  plan={currentPlan}
-                  refreshKey={usageRefreshKey}
-                />
-              )}
-
               {/* Limit reached banner */}
               {limitReached && (
                 <div className="rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 px-3 py-2 text-xs text-amber-800 dark:text-amber-200">
-                  You've reached your monthly message limit.{" "}
-                  <a href="/admin/organization?tab=billing" className="font-semibold underline">
-                    Upgrade to Pro
-                  </a>{" "}
-                  for 300 AI chat messages per month.
+                  You've reached your monthly message limit.
+                  {currentPlan !== 'pro' && (
+                    <> <a href="/admin/organization?tab=billing" className="font-semibold underline">Upgrade to Pro</a> for 300 AI chat messages per month.</>
+                  )}
                 </div>
               )}
 
@@ -847,6 +837,9 @@ function AiChatContent() {
                   rows={1}
                   className="flex-1 resize-none bg-white dark:bg-card text-sm text-foreground placeholder:text-muted-foreground outline-none focus:outline-none ring-0 focus:ring-0 focus-visible:ring-0 leading-relaxed min-h-[24px] max-h-[160px] disabled:opacity-50 py-1.5"
                 />
+                {orgId && planAllowsFeature(currentPlan, "ai_chat") && (
+                  <MessageLimitCounter orgId={orgId} refreshKey={usageRefreshKey} />
+                )}
                 <Button
                   size="sm"
                   onClick={() => sendMessage()}
