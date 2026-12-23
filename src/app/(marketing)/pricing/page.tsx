@@ -297,7 +297,7 @@ export default function PricingPage() {
                 <FeatureList features={starterPlan.features} tier="starter" />
               </div>
 
-              <div className="pr-plan">
+              <div className="pr-plan pr-plan--pro">
                 <div className="pr-plan__head">
                   <span className="pr-plan__name">{proPlan.name}</span>
                   <span className="pr-plan__tag">
