@@ -12,7 +12,7 @@ it('generates a runnable embed on the current site despite an old public API URL
   expect(html).toContain(`src="${origin}/widget.js"`);
   const init = vi.fn();
   const script = html.match(/<script>([\s\S]*?)<\/script>/)![1];
-  vm.runInNewContext(script, { FeedyWidget: { init } });
+  vm.runInNewContext(script, { FaddyWidget: { init } });
   expect(init).toHaveBeenCalledWith({
     apiKey: 'public-test-key', baseUrl: origin, color: '#123456',
   });
