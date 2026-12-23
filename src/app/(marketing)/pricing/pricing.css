@@ -176,10 +176,7 @@ strong {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-rows: auto auto auto auto 1fr;
-  border: 1px solid var(--color-rule);
-  border-radius: var(--radius-card);
-  background: var(--color-paper);
-  overflow: hidden;
+  column-gap: var(--space-lg);
 }
 
 .pr-plan {
@@ -188,10 +185,20 @@ strong {
   grid-template-rows: subgrid;
   padding: var(--space-xl) var(--space-lg);
   min-width: 0;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  box-shadow: var(--shadow-card);
 }
 
-.pr-plan + .pr-plan {
-  border-left: 1px solid var(--color-rule);
+.pr-plan--pro {
+  border: 2px solid var(--color-accent);
+  background: color-mix(in oklab, var(--color-paper) 92%, var(--color-accent-wash));
+  box-shadow: 0 12px 32px color-mix(in oklab, var(--color-accent) 14%, transparent);
+}
+
+.pr-plan--pro .pr-plan__name {
+  color: var(--color-accent);
 }
 
 .pr-plan__head {
@@ -1118,6 +1125,7 @@ strong {
   .pr-sheet {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
+    row-gap: var(--space-lg);
   }
 
   .pr-plan {
@@ -1126,11 +1134,6 @@ strong {
     gap: var(--space-lg);
     grid-row: auto;
     grid-template-rows: none;
-  }
-
-  .pr-plan + .pr-plan {
-    border-left: 0;
-    border-top: 1px solid var(--color-rule);
   }
 
   .pr-est__grid {
