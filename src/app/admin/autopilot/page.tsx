@@ -204,7 +204,7 @@ function AutopilotPageInner() {
   const currentPlan = resolvePlan(organization);
 
   const [rawText, setRawText] = useState('');
-  const [rawAuthor, setRawAuthor] = useState('');
+  const [rawEmail, setRawEmail] = useState('');
   const [rawBoardId, setRawBoardId] = useState('');
   const [meetApprovalUsers, setMeetApprovalUsers] = useState<Record<string, string>>({});
   const [trackedUsers, setTrackedUsers] = useState<{ id: string; display_name: string | null; email: string | null }[]>([]);
@@ -287,7 +287,7 @@ function AutopilotPageInner() {
     checkIntegrations();
   }, [checkIntegrations]);
 
-  // Fetch tracked users for the username dropdown
+  // Fetch email suggestions for the manual submission
   useEffect(() => {
     if (!orgId) return;
     (async () => {
@@ -361,23 +361,25 @@ function AutopilotPageInner() {
 
   const handleSubmitRaw = async () => {
     if (!orgId || !rawText.trim()) return;
+    const email = rawEmail.trim().toLowerCase();
+    if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      toast({ title: 'Email required', description: 'Please enter a valid user email.', variant: 'destructive' });
+      return;
+    }
     if (!rawBoardId) {
       toast({ title: 'Select a board', description: 'Choose which board to submit this feedback to.', variant: 'destructive' });
       return;
     }
     setSubmittingRaw(true);
     try {
-      const metadata: { submitter_name?: string } = {};
-      if (rawAuthor.trim()) {
-        metadata.submitter_name = rawAuthor.trim();
-      }
+      const metadata = { submitter_email: email };
       const res = await autopilotService.ingest(orgId, rawText, metadata, rawBoardId);
       if (res.data?.discarded) {
         toast({ title: 'Not feedback', description: res.data.reason || 'Text did not contain actionable feedback.', variant: 'destructive' });
       } else {
         toast({ title: 'Post created', description: 'Feedback has been posted to the selected board.' });
         setRawText('');
-        setRawAuthor('');
+        setRawEmail('');
         setRawBoardId('');
         await loadSuggestions();
       }
@@ -687,7 +689,7 @@ function AutopilotPageInner() {
         <section className="flex min-h-0 max-h-full flex-col gap-4 overflow-y-auto rounded-xl border bg-card p-5">
           <div>
             <h2 className="text-sm font-semibold">Submit Feedback</h2>
-            <p className="text-xs text-muted-foreground mt-1">Paste raw text and submit as feedback from a tracked user.</p>
+            <p className="text-xs text-muted-foreground mt-1">Paste a conversation and enter the customer’s email to create feedback on their behalf.</p>
           </div>
 
           <textarea
@@ -699,18 +701,21 @@ function AutopilotPageInner() {
 
           <div className="flex gap-2">
             <div className="flex flex-col gap-1.5 flex-1">
-              <label className="text-xs font-medium text-muted-foreground">Author</label>
+              <label htmlFor="manual-feedback-email" className="text-xs font-medium text-muted-foreground">Email</label>
               <input
-                type="text"
-                value={rawAuthor}
-                onChange={(e) => setRawAuthor(e.target.value)}
-                placeholder="Tracked user or custom..."
+                id="manual-feedback-email"
+                type="email"
+                required
+                maxLength={254}
+                value={rawEmail}
+                onChange={(e) => setRawEmail(e.target.value)}
+                placeholder="Enter the user’s email"
                 className="flex h-9 w-full rounded-lg border bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                 list="tracked-users-list"
               />
               <datalist id="tracked-users-list">
-                {trackedUsers.map((u) => (
-                  <option key={u.id} value={u.display_name || u.email || ''}>{u.display_name || u.email || ''}</option>
+                {trackedUsers.filter((u) => u.email).map((u) => (
+                  <option key={u.id} value={u.email!}>{u.display_name || u.email}</option>
                 ))}
               </datalist>
             </div>
@@ -729,7 +734,7 @@ function AutopilotPageInner() {
             </div>
           </div>
           <p className="text-[11px] text-muted-foreground">
-            {rawAuthor.trim() ? `Posting as "${rawAuthor.trim()}"` : 'Leave empty to post as yourself'}
+            A valid customer email is required to link this post to a user.
           </p>
 
           <Button

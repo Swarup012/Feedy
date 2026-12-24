@@ -17,6 +17,7 @@ const h = vi.hoisted(() => ({
     github: vi.fn(),
   },
   meetStatus: vi.fn(),
+  ingest: vi.fn(),
   attach: vi.fn(),
   listSuggestions: vi.fn(),
   getAllBoards: vi.fn(),
@@ -54,7 +55,7 @@ vi.mock("@/services/autopilotService", () => ({
     approve: vi.fn(),
     attach: h.attach,
     reject: vi.fn(),
-    ingest: vi.fn(),
+    ingest: h.ingest,
   },
 }));
 vi.mock("@/services/googleMeetService", () => ({
@@ -213,5 +214,41 @@ describe("Smartflow page — loading views", () => {
     await waitFor(() =>
       expect(screen.getByText("Submit Feedback")).toBeTruthy(),
     );
+  });
+});
+
+
+describe("Smartflow manual customer email", () => {
+  async function openForm() {
+    allInactive();
+    h.getStatus.intercom.mockResolvedValue(ACTIVE);
+    h.getAllBoards.mockResolvedValue({ data: { boards: [{ id: "board1", name: "Feedback" }] } });
+    h.ingest.mockReset();
+    h.ingest.mockResolvedValue({ data: { discarded: false } });
+    h.toast.mockClear();
+    render(<AutopilotPage />);
+    await screen.findByText("Submit Feedback");
+    fireEvent.change(screen.getByPlaceholderText("Paste your feedback text here..."), { target: { value: "Please add export" } });
+  }
+
+  it.each(["", "only a name", "bad@"])('blocks missing or invalid email: %s', async email => {
+    await openForm();
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: email } });
+    // Pick the board using the real Radix select.
+    fireEvent.click(screen.getByRole("combobox", { name: "" }));
+    fireEvent.click(await screen.findByRole("option", { name: "Feedback" }));
+    fireEvent.click(screen.getByRole("button", { name: "Submit" }));
+    expect(h.ingest).not.toHaveBeenCalled();
+    expect(h.toast).toHaveBeenCalledWith(expect.objectContaining({ description: "Please enter a valid user email." }));
+  });
+
+  it('submits normalized email and chosen board, then clears the email', async () => {
+    await openForm();
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "Customer@Example.com" } });
+    fireEvent.click(screen.getByRole("combobox", { name: "" }));
+    fireEvent.click(await screen.findByRole("option", { name: "Feedback" }));
+    fireEvent.click(screen.getByRole("button", { name: "Submit" }));
+    await waitFor(() => expect(h.ingest).toHaveBeenCalledWith("org1", "Please add export", { submitter_email: "customer@example.com" }, "board1"));
+    await waitFor(() => expect((screen.getByLabelText("Email") as HTMLInputElement).value).toBe(""));
   });
 });
