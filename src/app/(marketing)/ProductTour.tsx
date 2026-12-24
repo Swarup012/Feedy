@@ -44,7 +44,7 @@ const ZAPIER_ICON = (
 const sources = [
   ["Slack", icon("/images/icons/slack-new.svg"), "Our security team needs SAML before we can roll this out to the other offices."],
   ["Discord", icon("/images/icons/discord.svg"), "Can we use our company identity provider instead of managing separate passwords?"],
-  ["Google Meet · Pilot", icon("/images/icons/google-meet.svg"), "We’re ready to onboard 80 more seats once we have single sign-on."],
+  ["Google Meet", icon("/images/icons/google-meet.svg"), "We’re ready to onboard 80 more seats once we have single sign-on."],
   ["GitHub", GITHUB_ICON, "Please support SAML sign-in for our managed accounts."],
   ["Zapier", ZAPIER_ICON, "New procurement requirement from the renewal call: company-wide SSO."],
   ["Intercom · Under review", icon("/images/icons/intercom.svg"), "Can admins enforce SSO for all members?"],

@@ -24,7 +24,10 @@ const h = vi.hoisted(() => ({
 
 // ── module mocks (hoisted before page import) ─────────────────────────
 vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: h.toast }) }));
-vi.mock('@/config/plans', () => ({ resolvePlan: () => 'pro' }));
+vi.mock('@/config/plans', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/config/plans')>()),
+  resolvePlan: () => 'pro',
+}));
 vi.mock('@/lib/api', () => ({ isPlanUpgradeRequired: () => false }));
 vi.mock('@/services/googleMeetService', () => ({ googleMeetService: { getStatus: h.meetStatus, importHistory: h.importHistory } }));
 vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams() }));
@@ -328,7 +331,7 @@ describe('Google Meet source', () => {
       available: true, extraction_ready: true, account_email: account, enabled: Boolean(account), internal_domains: [],
     });
     render(<IntegrationsSettingsPage />);
-    const card = await screen.findByRole('region', { name: 'Google Meet pilot' });
+    const card = await screen.findByRole('region', { name: 'Google Meet' });
     const section = screen.getByRole('heading', { name: account ? 'Connected' : 'Sources' }).closest('section');
     expect(section?.contains(card)).toBe(true);
     if (account) {

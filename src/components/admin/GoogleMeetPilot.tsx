@@ -148,7 +148,7 @@ export function GoogleMeetPilot({ orgId, status, onChange, connectionError, surf
   const feedback = error || connectionError;
   if (!status.account_email) {
     return (
-      <div className={surface === 'smart-flow' ? 'grid' : undefined} aria-label="Google Meet pilot" role="region">
+      <div className={surface === 'smart-flow' ? 'grid' : undefined} aria-label="Google Meet" role="region">
         {surface === 'smart-flow' ? (
           <SmartFlowSourceTile name="Google Meet" icon={icon} brandColor={brandColor} onConnect={connect} disabled={busy || limitReached} />
         ) : (
@@ -253,7 +253,7 @@ export function GoogleMeetPilot({ orgId, status, onChange, connectionError, surf
   );
 
   return (
-    <section aria-label="Google Meet pilot">
+    <section aria-label="Google Meet">
       <IntegrationCardConnected name="Google Meet" icon={icon} brandColor={brandColor}
         status={status.reconnect_required ? 'error' : capturing ? 'active' : null}
         statusText={status.reconnect_required ? 'Reconnect required' : capturing ? 'Capture on' : 'Capture paused'}
