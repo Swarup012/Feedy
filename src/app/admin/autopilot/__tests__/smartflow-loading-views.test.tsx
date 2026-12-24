@@ -17,6 +17,7 @@ const h = vi.hoisted(() => ({
     github: vi.fn(),
   },
   meetStatus: vi.fn(),
+  ingest: vi.fn(),
   attach: vi.fn(),
   listSuggestions: vi.fn(),
   getAllBoards: vi.fn(),
@@ -54,7 +55,7 @@ vi.mock("@/services/autopilotService", () => ({
     approve: vi.fn(),
     attach: h.attach,
     reject: vi.fn(),
-    ingest: vi.fn(),
+    ingest: h.ingest,
   },
 }));
 vi.mock("@/services/googleMeetService", () => ({
@@ -213,5 +214,97 @@ describe("Smartflow page — loading views", () => {
     await waitFor(() =>
       expect(screen.getByText("Submit Feedback")).toBeTruthy(),
     );
+  });
+});
+
+
+describe("Smartflow manual customer email", () => {
+  async function openForm() {
+    allInactive();
+    h.getStatus.intercom.mockResolvedValue(ACTIVE);
+    h.getAllBoards.mockResolvedValue({ data: { boards: [{ id: "board1", name: "Feedback" }] } });
+    h.ingest.mockReset();
+    h.ingest.mockResolvedValue({ data: { discarded: false } });
+    h.toast.mockClear();
+    render(<AutopilotPage />);
+    await screen.findByText("Submit Feedback");
+    fireEvent.change(screen.getByPlaceholderText("Paste your feedback text here..."), { target: { value: "Please add export" } });
+  }
+
+  it.each(["", "only a name", "bad@"])('blocks missing or invalid email: %s', async email => {
+    await openForm();
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: email } });
+    // Pick the board using the real Radix select.
+    fireEvent.click(screen.getByRole("combobox", { name: "" }));
+    fireEvent.click(await screen.findByRole("option", { name: "Feedback" }));
+    fireEvent.click(screen.getByRole("button", { name: "Submit" }));
+    expect(h.ingest).not.toHaveBeenCalled();
+    expect(h.toast).toHaveBeenCalledWith(expect.objectContaining({ description: "Please enter a valid user email." }));
+  });
+
+  it('submits normalized email and chosen board, then clears the email', async () => {
+    await openForm();
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "Customer@Example.com" } });
+    fireEvent.click(screen.getByRole("combobox", { name: "" }));
+    fireEvent.click(await screen.findByRole("option", { name: "Feedback" }));
+    fireEvent.click(screen.getByRole("button", { name: "Submit" }));
+    await waitFor(() => expect(h.ingest).toHaveBeenCalledWith("org1", "Please add export", { submitter_email: "customer@example.com" }, "board1"));
+    await waitFor(() => expect((screen.getByLabelText("Email") as HTMLInputElement).value).toBe(""));
+  });
+});
+
+describe('Smartflow source filter', () => {
+  async function openQueue() {
+    allInactive();
+    h.getStatus.intercom.mockResolvedValue(ACTIVE);
+    h.listSuggestions.mockResolvedValue({ data: { suggestions: [
+      { ...SUGGESTION, id: 'discord-p', source_platform: 'discord', suggested_title: 'Discord pending' },
+      { ...SUGGESTION, id: 'discord-a', source_platform: 'discord', status: 'approved', suggested_title: 'Discord approved' },
+      { ...SUGGESTION, id: 'discord-r', source_platform: 'discord', status: 'rejected', suggested_title: 'Discord rejected' },
+      { ...SUGGESTION, id: 'github', source_platform: 'github', suggested_title: 'GitHub draft' },
+      { ...SUGGESTION, id: 'intercom', source_platform: 'intercom', suggested_title: 'Intercom draft' },
+      { ...SUGGESTION, id: 'slack', source_platform: 'slack', suggested_title: 'Slack draft' },
+      { ...SUGGESTION, id: 'meet', source_platform: 'google_meet', suggested_title: 'Meet draft' },
+      { ...SUGGESTION, id: 'zapier', source: 'zapier', suggested_title: 'Zapier draft' },
+      { ...SUGGESTION, id: 'manual', source_platform: 'manual', suggested_title: 'Manual draft' },
+      { ...SUGGESTION, id: 'legacy', source_platform: null, suggested_title: 'Legacy manual draft' },
+    ] } });
+    render(<AutopilotPage />);
+    await screen.findByText('Discord pending');
+  }
+  async function selectSource(name: string) {
+    fireEvent.click(screen.getByRole('combobox', { name: 'Source' }));
+    fireEvent.click(await screen.findByRole('option', { name }));
+  }
+
+  it.each([
+    ['Discord', 'Discord pending'], ['GitHub', 'GitHub draft'], ['Intercom', 'Intercom draft'],
+    ['Slack', 'Slack draft'], ['Google Meet', 'Meet draft'], ['Zapier', 'Zapier draft'], ['Manual', 'Manual draft'],
+  ])('filters pending cards by %s', async (source, title) => {
+    await openQueue();
+    await selectSource(source);
+    expect(screen.getByText(title)).toBeTruthy();
+    if (source !== 'Discord') expect(screen.queryByText('Discord pending')).toBeNull();
+    if (source !== 'GitHub') expect(screen.queryByText('GitHub draft')).toBeNull();
+    if (source === 'Manual') expect(screen.getByText('Legacy manual draft')).toBeTruthy();
+  });
+
+  it('combines source with each status, updates counts, and restores all sources', async () => {
+    await openQueue();
+    await selectSource('Discord');
+    for (const status of ['Pending', 'Approved', 'Rejected']) {
+      const tab = screen.getByRole('tab', { name: new RegExp(status) });
+      expect(tab.textContent).toBe(`${status}1`);
+      fireEvent.click(tab);
+      expect(screen.getByText(`Discord ${status.toLowerCase()}`)).toBeTruthy();
+      expect(screen.queryByText('GitHub draft')).toBeNull();
+    }
+    await selectSource('GitHub');
+    expect(screen.getByText('No feedback from this source in this status. Try another source or status.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: /Pending/ }));
+    expect(screen.getByText('GitHub draft')).toBeTruthy();
+    await selectSource('All sources');
+    expect(screen.getByText('Discord pending')).toBeTruthy();
+    expect(screen.getByText('GitHub draft')).toBeTruthy();
   });
 });

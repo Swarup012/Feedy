@@ -54,6 +54,17 @@ const TAB_LIST: { key: StatusFilter; label: string }[] = [
   { key: 'rejected', label: 'Rejected' },
 ];
 
+const SOURCE_FILTERS = [
+  { key: 'all', label: 'All sources' },
+  { key: 'discord', label: 'Discord' },
+  { key: 'github', label: 'GitHub' },
+  { key: 'intercom', label: 'Intercom' },
+  { key: 'slack', label: 'Slack' },
+  { key: 'google_meet', label: 'Google Meet' },
+  { key: 'zapier', label: 'Zapier' },
+  { key: 'manual', label: 'Manual' },
+];
+
 const SOURCE_DOT: Record<string, string> = {
   intercom: 'bg-indigo-500',
   github: 'bg-slate-500',
@@ -188,6 +199,7 @@ function AutopilotPageInner() {
   const orgId = organization?.id;
 
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('pending');
+  const [sourceFilter, setSourceFilter] = useState('all');
   const [loadedSuggestions, setSuggestions] = useState<AutopilotSuggestion[]>([]);
   const suggestions = loadedSuggestions.filter(suggestion => suggestion.organization_id === orgId);
   const { status: meetStatus, loading: meetLoading, connectionError: meetError, onChange: updateMeetStatus } =
@@ -204,7 +216,7 @@ function AutopilotPageInner() {
   const currentPlan = resolvePlan(organization);
 
   const [rawText, setRawText] = useState('');
-  const [rawAuthor, setRawAuthor] = useState('');
+  const [rawEmail, setRawEmail] = useState('');
   const [rawBoardId, setRawBoardId] = useState('');
   const [meetApprovalUsers, setMeetApprovalUsers] = useState<Record<string, string>>({});
   const [trackedUsers, setTrackedUsers] = useState<{ id: string; display_name: string | null; email: string | null }[]>([]);
@@ -235,9 +247,12 @@ function AutopilotPageInner() {
     }
   }, [meetStatus?.history_import_status, loadSuggestions]);
 
-  const filteredSuggestions = statusFilter === 'all'
+  const sourceSuggestions = sourceFilter === 'all'
     ? suggestions
-    : suggestions.filter((s) => s.status === statusFilter);
+    : suggestions.filter((s) => (s.source_platform || s.source || 'manual') === sourceFilter);
+  const filteredSuggestions = statusFilter === 'all'
+    ? sourceSuggestions
+    : sourceSuggestions.filter((s) => s.status === statusFilter);
 
   useEffect(() => {
     loadSuggestions();
@@ -287,7 +302,7 @@ function AutopilotPageInner() {
     checkIntegrations();
   }, [checkIntegrations]);
 
-  // Fetch tracked users for the username dropdown
+  // Fetch email suggestions for the manual submission
   useEffect(() => {
     if (!orgId) return;
     (async () => {
@@ -361,23 +376,25 @@ function AutopilotPageInner() {
 
   const handleSubmitRaw = async () => {
     if (!orgId || !rawText.trim()) return;
+    const email = rawEmail.trim().toLowerCase();
+    if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      toast({ title: 'Email required', description: 'Please enter a valid user email.', variant: 'destructive' });
+      return;
+    }
     if (!rawBoardId) {
       toast({ title: 'Select a board', description: 'Choose which board to submit this feedback to.', variant: 'destructive' });
       return;
     }
     setSubmittingRaw(true);
     try {
-      const metadata: { submitter_name?: string } = {};
-      if (rawAuthor.trim()) {
-        metadata.submitter_name = rawAuthor.trim();
-      }
+      const metadata = { submitter_email: email };
       const res = await autopilotService.ingest(orgId, rawText, metadata, rawBoardId);
       if (res.data?.discarded) {
         toast({ title: 'Not feedback', description: res.data.reason || 'Text did not contain actionable feedback.', variant: 'destructive' });
       } else {
         toast({ title: 'Post created', description: 'Feedback has been posted to the selected board.' });
         setRawText('');
-        setRawAuthor('');
+        setRawEmail('');
         setRawBoardId('');
         await loadSuggestions();
       }
@@ -490,31 +507,44 @@ function AutopilotPageInner() {
       {!meetStatus?.account_email && meetError && <p role="alert" className="mb-4 text-xs text-destructive">{meetError}</p>}
       <div className="flex-1 min-h-0 grid grid-cols-[1.5fr_1fr] grid-rows-[minmax(0,1fr)] gap-6 items-start overflow-hidden">
         {/* Left: Queue (scrollable) */}
-        <section className="min-h-0 max-h-full overflow-y-auto">
+        <section className="min-h-0 max-h-full overflow-y-auto pr-1 pb-1">
           {/* Tabs */}
-          <div className="sticky top-0 z-10 bg-background/95 backdrop-blur-sm border-b border-border">
-            <div className="flex items-center gap-0">
+          <div className="sticky top-0 z-10 space-y-3 bg-background/95 pb-3 backdrop-blur-sm">
+            <div className="flex items-center justify-between gap-3">
+              <label htmlFor="smartflow-source-filter" className="text-xs font-medium text-muted-foreground">Source</label>
+              <Select value={sourceFilter} onValueChange={setSourceFilter}>
+                <SelectTrigger id="smartflow-source-filter" className="h-9 w-[180px] bg-card text-xs">
+                  <SelectValue placeholder="All sources" />
+                </SelectTrigger>
+                <SelectContent>
+                  {SOURCE_FILTERS.map((source) => (
+                    <SelectItem key={source.key} value={source.key}>{source.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex items-center gap-1 rounded-xl border border-border bg-muted/40 p-1">
               {TAB_LIST.map((tab) => {
                 const isActive = statusFilter === tab.key;
                 const count = tab.key === 'all'
-                  ? suggestions.length
-                  : suggestions.filter((s) => s.status === tab.key).length;
+                  ? sourceSuggestions.length
+                  : sourceSuggestions.filter((s) => s.status === tab.key).length;
                 return (
                   <button
                     key={tab.key}
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => setStatusFilter(tab.key)}
-                    className={`relative px-4 py-2.5 text-sm font-medium transition-colors ${
+                    className={`relative flex-1 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                       isActive
-                        ? 'text-foreground'
-                        : 'text-muted-foreground hover:text-foreground/70'
+                        ? 'bg-card text-foreground shadow-sm'
+                        : 'text-muted-foreground hover:bg-card/60 hover:text-foreground'
                     }`}
                   >
                     <span>{tab.label}</span>
-                    <span className="ml-1.5 text-xs text-muted-foreground">{count}</span>
+                    <span className="ml-1.5 inline-flex min-w-5 items-center justify-center rounded-md bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">{count}</span>
                     {isActive && (
-                      <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />
+                      <span className="absolute bottom-0 left-4 right-4 h-0.5 rounded-full bg-primary" />
                     )}
                   </button>
                 );
@@ -523,38 +553,38 @@ function AutopilotPageInner() {
           </div>
 
           {/* List */}
-          <div className="mt-4">
+          <div className="mt-1">
             {loadingList ? (
               <div className="flex justify-center py-12">
                 <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
               </div>
             ) : filteredSuggestions.length === 0 ? (
-              <div className="py-12">
+              <div className="rounded-xl border border-dashed border-border bg-card px-6 py-12 text-center">
                 <p className="text-sm font-semibold">{empty.bold}</p>
-                <p className="mt-1 text-xs text-muted-foreground">{empty.muted}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{sourceFilter === 'all' ? empty.muted : 'No feedback from this source in this status. Try another source or status.'}</p>
               </div>
             ) : (
-              <ul className="divide-y divide-border">
+              <ul className="space-y-3">
                 {filteredSuggestions.map((s) => {
                   const busy = actionId === s.id;
                   const isPending = s.status === 'pending';
                   const dotColor = SOURCE_DOT[s.source_platform || s.source || ''] || 'bg-slate-400';
                   return (
-                    <li key={s.id} className="group py-4">
-                      <div className="flex items-start gap-3">
+                    <li key={s.id} className="group rounded-xl border border-border bg-card p-4 shadow-sm transition-colors hover:border-primary/30 sm:p-5">
+                      <div className="flex flex-wrap items-start gap-x-3 gap-y-4">
                         {/* Dot */}
-                        <span className={`mt-1.5 h-[7px] w-[7px] shrink-0 rounded-full ${dotColor}`} />
+                        <span className={`mt-2 h-2 w-2 shrink-0 rounded-full ${dotColor}`} />
 
                         {/* Content */}
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
                             {(s.source_platform || s.source) && (
-                              <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                              <span className="inline-flex rounded-md bg-muted/60 px-2 py-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
                                 {s.meet_reference ? 'Google Meet' : s.source || s.source_platform}
                               </span>
                             )}
                           </div>
-                          <h3 className="mt-0.5 text-sm font-semibold leading-snug">
+                          <h3 className="mt-2 break-words text-sm font-semibold leading-snug">
                             {s.suggested_title || 'Untitled suggestion'}
                           </h3>
                           {s.suggested_body && (
@@ -635,24 +665,24 @@ function AutopilotPageInner() {
                         </div>
 
                         {/* Timestamp + row actions */}
-                        <div className="flex shrink-0 flex-col items-end gap-2">
+                        <div className="flex w-full flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-3">
                           <span className="whitespace-nowrap text-[11px] text-muted-foreground">
                             {formatDate(s.created_at)}
                           </span>
-                          <div className="flex items-center gap-3">
+                          <div className="flex flex-wrap items-center gap-2">
                             {isPending ? (
                               <>
                                 <button
                                   onClick={() => handleReject(s)}
                                   disabled={busy}
-                                  className="text-xs text-muted-foreground hover:text-red-600 transition-colors disabled:opacity-50"
+                                  className="inline-flex min-h-8 items-center justify-center rounded-lg border border-border bg-background px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
                                 >
                                   Dismiss
                                 </button>
                                 <button
                                   onClick={() => handleApprove(s)}
                                   disabled={busy || !approveBoardById[s.id]}
-                                  className="text-xs font-medium text-emerald-600 hover:text-emerald-700 transition-colors disabled:opacity-50"
+                                  className="inline-flex min-h-8 items-center justify-center rounded-lg bg-primary px-3 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
                                 >
                                   {busy ? (
                                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -662,12 +692,12 @@ function AutopilotPageInner() {
                                 </button>
                               </>
                             ) : s.status === 'approved' ? (
-                              <span className="flex items-center gap-1 text-[11px] font-medium text-emerald-600">
+                              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
                                 <Check className="h-3 w-3" />
                                 Approved
                               </span>
                             ) : (
-                              <span className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+                              <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
                                 <X className="h-3 w-3" />
                                 Dismissed
                               </span>
@@ -687,7 +717,7 @@ function AutopilotPageInner() {
         <section className="flex min-h-0 max-h-full flex-col gap-4 overflow-y-auto rounded-xl border bg-card p-5">
           <div>
             <h2 className="text-sm font-semibold">Submit Feedback</h2>
-            <p className="text-xs text-muted-foreground mt-1">Paste raw text and submit as feedback from a tracked user.</p>
+            <p className="text-xs text-muted-foreground mt-1">Paste a conversation and enter the customer’s email to create feedback on their behalf.</p>
           </div>
 
           <textarea
@@ -699,18 +729,21 @@ function AutopilotPageInner() {
 
           <div className="flex gap-2">
             <div className="flex flex-col gap-1.5 flex-1">
-              <label className="text-xs font-medium text-muted-foreground">Author</label>
+              <label htmlFor="manual-feedback-email" className="text-xs font-medium text-muted-foreground">Email</label>
               <input
-                type="text"
-                value={rawAuthor}
-                onChange={(e) => setRawAuthor(e.target.value)}
-                placeholder="Tracked user or custom..."
+                id="manual-feedback-email"
+                type="email"
+                required
+                maxLength={254}
+                value={rawEmail}
+                onChange={(e) => setRawEmail(e.target.value)}
+                placeholder="Enter the user’s email"
                 className="flex h-9 w-full rounded-lg border bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                 list="tracked-users-list"
               />
               <datalist id="tracked-users-list">
-                {trackedUsers.map((u) => (
-                  <option key={u.id} value={u.display_name || u.email || ''}>{u.display_name || u.email || ''}</option>
+                {trackedUsers.filter((u) => u.email).map((u) => (
+                  <option key={u.id} value={u.email!}>{u.display_name || u.email}</option>
                 ))}
               </datalist>
             </div>
@@ -729,7 +762,7 @@ function AutopilotPageInner() {
             </div>
           </div>
           <p className="text-[11px] text-muted-foreground">
-            {rawAuthor.trim() ? `Posting as "${rawAuthor.trim()}"` : 'Leave empty to post as yourself'}
+            A valid customer email is required to link this post to a user.
           </p>
 
           <Button
