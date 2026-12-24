@@ -54,6 +54,17 @@ const TAB_LIST: { key: StatusFilter; label: string }[] = [
   { key: 'rejected', label: 'Rejected' },
 ];
 
+const SOURCE_FILTERS = [
+  { key: 'all', label: 'All sources' },
+  { key: 'discord', label: 'Discord' },
+  { key: 'github', label: 'GitHub' },
+  { key: 'intercom', label: 'Intercom' },
+  { key: 'slack', label: 'Slack' },
+  { key: 'google_meet', label: 'Google Meet' },
+  { key: 'zapier', label: 'Zapier' },
+  { key: 'manual', label: 'Manual' },
+];
+
 const SOURCE_DOT: Record<string, string> = {
   intercom: 'bg-indigo-500',
   github: 'bg-slate-500',
@@ -188,6 +199,7 @@ function AutopilotPageInner() {
   const orgId = organization?.id;
 
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('pending');
+  const [sourceFilter, setSourceFilter] = useState('all');
   const [loadedSuggestions, setSuggestions] = useState<AutopilotSuggestion[]>([]);
   const suggestions = loadedSuggestions.filter(suggestion => suggestion.organization_id === orgId);
   const { status: meetStatus, loading: meetLoading, connectionError: meetError, onChange: updateMeetStatus } =
@@ -235,9 +247,12 @@ function AutopilotPageInner() {
     }
   }, [meetStatus?.history_import_status, loadSuggestions]);
 
-  const filteredSuggestions = statusFilter === 'all'
+  const sourceSuggestions = sourceFilter === 'all'
     ? suggestions
-    : suggestions.filter((s) => s.status === statusFilter);
+    : suggestions.filter((s) => (s.source_platform || s.source || 'manual') === sourceFilter);
+  const filteredSuggestions = statusFilter === 'all'
+    ? sourceSuggestions
+    : sourceSuggestions.filter((s) => s.status === statusFilter);
 
   useEffect(() => {
     loadSuggestions();
@@ -494,13 +509,26 @@ function AutopilotPageInner() {
         {/* Left: Queue (scrollable) */}
         <section className="min-h-0 max-h-full overflow-y-auto pr-1 pb-1">
           {/* Tabs */}
-          <div className="sticky top-0 z-10 bg-background/95 pb-3 backdrop-blur-sm">
+          <div className="sticky top-0 z-10 space-y-3 bg-background/95 pb-3 backdrop-blur-sm">
+            <div className="flex items-center justify-between gap-3">
+              <label htmlFor="smartflow-source-filter" className="text-xs font-medium text-muted-foreground">Source</label>
+              <Select value={sourceFilter} onValueChange={setSourceFilter}>
+                <SelectTrigger id="smartflow-source-filter" className="h-9 w-[180px] bg-card text-xs">
+                  <SelectValue placeholder="All sources" />
+                </SelectTrigger>
+                <SelectContent>
+                  {SOURCE_FILTERS.map((source) => (
+                    <SelectItem key={source.key} value={source.key}>{source.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
             <div className="flex items-center gap-1 rounded-xl border border-border bg-muted/40 p-1">
               {TAB_LIST.map((tab) => {
                 const isActive = statusFilter === tab.key;
                 const count = tab.key === 'all'
-                  ? suggestions.length
-                  : suggestions.filter((s) => s.status === tab.key).length;
+                  ? sourceSuggestions.length
+                  : sourceSuggestions.filter((s) => s.status === tab.key).length;
                 return (
                   <button
                     key={tab.key}
@@ -533,7 +561,7 @@ function AutopilotPageInner() {
             ) : filteredSuggestions.length === 0 ? (
               <div className="rounded-xl border border-dashed border-border bg-card px-6 py-12 text-center">
                 <p className="text-sm font-semibold">{empty.bold}</p>
-                <p className="mt-1 text-xs text-muted-foreground">{empty.muted}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{sourceFilter === 'all' ? empty.muted : 'No feedback from this source in this status. Try another source or status.'}</p>
               </div>
             ) : (
               <ul className="space-y-3">
