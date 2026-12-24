@@ -274,7 +274,7 @@ describe('Smartflow source filter', () => {
   }
   async function selectSource(name: string) {
     fireEvent.click(screen.getByRole('combobox', { name: 'Source' }));
-    fireEvent.click(await screen.findByRole('option', { name, exact: true }));
+    fireEvent.click(await screen.findByRole('option', { name }));
   }
 
   it.each([
