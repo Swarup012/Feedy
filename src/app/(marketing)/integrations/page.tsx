@@ -78,7 +78,6 @@ const TOOLS: Tool[] = [
         height={28}
       />
     ),
-    badge: "Pilot",
     description:
       "Capture feedback from eligible customer calls you host. Google Meet creates drafts for manual review in Smart Flow.",
     features: [

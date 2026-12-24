@@ -173,7 +173,7 @@ describe("Smartflow page — loading views", () => {
     await waitFor(() => expect(h.attach).toHaveBeenCalledWith("org1", "s1", "post-1"));
   });
 
-  it("lists Google Meet alongside the other source tiles when the pilot is available", async () => {
+  it("lists Google Meet alongside the other source tiles when available", async () => {
     allInactive();
     h.meetStatus.mockResolvedValue({ available: true, account_email: null });
     render(<AutopilotPage />);
