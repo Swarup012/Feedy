@@ -165,10 +165,10 @@ export default function AdminRoadmapPage() {
     // Use the board slug from the form data, or fallback to current board
     const targetBoardSlug = data.boardSlug || boardSlug;
     
-    if (!targetBoardSlug) {
+    if (!targetBoardSlug || !selectedRoadmap) {
       toast({
         title: 'Error',
-        description: 'Please select a board',
+        description: 'Please select a board and roadmap',
         variant: 'destructive',
       });
       return;
@@ -178,7 +178,7 @@ export default function AdminRoadmapPage() {
       setIsSubmitting(true);
       // Remove boardSlug from data before sending to API
       const { boardSlug: _, ...itemData } = data;
-      await roadmapService.createRoadmapItem(targetBoardSlug, itemData);
+      await roadmapService.createRoadmapItem(targetBoardSlug, { ...itemData, roadmap_id: selectedRoadmap });
       toast({
         title: 'Success',
         description: 'Roadmap item created successfully',
@@ -441,9 +441,11 @@ export default function AdminRoadmapPage() {
               New roadmap
             </Button>
           )}
-          <Button className="h-auto py-1.5 px-3 text-[13px] font-medium shadow-none" onClick={() => setShowCreateDialog(true)}>
-            Create item
-          </Button>
+          {isAdminOrOwner && (
+            <Button className="h-auto py-1.5 px-3 text-[13px] font-medium shadow-none" onClick={() => setShowCreateDialog(true)} disabled={!selectedRoadmap}>
+              Create item
+            </Button>
+          )}
         </div>
       </div>
 
@@ -584,7 +586,7 @@ export default function AdminRoadmapPage() {
       )}
 
       {/* Create Dialog */}
-      <CreateEditDialog
+      {isAdminOrOwner && <CreateEditDialog
         open={showCreateDialog}
         onClose={() => setShowCreateDialog(false)}
         onSave={handleCreate}
@@ -592,15 +594,16 @@ export default function AdminRoadmapPage() {
         boards={allBoards}
         defaultBoardSlug={boardSlug}
         isSubmitting={isSubmitting}
-      />
+      />}
 
       {/* Edit Dialog */}
       <CreateEditDialog
         open={!!editingItem}
         onClose={() => setEditingItem(null)}
-        onSave={(data) => {
+        onSave={(data: any) => {
           if (editingItem) {
-            handleUpdate(editingItem.id, data);
+            const { boardSlug: _, ...itemData } = data;
+            handleUpdate(editingItem.id, itemData);
             setEditingItem(null);
           }
         }}

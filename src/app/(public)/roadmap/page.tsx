@@ -83,52 +83,23 @@ export default function RoadmapIndexPage() {
       // Get organization info from subdomain
       const subdomain = window.location.hostname.split('.')[0];
       
-      // Fetch public roadmap posts (posts with roadmap statuses from public boards)
-      const postsResponse = await api.get('/api/public/roadmap', {
+      const response = await api.get('/api/public/roadmap/items', {
         params: {
           status: filters.status.length > 0 ? filters.status.join(',') : undefined,
           category: filters.category || undefined,
-        }
+        },
       });
-
-      const posts = postsResponse.data.data.posts || [];
-
-      // Get organization name from subdomain
-      setOrganizationName(subdomain);
-
-      // Calculate stats from posts
-      const combinedStats = {
-        total: posts.length,
-        planned: posts.filter((p: any) => p.status === 'planned').length,
-        in_progress: posts.filter((p: any) => p.status === 'in-progress').length,
-        in_review: posts.filter((p: any) => p.status === 'under-review').length,
-        completed: posts.filter((p: any) => p.status === 'completed').length,
-        total_votes: posts.reduce((sum: number, p: any) => sum + (p.upvotes || 0), 0),
-        total_comments: posts.reduce((sum: number, p: any) => sum + (p.comment_count || 0), 0),
-      };
-      setStats(combinedStats);
-
-      // Transform posts to roadmap items format
-      const transformedItems: RoadmapItem[] = posts.map((post: any) => ({
-        id: post.id,
-        title: post.title,
-        description: post.description || '',
-        status: post.status === 'under-review' ? 'in_review' : post.status.replace('-', '_'),
-        priority: 'medium' as any,
-        category: post.category,
-        target_quarter: '',
-        target_date: '',
-        progress: post.status === 'completed' ? 100 : post.status === 'in-progress' ? 50 : 0,
-        order_index: 0,
-        is_public: true,
-        board_id: post.board_id,
-        vote_count: post.upvotes || 0,
-        comment_count: post.comment_count || 0,
-        created_at: post.created_at,
-        updated_at: post.updated_at,
-      }));
-
-      setItems(transformedItems);
+      const roadmapItems: RoadmapItem[] = response.data.data.items || [];
+      setOrganizationName(window.location.hostname.split('.')[0]);
+      setStats({
+        total: roadmapItems.length,
+        planned: roadmapItems.filter((item) => item.status === 'planned').length,
+        in_progress: roadmapItems.filter((item) => item.status === 'in_progress').length,
+        in_review: roadmapItems.filter((item) => item.status === 'in_review').length,
+        completed: roadmapItems.filter((item) => item.status === 'completed').length,
+        cancelled: roadmapItems.filter((item) => item.status === 'cancelled').length,
+      });
+      setItems(roadmapItems);
     } catch (error: any) {
       console.error('Error loading roadmap:', error);
       setError('Failed to load roadmap');
