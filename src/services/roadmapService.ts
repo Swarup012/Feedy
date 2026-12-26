@@ -3,6 +3,7 @@ import api from "@/lib/api";
 
 export interface RoadmapItem {
   id: string;
+  roadmap_id: string;
   title: string;
   description: string;
   status: 'planned' | 'in_progress' | 'in_review' | 'completed' | 'cancelled';
@@ -14,6 +15,7 @@ export interface RoadmapItem {
   order_index: number;
   is_public: boolean;
   board_id: string;
+  board?: { id?: string; name?: string; slug: string; color?: string };
   created_by: {
     id: string;
     name: string;
@@ -172,6 +174,7 @@ export const roadmapService = {
     data: {
       title: string;
       description: string;
+      roadmap_id: string;
       status?: string;
       priority?: string;
       category?: string;
