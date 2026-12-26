@@ -23,7 +23,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useOrganization } from "@/context/OrganizationContext";
 import { changelogService, Changelog } from "@/services/changelogService";
 import { formatDistanceToNow, format, parseISO } from "date-fns";
-import ReactMarkdown from "react-markdown";
+import { ChangelogContent } from "@/components/changelog/ChangelogContent";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 const TYPE_CONFIG = {
@@ -346,6 +346,7 @@ export default function ChangelogPage() {
   }, {} as Record<string, Changelog[]>);
 
   const dateGroups = Object.entries(groupedChangelogs);
+  const PreviewIcon = TYPE_CONFIG[formData.type].icon;
 
   return (
     <div className="flex-1 overflow-y-auto bg-background">
@@ -488,11 +489,20 @@ export default function ChangelogPage() {
             <span className="clog__state-icon">
               <Sparkles className="h-7 w-7" aria-hidden="true" />
             </span>
-            <h2 className="clog__state-title">No updates yet</h2>
+            <h2 className="clog__state-title">{isNarrowed ? "No matching updates" : "No updates yet"}</h2>
             <p className="clog__state-note">
-              Start documenting your product journey by creating your first changelog entry.
+              {isNarrowed
+                ? "Try another search or change the type filters."
+                : "Start documenting your product journey by creating your first changelog entry."}
             </p>
-            {canManage && (
+            {isNarrowed ? (
+              <button type="button" className="btn" onClick={() => {
+                setSearchQuery("");
+                setFilterType({ new: true, improved: true, fixed: true });
+              }}>
+                Clear filters
+              </button>
+            ) : canManage && (
               <button type="button" className="btn btn--primary" onClick={handleCreateNew}>
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 Create First Entry
@@ -551,19 +561,7 @@ export default function ChangelogPage() {
                         <h3 className="clog__entry-title">{changelog.title}</h3>
 
                         <div className="clog__prose prose-blog">
-                          <ReactMarkdown
-                            components={{
-                              img: ({ node, ...props }) => (
-                                <img
-                                  {...props}
-                                  className="clog__prose-image"
-                                  style={{ maxWidth: "100%" }}
-                                />
-                              ),
-                            }}
-                          >
-                            {changelog.content}
-                          </ReactMarkdown>
+                          <ChangelogContent content={changelog.content} imageClassName="clog__prose-image" />
                         </div>
 
                         {changelog.labels && changelog.labels.length > 0 && (
@@ -618,154 +616,181 @@ export default function ChangelogPage() {
           </div>
 
           <div className="clog-editor__body">
-            <div className="clog-field">
-              <label className="clog-field__label" htmlFor="changelog-title">
-                Title
-              </label>
-              <input
-                id="changelog-title"
-                className="clog-input"
-                placeholder="What's new?"
-                value={formData.title}
-                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-              />
-            </div>
-
-            <div className="clog-field">
-              <span className="clog-field__label">Type</span>
-              <div className="clog-types">
-                {Object.entries(TYPE_CONFIG).map(([key, config]) => {
-                  const Icon = config.icon;
-                  const isSelected = formData.type === key;
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      aria-pressed={isSelected}
-                      onClick={() => setFormData({ ...formData, type: key as any })}
-                      className="clog-type-option"
-                    >
-                      <Icon className="h-5 w-5" aria-hidden="true" />
-                      <span>{config.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="clog-field">
-              <label className="clog-field__label" htmlFor="changelog-content">
-                Content
-              </label>
-              <div className="clog-editor__content">
-                <div className="clog-editor__toolbar" role="toolbar" aria-label="Formatting">
-                  <button type="button" className="clog-tool" onClick={handleBold} aria-label="Bold">
-                    <Bold className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
-                  <button type="button" className="clog-tool" onClick={handleItalic} aria-label="Italic">
-                    <Italic className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
-                  <button type="button" className="clog-tool" onClick={handleCode} aria-label="Code">
-                    <Code className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
-                  <button type="button" className="clog-tool" onClick={handleLink} aria-label="Link">
-                    <Link className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
-                  <span className="clog-tool--sep" aria-hidden="true" />
-                  <button type="button" className="clog-tool" onClick={handleList} aria-label="Bullet list">
-                    <List className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    className="clog-tool"
-                    onClick={handleOrderedList}
-                    aria-label="Numbered list"
-                  >
-                    <ListOrdered className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
-                  <span className="clog-tool--sep" aria-hidden="true" />
-                  <button
-                    type="button"
-                    className="clog-tool"
-                    onClick={handleImageUpload}
-                    aria-label="Upload image"
-                  >
-                    <Image className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
-                </div>
-                <textarea
-                  id="changelog-content"
-                  ref={textareaRef}
-                  className="clog-textarea"
-                  placeholder="Describe the update in detail..."
-                  value={formData.content}
-                  onChange={(e) => setFormData({ ...formData, content: e.target.value })}
-                  rows={14}
+            <div className="clog-editor__form" aria-label="Changelog details">
+              <div className="clog-field">
+                <label className="clog-field__label" htmlFor="changelog-title">
+                  Title
+                </label>
+                <input
+                  id="changelog-title"
+                  className="clog-input"
+                  placeholder="What's new?"
+                  value={formData.title}
+                  onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                 />
               </div>
-              <p className="clog-field__hint">
-                Markdown supported.{" "}
-                <kbd className="clog-kbd">Ctrl+B</kbd> bold,{" "}
-                <kbd className="clog-kbd">Ctrl+I</kbd> italic
-              </p>
-            </div>
 
-            <div className="clog-field">
-              <label className="clog-field__label" htmlFor="changelog-label">
-                Labels (optional)
-              </label>
-              <input
-                id="changelog-label"
-                className="clog-input"
-                placeholder="Add label..."
-                value={newLabel}
-                onChange={(e) => setNewLabel(e.target.value)}
-                onKeyPress={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    addLabel();
-                  }
-                }}
-              />
-              <div className="clog-labels-edit">
-                {formData.labels.map((label, idx) => (
-                  <span className="clog-chip" key={idx}>
-                    {label}
+              <div className="clog-field">
+                <span className="clog-field__label">Type</span>
+                <div className="clog-types">
+                  {Object.entries(TYPE_CONFIG).map(([key, config]) => {
+                    const Icon = config.icon;
+                    const isSelected = formData.type === key;
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() => setFormData({ ...formData, type: key as any })}
+                        className="clog-type-option"
+                      >
+                        <Icon className="h-5 w-5" aria-hidden="true" />
+                        <span>{config.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="clog-field">
+                <label className="clog-field__label" htmlFor="changelog-content">
+                  Content
+                </label>
+                <div className="clog-editor__content">
+                  <div className="clog-editor__toolbar" role="toolbar" aria-label="Formatting">
+                    <button type="button" className="clog-tool" onClick={handleBold} aria-label="Bold">
+                      <Bold className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                    <button type="button" className="clog-tool" onClick={handleItalic} aria-label="Italic">
+                      <Italic className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                    <button type="button" className="clog-tool" onClick={handleCode} aria-label="Code">
+                      <Code className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                    <button type="button" className="clog-tool" onClick={handleLink} aria-label="Link">
+                      <Link className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                    <span className="clog-tool--sep" aria-hidden="true" />
+                    <button type="button" className="clog-tool" onClick={handleList} aria-label="Bullet list">
+                      <List className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
                     <button
                       type="button"
-                      className="clog-chip__remove"
-                      onClick={() => removeLabel(label)}
-                      aria-label={`Remove ${label}`}
+                      className="clog-tool"
+                      onClick={handleOrderedList}
+                      aria-label="Numbered list"
                     >
-                      <X className="h-3 w-3" aria-hidden="true" />
+                      <ListOrdered className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
-                  </span>
-                ))}
+                    <span className="clog-tool--sep" aria-hidden="true" />
+                    <button
+                      type="button"
+                      className="clog-tool"
+                      onClick={handleImageUpload}
+                      aria-label="Upload image"
+                    >
+                      <Image className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                  <textarea
+                    id="changelog-content"
+                    ref={textareaRef}
+                    className="clog-textarea"
+                    placeholder="Describe the update in detail..."
+                    value={formData.content}
+                    onChange={(e) => setFormData({ ...formData, content: e.target.value })}
+                    rows={14}
+                  />
+                </div>
+                <p className="clog-field__hint">
+                  Markdown supported.{" "}
+                  <kbd className="clog-kbd">Ctrl+B</kbd> bold,{" "}
+                  <kbd className="clog-kbd">Ctrl+I</kbd> italic
+                </p>
               </div>
-            </div>
 
-            <div className="clog-editor__status">
-              <span className="clog-field__label">Status</span>
-              <button
-                type="button"
-                className="btn"
-                onClick={() =>
-                  setFormData({
-                    ...formData,
-                    status: formData.status === "published" ? "draft" : "published",
-                  })
-                }
-              >
-                {formData.status === "published" ? "Published" : "Draft"}
-              </button>
-            </div>
+              <div className="clog-field">
+                <label className="clog-field__label" htmlFor="changelog-label">
+                  Labels (optional)
+                </label>
+                <input
+                  id="changelog-label"
+                  className="clog-input"
+                  placeholder="Add label..."
+                  value={newLabel}
+                  onChange={(e) => setNewLabel(e.target.value)}
+                  onKeyPress={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      addLabel();
+                    }
+                  }}
+                />
+                <div className="clog-labels-edit">
+                  {formData.labels.map((label, idx) => (
+                    <span className="clog-chip" key={idx}>
+                      {label}
+                      <button
+                        type="button"
+                        className="clog-chip__remove"
+                        onClick={() => removeLabel(label)}
+                        aria-label={`Remove ${label}`}
+                      >
+                        <X className="h-3 w-3" aria-hidden="true" />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              </div>
 
-            {selectedChangelog && (
-              <button type="button" className="btn clog-delete" onClick={handleDelete}>
-                <Trash2 className="mr-2 h-4 w-4" aria-hidden="true" />
-                Delete Entry
-              </button>
-            )}
+              <div className="clog-editor__status">
+                <span className="clog-field__label">Status</span>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() =>
+                    setFormData({
+                      ...formData,
+                      status: formData.status === "published" ? "draft" : "published",
+                    })
+                  }
+                >
+                  {formData.status === "published" ? "Published" : "Draft"}
+                </button>
+              </div>
+
+              {selectedChangelog && (
+                <button type="button" className="btn clog-delete" onClick={handleDelete}>
+                  <Trash2 className="mr-2 h-4 w-4" aria-hidden="true" />
+                  Delete Entry
+                </button>
+              )}
+            </div>
+            <aside className="clog-editor__preview" aria-label="Live preview">
+              <div className="clog-editor__preview-head">
+                <span className="clog-field__label">Live preview</span>
+                <span className="clog-editor__preview-status">{formData.status === "published" ? "Published" : "Draft"}</span>
+              </div>
+              <article className="clog-editor__preview-card">
+                <span className={`clog__type ${TYPE_CONFIG[formData.type].className}`}>
+                  <PreviewIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                  {TYPE_CONFIG[formData.type].label}
+                </span>
+                <h3 className="clog__entry-title">{formData.title.trim() || "Your update title"}</h3>
+                <div className="clog__prose prose-blog">
+                  {formData.content.trim() ? (
+                    <ChangelogContent content={formData.content} imageClassName="clog__prose-image" />
+                  ) : (
+                    <p className="clog-editor__preview-placeholder">Your formatted update will appear here as you write.</p>
+                  )}
+                </div>
+                {formData.labels.length > 0 && (
+                  <ul className="clog__labels">
+                    {formData.labels.map((label) => <li className="clog__label" key={label}>{label}</li>)}
+                  </ul>
+                )}
+              </article>
+            </aside>
           </div>
         </div>
       )}

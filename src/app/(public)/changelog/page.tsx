@@ -6,7 +6,7 @@ import { Loader2, Sparkles, Wrench, Bug, Inbox } from "lucide-react";
 import { changelogService, Changelog } from "@/services/changelogService";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
-import ReactMarkdown from "react-markdown";
+import { ChangelogContent } from "@/components/changelog/ChangelogContent";
 
 // Type icon — sits in a bg-secondary medallion; the glyph carries the type hue.
 const getTypeIcon = (type: string) => {
@@ -102,14 +102,14 @@ export default function ChangelogPage() {
           </p>
         </div>
       ) : (
-        <div className="space-y-10">
+        <div className="space-y-5">
           {changelogs.map((changelog) => {
             const typeBadge = getTypeBadge(changelog.type);
 
             return (
               <article
                 key={changelog.id}
-                className="space-y-4 border-b border-border pb-10 last:border-0 last:pb-0"
+                className="space-y-4 rounded-xl border border-border bg-card p-5 shadow-sm sm:p-7"
               >
                 {/* Type medallion, label, date */}
                 <div className="flex items-center gap-3">
@@ -159,19 +159,7 @@ export default function ChangelogPage() {
 
                 {/* Content */}
                 <div className="prose-blog">
-                  <ReactMarkdown
-                    components={{
-                      img: ({ node, ...props }) => (
-                        <img
-                          {...props}
-                          className="rounded-lg max-w-full h-auto"
-                          style={{ maxWidth: "100%" }}
-                        />
-                      ),
-                    }}
-                  >
-                    {changelog.content}
-                  </ReactMarkdown>
+                  <ChangelogContent content={changelog.content} imageClassName="rounded-lg max-w-full h-auto" />
                 </div>
 
                 {/* Labels */}
