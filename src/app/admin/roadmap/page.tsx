@@ -55,6 +55,8 @@ export default function AdminRoadmapPage() {
   const [showUpgradeDialog, setShowUpgradeDialog] = useState(false);
   const [showCreateRoadmapDialog, setShowCreateRoadmapDialog] = useState(false);
   const [showEditRoadmapDialog, setShowEditRoadmapDialog] = useState(false);
+  const [newRoadmapPrivate, setNewRoadmapPrivate] = useState(false);
+  const [editRoadmapPrivate, setEditRoadmapPrivate] = useState(false);
   const [editingItem, setEditingItem] = useState<RoadmapItem | null>(null);
   const [selectedView, setSelectedView] = useState('all');
   const [boardSlug, setBoardSlug] = useState<string | null>(null);
@@ -243,7 +245,7 @@ export default function AdminRoadmapPage() {
     await handleUpdate(itemId, { status: newStatus as any });
   };
 
-  const handleCreateRoadmap = async (data: { name: string; description: string }) => {
+  const handleCreateRoadmap = async (data: { name: string; description: string; is_private: boolean }) => {
     try {
       setIsSubmitting(true);
       const response = await api.post('/api/roadmaps', data);
@@ -285,7 +287,7 @@ export default function AdminRoadmapPage() {
     }
   };
 
-  const handleEditRoadmap = async (data: { name: string; description: string }) => {
+  const handleEditRoadmap = async (data: { name: string; description: string; is_private: boolean }) => {
     try {
       setIsSubmitting(true);
       
@@ -414,6 +416,9 @@ export default function AdminRoadmapPage() {
                         {roadmap.is_default && (
                           <Badge variant="secondary" className="text-xs">Default</Badge>
                         )}
+                        {roadmap.is_private && (
+                          <Badge variant="secondary" className="text-xs">Private</Badge>
+                        )}
                         {roadmap.name}
                         <span className="text-xs text-muted-foreground">{roadmap.item_count || 0}</span>
                       </div>
@@ -424,7 +429,10 @@ export default function AdminRoadmapPage() {
 
               {selectedRoadmap && (
                 <Button
-                  onClick={() => setShowEditRoadmapDialog(true)}
+                  onClick={() => {
+                    setEditRoadmapPrivate(roadmaps.find(r => r.id === selectedRoadmap)?.is_private === true);
+                    setShowEditRoadmapDialog(true);
+                  }}
                   variant="ghost"
                   size="icon"
                   className="h-7 w-7 text-muted-foreground"
@@ -437,7 +445,10 @@ export default function AdminRoadmapPage() {
             </div>
           )}
           {isAdminOrOwner && (
-            <Button variant="outline" className="h-auto py-1.5 px-3 text-[13px] font-medium shadow-none" onClick={() => setShowCreateRoadmapDialog(true)}>
+            <Button variant="outline" className="h-auto py-1.5 px-3 text-[13px] font-medium shadow-none" onClick={() => {
+              setNewRoadmapPrivate(false);
+              setShowCreateRoadmapDialog(true);
+            }}>
               New roadmap
             </Button>
           )}
@@ -628,6 +639,7 @@ export default function AdminRoadmapPage() {
               handleCreateRoadmap({
                 name: formData.get('name') as string,
                 description: formData.get('description') as string,
+                is_private: newRoadmapPrivate,
               });
             }}
             className="space-y-4"
@@ -651,6 +663,13 @@ export default function AdminRoadmapPage() {
                 rows={3}
                 disabled={isSubmitting}
               />
+            </div>
+            <div className="flex items-center gap-3 rounded-md border border-border p-3">
+              <Switch id="new-roadmap-private" checked={newRoadmapPrivate} onCheckedChange={setNewRoadmapPrivate} disabled={isSubmitting} />
+              <div>
+                <Label htmlFor="new-roadmap-private">Private roadmap</Label>
+                <p className="text-xs text-muted-foreground">Only your team can see its items.</p>
+              </div>
             </div>
             <DialogFooter>
               <Button
@@ -696,6 +715,7 @@ export default function AdminRoadmapPage() {
               handleEditRoadmap({
                 name: formData.get('name') as string,
                 description: formData.get('description') as string,
+                is_private: editRoadmapPrivate,
               });
             }}
             className="space-y-4"
@@ -721,6 +741,13 @@ export default function AdminRoadmapPage() {
                 rows={3}
                 disabled={isSubmitting}
               />
+            </div>
+            <div className="flex items-center gap-3 rounded-md border border-border p-3">
+              <Switch id="edit-roadmap-private" checked={editRoadmapPrivate} onCheckedChange={setEditRoadmapPrivate} disabled={isSubmitting} />
+              <div>
+                <Label htmlFor="edit-roadmap-private">Private roadmap</Label>
+                <p className="text-xs text-muted-foreground">Private roadmaps hide all their items from public pages.</p>
+              </div>
             </div>
             <DialogFooter>
               <Button

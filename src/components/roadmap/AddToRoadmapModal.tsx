@@ -10,6 +10,7 @@ interface Roadmap {
   slug: string;
   description?: string;
   is_default: boolean;
+  is_private: boolean;
   item_count: number;
 }
 
@@ -179,6 +180,11 @@ export default function AddToRoadmapModal({
                           {roadmap.is_default && (
                             <span className="rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-600 dark:bg-gray-700 dark:text-gray-400">
                               Default
+                            </span>
+                          )}
+                          {roadmap.is_private && (
+                            <span className="rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-600 dark:bg-gray-700 dark:text-gray-400">
+                              Private
                             </span>
                           )}
                         </div>
